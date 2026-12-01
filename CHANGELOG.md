@@ -42,13 +42,19 @@ the matching 0.x release.
 ### Changed
 - S1: a `FeatureCarousel` slide's button is the one outlined control. S2: full rounding also covers icon-only carousel controls and that button. L11: `FeatureCarousel` is an opt-in home opener.
 
-**Available:** `FeatureCarousel`, `FeatureSlide`, `FeatureCard`.
+- **Section colours** (C9, guide §3): an app whose sections each carry a colour (lines, departments, rooms) lists up to eight in `BRAND.sections`. The engine adds `--section-n`, `--section-n-foreground` (white or the text colour, always ≥ 4.5:1) and `--section-n-mark` (≥ 3:1 on the page in every tone, stepped lighter or darker where the colour falls short), mapped in `globals.css` (`bg-section-n`, `text-section-n-foreground`, `bg-section-n-mark`). The same in every look. `scripts/tokens.mjs --sections=#…,#…` writes them into `tokens.css`. In the Style guide (Brand) when an app has any; the showcase has six.
+- `SectionMark` (kit): a section's short code on a square in its colour, sizes sm–xl, decorative unless given a `label`. `SECTION_FILL` and `SECTION_MARK` give the class names for an app's own drawings.
+- **Berlin** look (Everyday): signal yellow, red and blue — transit signage. Written dark (yellow accent on near-black) and mid (ink on a yellow page); light is made from its own colours. Fira Sans for headings and body, the squares motif, a plain page.
+- Fira Sans in `FONTS` (Sans).
+
+**Available:** `FeatureCarousel`, `FeatureSlide`, `FeatureCard`, `SectionMark`, `SECTION_FILL`, `SECTION_MARK`, `SectionId`, `sectionColours`, `SECTIONS`.
 
 ### Fixed
 - `scripts/migrate-0.18.mjs` rewrote files that were already on the 0.18 names. An app that copied the 0.18 kit (or `AppShell`, the config panels, `data.tsx`, `feedback.tsx`…) before running it had every `hover:bg-accent` — shadcn's hover surface — turned into `hover:bg-primary`, the solid accent fill, so hovered rows showed accent text on an accent fill. Its "card" and "glass" rules also rewrote those words in comments and copy ("An image card"). It now skips exact copies of jimbo-ui's foundation and reference files (matched by content), lists any other file that already uses the new names to check by hand instead of rewriting it, and rewrites "card" and "glass" only inside class strings.
 
 ### Apps must
 - `FeatureCarousel`: nothing — it's opt-in; copy the reference kit when you want it.
+- Section colours, `SectionMark`, Berlin, Fira Sans: nothing — copy the foundation files. An app that wants section colours adds `sections` to its `brand.config.ts`, regenerates `tokens.css` with `--sections`, and copies the kit.
 - Nothing for apps that haven't run the codemod. An app that ran it after copying 0.18 files: copy the kit and the other exact-copy reference files again from the release (its `jimbo-ui.json` `reference` map names them), and search the app for `hover:bg-primary` / `active:bg-primary` on rows that should use the hover surface (`bg-accent`).
 
 ## 0.18.1 — 2026-11-11

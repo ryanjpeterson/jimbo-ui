@@ -13,4 +13,7 @@ export const BRAND = {
   defaultTheme: { accent: "#A8FF3E", highlight: "#FF3D6E", background: "#141416", support: "#2EC5FF" } satisfies Theme,
   /** localStorage key prefix; index.html's pre-paint script reads `<prefix>.themeVars`. */
   storagePrefix: "myapp",
+  /** Optional: a fixed colour for each of the app's sections (up to eight, #RRGGBB), the same in every look (C9).
+   *  Leave it out if sections don't carry colours. Pass them to scripts/tokens.mjs with --sections=… too. */
+  // sections: ["#D7261E", "#1E4FD7", "#0F7A3E"],
 };

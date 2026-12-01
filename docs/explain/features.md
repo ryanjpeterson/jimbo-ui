@@ -13,6 +13,7 @@ Theme engine, kit and shell, rules, registry, tooling and the plugin. 27 feature
 | Theme engine | Two to four colours → palette with shades, light / mid / dark | `foundation/src/lib/theme.ts` | stable |
 | Looks | 324 templates in Everyday, Holidays, Countries, Provinces, Games, Brands, Sports | `foundation/src/lib/themes.ts`, `scripts/template-from-colours.mjs` | stable |
 | Backdrops and motifs | 79 backdrops, still or moving; motif shapes; favicon is the motif | `foundation/` | stable |
+| Section colours | Up to eight fixed colours an app gives its sections (`BRAND.sections`), with foregrounds and mark colours that read on every tone (C9); `SectionMark` | `foundation/src/lib/theme.ts`, `globals.css`, kit | new |
 | Fonts | Nine per group, heading and body sizes | `foundation/` | stable |
 | Tokens | Tailwind 4 theme, the one mapping onto shadcn's variables, an app's `tokens.css` | `foundation/src/styles/globals.css`, `scripts/tokens.mjs` | changed (0.18.0) |
 

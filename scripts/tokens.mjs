@@ -9,6 +9,7 @@
  *                            accent    highlight  background support
  *   node scripts/tokens.mjs '#9DB2FF' - '#101418'      (two colours: the rest inferred)
  *   … --headings=newsreader --body=inter                 (fonts: keys of FONTS in theme.ts)
+ *   … --sections=#D7261E,#1E4FD7,#0F6B4F                 (the app's BRAND.sections, C9)
  */
 import { mkdtempSync, copyFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -27,6 +28,11 @@ if (![accent, background].every(hex) || !optional(highlight) || !optional(suppor
   console.error("Usage: node scripts/tokens.mjs <accent> <highlight|-> <background> [support|-]   (each #RRGGBB; - = inferred)");
   process.exit(1);
 }
+const sections = (flag("sections") ?? "").split(",").filter(Boolean);
+if (!sections.every(hex) || sections.length > 8) {
+  console.error("--sections takes up to eight #RRGGBB colours, comma-separated");
+  process.exit(1);
+}
 const theme = { accent, background, ...(hex(highlight) ? { highlight } : {}), ...(hex(support) ? { support } : {}), ...(Object.keys(fonts).length ? { fonts } : {}) };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -34,7 +40,7 @@ const dir = mkdtempSync(join(tmpdir(), "jimbo-tokens-"));
 try {
   copyFileSync(join(root, "foundation/src/lib/theme.ts"), join(dir, "theme.ts"));
   copyFileSync(join(root, "foundation/src/lib/viewport.ts"), join(dir, "viewport.ts"));
-  writeFileSync(join(dir, "brand.config.ts"), `export const BRAND = { name: "", storagePrefix: "x", defaultTheme: ${JSON.stringify(theme)} };\n`);
+  writeFileSync(join(dir, "brand.config.ts"), `export const BRAND = { name: "", storagePrefix: "x", defaultTheme: ${JSON.stringify(theme)}, sections: ${JSON.stringify(sections)} };\n`);
   writeFileSync(join(dir, "run.ts"), `
 import { tokensCss } from "./theme";
 console.log(tokensCss(${JSON.stringify(theme)}));
