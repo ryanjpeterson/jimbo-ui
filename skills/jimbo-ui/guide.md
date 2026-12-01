@@ -1289,6 +1289,9 @@ colours (§3, C9) with a short code in its foreground: `size` `sm` (20 px),
 `md` (24), `lg` (32), `xl` (44); the kit's small radius; decorative unless
 given a `label` (when it stands alone, without the section's name beside
 it). Use it wherever a section is named: page eyebrows, rows, tabs.
+`section={0}` is a section with no colour of its own (a settings or
+general section beside coloured ones): the text colour as the fill, the
+page colour as its text, so it still reads as one of the set.
 
 ## 9. Patterns
 

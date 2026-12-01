@@ -192,6 +192,7 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
           <div className="rounded-xl border border-border bg-card flex flex-col gap-4 p-5">
             <div className="flex flex-wrap items-center gap-2">
               {SECTION_COLOURS.map((_, i) => <SectionMark key={i} section={(i + 1) as SectionColour} code={`S${i + 1}`} size="lg" label={`Section ${i + 1}`} />)}
+              <SectionMark section={0} code="S0" size="lg" label="A section with no colour of its own" />
             </div>
             <div className="flex flex-wrap items-end gap-3">
               {(["sm", "md", "lg", "xl"] as const).map((size) => (

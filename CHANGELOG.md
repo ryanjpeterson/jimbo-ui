@@ -43,7 +43,7 @@ the matching 0.x release.
 - S1: a `FeatureCarousel` slide's button is the one outlined control. S2: full rounding also covers icon-only carousel controls and that button. L11: `FeatureCarousel` is an opt-in home opener.
 
 - **Section colours** (C9, guide §3): an app whose sections each carry a colour (lines, departments, rooms) lists up to eight in `BRAND.sections`. The engine adds `--section-n`, `--section-n-foreground` (white or the text colour, always ≥ 4.5:1) and `--section-n-mark` (≥ 3:1 on the page in every tone, stepped lighter or darker where the colour falls short), mapped in `globals.css` (`bg-section-n`, `text-section-n-foreground`, `bg-section-n-mark`). The same in every look. `scripts/tokens.mjs --sections=#…,#…` writes them into `tokens.css`. In the Style guide (Brand) when an app has any; the showcase has six.
-- `SectionMark` (kit): a section's short code on a square in its colour, sizes sm–xl, decorative unless given a `label`. `SECTION_FILL` and `SECTION_MARK` give the class names for an app's own drawings.
+- `SectionMark` (kit): a section's short code on a square in its colour, sizes sm–xl, decorative unless given a `label`; `section={0}` for a section with no colour of its own (the text colour). `SECTION_FILL` and `SECTION_MARK` give the class names for an app's own drawings.
 - **Berlin** look (Everyday): signal yellow, red and blue — transit signage. Written dark (yellow accent on near-black) and mid (ink on a yellow page); light is made from its own colours. Fira Sans for headings and body, the squares motif, a plain page.
 - Fira Sans in `FONTS` (Sans).
 
