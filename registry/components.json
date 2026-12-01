@@ -559,6 +559,27 @@
       "source": "reference/web/src/components/ui/kit.tsx#HeroCarousel"
     },
     {
+      "id": "feature-carousel",
+      "name": "FeatureCarousel",
+      "purpose": "Opt-in home opener: a page's best items (picture large and blurred behind) and headline facts (small cards gathered on one slide), one at a time, each slide in its own brand colour, with an outlined button to the item.",
+      "tier": "kit",
+      "aliases": [
+        "Featured slider",
+        "Hero slider",
+        "Showcase carousel",
+        "OnThisDay"
+      ],
+      "variants": {
+        "slide image": "picture large beside the text, blurred behind the hero; null gives the initials tile",
+        "slide cards": "small facts as cards on one slide",
+        "slide stats": "key figures under an item slide's line",
+        "slide tone": "accent | highlight | support",
+        "slide to / linkLabel": "outlined round button to the item",
+        "interval": "ms (10 s; 0 never moves on)"
+      },
+      "source": "reference/web/src/components/ui/kit.tsx#FeatureCarousel"
+    },
+    {
       "id": "page",
       "name": "Page",
       "purpose": "Frames one page's sections and fills the screen's height.",
