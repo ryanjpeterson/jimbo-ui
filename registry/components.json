@@ -548,13 +548,17 @@
         "Slideshow",
         "Carousel",
         "Spotlight",
-        "Rotator"
+        "Rotator",
+        "Featured slider",
+        "Hero slider"
       ],
       "variants": {
         "interval": "ms (10 s; 0 never moves on)",
-        "size": "md | lg",
+        "size": "md | lg | full",
         "align": "start | center",
-        "pattern": "a backdrop (always blurred)"
+        "pattern": "a backdrop (always blurred)",
+        "slide image": "picture large beside the text, blurred behind the hero",
+        "slide to": "picture and title link to the item"
       },
       "source": "reference/web/src/components/ui/kit.tsx#HeroCarousel"
     },

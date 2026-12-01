@@ -226,10 +226,12 @@ function leadWith(theme: Theme, tone: HeroTone): Theme {
 }
 
 /** HeroSection's full-width box and its blurred layer. `under` sits along its bottom edge, the screen's full width. */
-function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, children, className, ...rest }: {
+function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, media, children, className, ...rest }: {
   pattern: BackdropPattern;
   tone?: HeroTone;
-  size: "sm" | "md" | "lg";
+  size: "sm" | "md" | "lg" | "full";
+  /** Layers over the blur (a carousel's blurred pictures), inside the faded backdrop. */
+  media?: ReactNode;
   align: "left" | "center";
   pullUp: boolean;
   under?: ReactNode;
@@ -251,11 +253,12 @@ function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, child
               backgroundPosition: `0 0, ${look.position}`, backgroundRepeat: `no-repeat, ${look.repeat}` }} />
           {/* The page colour over the blur, as much as this theme needs for its text to read on it (C8). */}
           <div className="hero-scrim-blur absolute inset-0" />
+          {media}
         </div>
       )}
       <div {...rest} className={cn("flex flex-col justify-end",
         size === "sm" ? "min-h-[24dvh] gap-2 pt-10 pb-6 sm:min-h-[28dvh] sm:pt-14 sm:pb-8" : "gap-3 py-10 sm:py-14",
-        size === "lg" ? "min-h-[62dvh]" : size === "md" && "min-h-[34dvh]", align === "center" && "items-center text-center", className)}>
+        size === "full" ? "min-h-[78dvh] sm:min-h-[86dvh]" : size === "lg" ? "min-h-[62dvh]" : size === "md" && "min-h-[34dvh]", align === "center" && "items-center text-center", className)}>
         {children}
       </div>
       {under}
@@ -283,6 +286,26 @@ export interface HeroSlide {
   title: ReactNode;
   /** The fact's line. Slides are facts only: no buttons (rulebook L11). */
   children?: ReactNode;
+  /** The slide's picture: shown large beside its text, and blurred behind the whole hero while it's on. */
+  image?: string | null;
+  imageAlt?: string;
+  /** Square picture (people, places) instead of a portrait one (posters, covers). */
+  square?: boolean;
+  /** The item this slide is about: its picture and title link there, with a chevron (a link, never a button). */
+  to?: string;
+}
+
+/** One slide's picture, large; the initials in its place when it has none or it fails to load. */
+function SlidePicture({ slide, label }: { slide: HeroSlide; label: string }) {
+  const shown = useImageOrFallback(slide.image);
+  return (
+    <div className={cn("w-40 shrink-0 overflow-hidden rounded-xl border border-border bg-muted sm:w-full sm:max-w-sm",
+      slide.square ? "aspect-square" : "aspect-[3/4]")}>
+      {shown.src
+        ? <img src={shown.src} alt={slide.imageAlt ?? ""} onError={shown.onError} className="h-full w-full object-cover transition-transform duration-500 group-hover/pic:scale-105" />
+        : <div className="flex h-full w-full items-center justify-center"><span className="font-display text-3xl text-subtle-foreground sm:text-6xl">{initials(label)}</span></div>}
+    </div>
+  );
 }
 
 /**
@@ -307,7 +330,8 @@ export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label 
   label?: string;
   pattern?: BackdropPattern;
   tone?: HeroTone;
-  size?: "md" | "lg";
+  /** `full` fills most of the first screen, for a home page whose slides carry pictures. */
+  size?: "md" | "lg" | "full";
   align?: "left" | "center";
   pullUp?: boolean;
 }) {
@@ -348,8 +372,21 @@ export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label 
       <span ref={bar} className={cn("block h-full origin-left bg-primary", stopped && "opacity-50")} style={{ transform: "scaleX(0)" }} />
     </span>
   );
+  const pictured = slides.some((s) => s.image);
+  // Each pictured slide's image, blurred to fill the hero, cross-fading with the slide. The page colour sits over
+  // it (C8), thinning towards the picture's side on wider screens so its colours carry while the text stays on solid ground.
+  const media = pictured && (
+    <>
+      {slides.map((s, k) => s.image && (
+        <img key={s.id} src={s.image} alt="" className={cn("absolute inset-0 h-full w-full scale-150 object-cover blur-3xl saturate-150 motion-safe:transition-opacity motion-safe:duration-700",
+          k === i ? "opacity-100" : "opacity-0")} />
+      ))}
+      <div className={cn("hero-scrim-image absolute inset-0 motion-safe:transition-opacity motion-safe:duration-700 sm:[mask-image:linear-gradient(to_right,transparent,black_60%)]",
+        slides[i]?.image ? "opacity-100" : "opacity-0")} />
+    </>
+  );
   return (
-    <HeroFrame pattern={pattern} tone={tone} size={size} align={align} pullUp={pullUp} under={timer}
+    <HeroFrame pattern={pattern} tone={tone} size={size} align={align} pullUp={pullUp} under={timer} media={media}
       role="region" aria-roledescription="carousel" aria-label={label}
       onPointerEnter={(e) => e.pointerType === "mouse" && setHeld((h) => ({ ...h, hover: true }))}
       onPointerLeave={() => setHeld((h) => ({ ...h, hover: false }))}
@@ -376,13 +413,36 @@ export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label 
         {slides.map((s, k) => (
           <div key={s.id} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`}
             aria-hidden={k !== i} {...(k !== i ? { inert: "" } as object : {})}
-            className={cn("col-start-1 row-start-1 flex flex-col justify-end gap-3 motion-safe:transition-opacity motion-safe:duration-500",
+            className={cn("col-start-1 row-start-1 flex flex-col justify-center gap-3 motion-safe:transition-opacity motion-safe:duration-500",
               align === "center" && "items-center text-center", k === i ? "opacity-100" : "invisible opacity-0")}>
-            <HeroText eyebrow={s.eyebrow} title={s.title} align={align}>{s.children}</HeroText>
+            {s.image !== undefined || s.to ? <PicturedSlide slide={s} /> : <HeroText eyebrow={s.eyebrow} title={s.title} align={align}>{s.children}</HeroText>}
           </div>
         ))}
       </div>
     </HeroFrame>
+  );
+}
+
+/** A slide with a picture or a link: the picture large on one side (above on phones), the text beside it. */
+function PicturedSlide({ slide: s }: { slide: HeroSlide }) {
+  const label = typeof s.title === "string" ? s.title : s.id;
+  const title = (
+    <h1 className="line-clamp-3 break-words font-display text-40 leading-[1.02] text-foreground transition-colors group-hover/title:text-primary sm:text-6xl">
+      {s.title}{s.to && <Chevron className="ml-2 inline size-7 align-middle text-subtle-foreground sm:size-9" />}
+    </h1>
+  );
+  const picture = s.image !== undefined && <SlidePicture slide={s} label={label} />;
+  return (
+    <div className={cn("grid items-end gap-5 sm:items-center sm:gap-12", picture && "sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
+      {picture && (s.to
+        ? <Link to={s.to} tabIndex={-1} aria-hidden="true" className="group/pic block w-fit sm:w-full">{picture}</Link>
+        : picture)}
+      <div className="flex min-w-0 flex-col gap-3">
+        {s.eyebrow && <p className="eyebrow text-support">{s.eyebrow}</p>}
+        {s.to ? <Link to={s.to} className="group/title rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">{title}</Link> : title}
+        {s.children && <div className="max-w-xl text-17 text-muted-foreground">{s.children}</div>}
+      </div>
+    </div>
   );
 }
 

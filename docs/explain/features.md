@@ -23,7 +23,7 @@ Theme engine, kit and shell, rules, registry, tooling and the plugin. 27 feature
 | shadcn primitives | 29 shadcn/ui components with jimbo's edits, copied into apps | `foundation/src/components/ui/`, `scripts/shadcn-add.mjs` | new (0.18.0) |
 | UI kit | Composed from the primitives: fields, condition chips, menus, toasts, tables, steps, lists, cards, stats, charts, Timeline, ScrollingLine | `reference/web/src/components/ui/` | changed (0.18.1) |
 | App shell | Phone-first, full-screen, floating tab dock, safe areas, top bar | `reference/web/src/routes/AppShell.tsx` | stable |
-| Heroes | `PageHeader` (compact hero), `HeroSection`, `HeroCarousel`; a hero on every page; `Hero to` features one item full width under a page's opener (unreleased) | `reference/web/src/components/ui/kit.tsx` | new (0.17.0) |
+| Heroes | `PageHeader` (compact hero), `HeroSection`, `HeroCarousel`; a hero on every page; `Hero to` features one item full width under a page's opener; `HeroCarousel` slides with a picture (large, and blurred behind) and a link, `size="full"` (unreleased) | `reference/web/src/components/ui/kit.tsx` | new (0.17.0) |
 | JumpMenu | Every data page one tap away | kit | new (0.17.0) |
 | Spotlight search | ⌘K app-wide search | kit | stable |
 | MapView | Maps in the theme | `reference/web/src/components/MapView.tsx` | stable |

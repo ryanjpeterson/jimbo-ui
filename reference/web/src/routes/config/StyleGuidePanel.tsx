@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { ColorPicker } from "@/components/ColorPicker";
 import {
-  Autocomplete, Chevron, Columns, ColumnsPicker, FloatingBar, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, Hero, LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager,
+  Autocomplete, Chevron, Columns, ColumnsPicker, FloatingBar, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, Hero, HeroCarousel, LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager,
   PillTabs, RankedList, SearchField, Section, SelectField, ShareSliders, Sheet, Sparkline, StatGrid, StatTile, Tabs, ThemeDots, Timeline, TrendChart, useGridColumns, useListLayout, ViewSwitch, type Tone,
 } from "@/components/ui/kit";
 import { ConditionGroup, DateField, FileDrop, TextArea, TextField, type ConditionKind } from "@/components/ui/forms";
@@ -396,6 +396,13 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
         <Hero to="/jimbo-ui?tab=style" pullUp={false} accent="highlight" eyebrow="A year ago today" title="The featured item">
           Main hall · Oct 23, 2025
         </Hero>
+      </Block>
+
+      <Block section="lists" title="HeroCarousel · pictured slides" note="A slide with an image shows it large beside its text (above on phones) and blurs it behind the whole hero while it's on; with to, its picture and title link to the item. Slides without one keep the theme's blur. size full fills most of the first screen, for a home page. A missing picture gives the initials.">
+        <HeroCarousel pullUp={false} interval={0} label="Pictured slides" slides={[
+          { id: "a", eyebrow: "A year ago today", title: "The featured item", image: null, to: "/jimbo-ui?tab=style", children: "Main hall · Oct 23, 2025" },
+          { id: "b", eyebrow: "So far", title: "128 items", children: "Across 9 places and 6 years" },
+        ]} />
       </Block>
 
       <Block section="lists" title="Timeline" note="Milestones in order along a line, in groups. The 10 px dot sits on the line, outside the card; its colour is the kind of milestone, and the when line names it too. A milestone with a link is one tap target.">
