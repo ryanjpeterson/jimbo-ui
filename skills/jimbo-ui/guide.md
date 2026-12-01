@@ -946,6 +946,17 @@ and body fonts.
   solid `bg-background`, a hairline bottom border. Left: the header text (and text
   tabs on desktop). Right: icon buttons (`TopBarButton`, a `Button size="icon"`) — search (secondary), **+ add**
   (primary fill), account (avatar initial in an accent circle).
+- **Accent top bar** (opt-in, S6): `AppShell bar="accent"` fills the top bar
+  with the accent instead — one solid `bg-primary`, no border — for an app
+  whose identity is a coloured bar. Everything on it is in the accent's
+  foreground (`text-primary-foreground`, ≥ 4.5:1 in every look, C6): the
+  header text and its dot (`HeaderTitle onAccent`), the desktop tabs (the
+  current one underlined in the accent's foreground, the others underlined
+  on hover), and the actions — a plain `TopBarButton` turns into a ghost in
+  the foreground, the main one into a fill of the foreground with its icon
+  in the accent (`useShellBar` tells anything drawn on the bar which fill
+  it has). The dock, the page and the status bar (`theme-color`, the page
+  colour) don't change. Off by default.
 - **Width:** `AppShell width` — `column` (`max-w-5xl`, the default, for
   reading), `wide` (`max-w-7xl`: dashboards, galleries) or `full` (the whole
   screen). Any one section can go edge to edge on its own with `FullBleed`
@@ -1082,7 +1093,7 @@ and body fonts.
 | Overlays | Menus, popovers, tooltips, toasts and sheets are the one exception: a single `shadow-md` to lift them off what's under them. The dimmer under a dialog or sheet is `bg-background/80` |
 | `Card` (`components/ui/card`) | `rounded-xl` (14 px), `border`, `bg-card`, padding 16 px (20 from `sm`), as one class (`py-(--card-py)`) so `py-0` clears it at every width. `asChild` makes a whole card a link (`LinkCard`, `MediaCard`) |
 | A card of rows (S9) | **No padding of its own.** A card holding rows (`List`, `Accordion`, `DataTable`, a flush `Section`, `FileDrop`'s files) is `py-0`: the first row starts at the card's top edge, the last ends at its bottom, and each row brings its own padding. Never a gap above the first row |
-| Floating on the backdrop (S6) | Unselected tabs, the pager, back buttons, the dock and top bar: solid `bg-card` with a hairline border — never a bare outline, see-through or frosted |
+| Floating on the backdrop (S6) | Unselected tabs, the pager, back buttons, the dock and top bar: solid `bg-card` with a hairline border — never a bare outline, see-through or frosted. The top bar may be the accent instead (`AppShell bar="accent"`, §6) |
 | `.dot-primary/highlight/support` | A brand colour as a **flat circle**: one solid fill, nothing else (see Circles in section 2). Size it with utilities |
 | `.motif-primary/highlight/support` | A brand colour in the theme's motif shape (circle unless `Theme.motif` says otherwise), for `ThemeDots` only |
 | `.scroll-area` / `.scroll-area-x` | A box that scrolls inside the page, down or sideways: the scrollbar always shows (every scrollbar under `<body>` is themed: `muted` lane, `subtle-foreground` thumb, `muted-foreground` on hover, `primary` while dragged), its room is kept (`scrollbar-gutter: stable`), and scrolling stops at its end. Cap its height (`max-h-*`) |
@@ -1860,3 +1871,6 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   with one class, so `py-0` clears it at every width; from `sm` it
   didn't). L14: content lines up with the page column (`Banner` and `Hero`
   use `--page-max`, not a fixed 64rem, and pack to the start).
+- **Unreleased** — S6: the top bar may be filled with the accent
+  (`AppShell bar="accent"`), everything on it in the accent's foreground;
+  `HeaderTitle onAccent`, `useShellBar`.

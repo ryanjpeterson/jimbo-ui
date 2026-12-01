@@ -127,9 +127,10 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
         <PillTabs value={showing} onChange={setShowing} options={[...SECTIONS, ...more.map(({ value, label }) => ({ value, label }))]} />
       </div>
 
-      <Block section="brand" title="Brand" note="The app's name as header text (a dot takes the accent) and its colours as flat circles — two to four; a faded one is inferred.">
+      <Block section="brand" title="Brand" note="The app's name as header text (a dot takes the accent; on an accent top bar the name and dot are in the accent's foreground) and its colours as flat circles — two to four; a faded one is inferred.">
         <div className="rounded-xl border border-border bg-card flex flex-wrap items-center gap-6 p-5">
           <HeaderTitle size="lg" />
+          <div className="rounded-lg bg-primary px-4 py-3"><HeaderTitle size="md" onAccent /></div>
           <div className="flex flex-wrap gap-3">
             {THEME_KEYS.map((k) => (
               <div key={k} className="text-center">
