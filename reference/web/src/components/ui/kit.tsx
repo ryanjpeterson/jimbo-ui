@@ -226,12 +226,10 @@ function leadWith(theme: Theme, tone: HeroTone): Theme {
 }
 
 /** HeroSection's full-width box and its blurred layer. `under` sits along its bottom edge, the screen's full width. */
-function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, media, children, className, ...rest }: {
+function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, children, className, ...rest }: {
   pattern: BackdropPattern;
   tone?: HeroTone;
-  size: "sm" | "md" | "lg" | "full";
-  /** Layers over the blur (a carousel's blurred pictures), inside the faded backdrop. */
-  media?: ReactNode;
+  size: "sm" | "md" | "lg";
   align: "left" | "center";
   pullUp: boolean;
   under?: ReactNode;
@@ -253,12 +251,11 @@ function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, media
               backgroundPosition: `0 0, ${look.position}`, backgroundRepeat: `no-repeat, ${look.repeat}` }} />
           {/* The page colour over the blur, as much as this theme needs for its text to read on it (C8). */}
           <div className="hero-scrim-blur absolute inset-0" />
-          {media}
         </div>
       )}
       <div {...rest} className={cn("flex flex-col justify-end",
         size === "sm" ? "min-h-[24dvh] gap-2 pt-10 pb-6 sm:min-h-[28dvh] sm:pt-14 sm:pb-8" : "gap-3 py-10 sm:py-14",
-        size === "full" ? "min-h-[78dvh] sm:min-h-[86dvh]" : size === "lg" ? "min-h-[62dvh]" : size === "md" && "min-h-[34dvh]", align === "center" && "items-center text-center", className)}>
+        size === "lg" ? "min-h-[62dvh]" : size === "md" && "min-h-[34dvh]", align === "center" && "items-center text-center", className)}>
         {children}
       </div>
       {under}
@@ -286,26 +283,6 @@ export interface HeroSlide {
   title: ReactNode;
   /** The fact's line. Slides are facts only: no buttons (rulebook L11). */
   children?: ReactNode;
-  /** The slide's picture: shown large beside its text, and blurred behind the whole hero while it's on. */
-  image?: string | null;
-  imageAlt?: string;
-  /** Square picture (people, places) instead of a portrait one (posters, covers). */
-  square?: boolean;
-  /** The item this slide is about: its picture and title link there, with a chevron (a link, never a button). */
-  to?: string;
-}
-
-/** One slide's picture, large; the initials in its place when it has none or it fails to load. */
-function SlidePicture({ slide, label }: { slide: HeroSlide; label: string }) {
-  const shown = useImageOrFallback(slide.image);
-  return (
-    <div className={cn("w-40 shrink-0 overflow-hidden rounded-xl border border-border bg-muted sm:w-full sm:max-w-sm",
-      slide.square ? "aspect-square" : "aspect-[3/4]")}>
-      {shown.src
-        ? <img src={shown.src} alt={slide.imageAlt ?? ""} onError={shown.onError} className="h-full w-full object-cover transition-transform duration-500 group-hover/pic:scale-105" />
-        : <div className="flex h-full w-full items-center justify-center"><span className="font-display text-3xl text-subtle-foreground sm:text-6xl">{initials(label)}</span></div>}
-    </div>
-  );
 }
 
 /**
@@ -330,8 +307,7 @@ export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label 
   label?: string;
   pattern?: BackdropPattern;
   tone?: HeroTone;
-  /** `full` fills most of the first screen, for a home page whose slides carry pictures. */
-  size?: "md" | "lg" | "full";
+  size?: "md" | "lg";
   align?: "left" | "center";
   pullUp?: boolean;
 }) {
@@ -372,21 +348,8 @@ export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label 
       <span ref={bar} className={cn("block h-full origin-left bg-primary", stopped && "opacity-50")} style={{ transform: "scaleX(0)" }} />
     </span>
   );
-  const pictured = slides.some((s) => s.image);
-  // Each pictured slide's image, blurred to fill the hero, cross-fading with the slide. The page colour sits over
-  // it (C8), thinning towards the picture's side on wider screens so its colours carry while the text stays on solid ground.
-  const media = pictured && (
-    <>
-      {slides.map((s, k) => s.image && (
-        <img key={s.id} src={s.image} alt="" className={cn("absolute inset-0 h-full w-full scale-150 object-cover blur-3xl saturate-150 motion-safe:transition-opacity motion-safe:duration-700",
-          k === i ? "opacity-100" : "opacity-0")} />
-      ))}
-      <div className={cn("hero-scrim-image absolute inset-0 motion-safe:transition-opacity motion-safe:duration-700 sm:[mask-image:linear-gradient(to_right,transparent,black_60%)]",
-        slides[i]?.image ? "opacity-100" : "opacity-0")} />
-    </>
-  );
   return (
-    <HeroFrame pattern={pattern} tone={tone} size={size} align={align} pullUp={pullUp} under={timer} media={media}
+    <HeroFrame pattern={pattern} tone={tone} size={size} align={align} pullUp={pullUp} under={timer}
       role="region" aria-roledescription="carousel" aria-label={label}
       onPointerEnter={(e) => e.pointerType === "mouse" && setHeld((h) => ({ ...h, hover: true }))}
       onPointerLeave={() => setHeld((h) => ({ ...h, hover: false }))}
@@ -413,9 +376,9 @@ export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label 
         {slides.map((s, k) => (
           <div key={s.id} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`}
             aria-hidden={k !== i} {...(k !== i ? { inert: "" } as object : {})}
-            className={cn("col-start-1 row-start-1 flex flex-col justify-center gap-3 motion-safe:transition-opacity motion-safe:duration-500",
+            className={cn("col-start-1 row-start-1 flex flex-col justify-end gap-3 motion-safe:transition-opacity motion-safe:duration-500",
               align === "center" && "items-center text-center", k === i ? "opacity-100" : "invisible opacity-0")}>
-            {s.image !== undefined || s.to ? <PicturedSlide slide={s} /> : <HeroText eyebrow={s.eyebrow} title={s.title} align={align}>{s.children}</HeroText>}
+            <HeroText eyebrow={s.eyebrow} title={s.title} align={align}>{s.children}</HeroText>
           </div>
         ))}
       </div>
@@ -423,25 +386,267 @@ export function HeroCarousel({ slides, index, onIndex, interval = 10_000, label 
   );
 }
 
-/** A slide with a picture or a link: the picture large on one side (above on phones), the text beside it. */
-function PicturedSlide({ slide: s }: { slide: HeroSlide }) {
-  const label = typeof s.title === "string" ? s.title : s.id;
-  const title = (
-    <h1 className="line-clamp-3 break-words font-display text-40 leading-[1.02] text-foreground transition-colors group-hover/title:text-primary sm:text-6xl">
-      {s.title}{s.to && <Chevron className="ml-2 inline size-7 align-middle text-subtle-foreground sm:size-9" />}
-    </h1>
-  );
-  const picture = s.image !== undefined && <SlidePicture slide={s} label={label} />;
+// ─────────────────────────────────────────────────────────────────────────────
+// FeatureCarousel — opt-in: a home page's best items and headline facts
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface FeatureSlide {
+  /** Stable id. */
+  id: string;
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  /** A line under the title. */
+  children?: ReactNode;
+  /** An item slide's picture: large beside the text (above on phones), and blurred behind the whole hero while it's on. `null` gives a tile in the slide's colour with the initials. */
+  image?: string | null;
+  imageAlt?: string;
+  /** Square picture (people, places) instead of a portrait one (posters, covers). */
+  square?: boolean;
+  /** Key figures in a row under an item slide's line (up to four). */
+  stats?: { label: string; value: ReactNode }[];
+  /** Facts too thin for a slide each, as small cards on this one slide (up to eight; six on phones). */
+  cards?: FeatureCard[];
+  /** The slide's brand colour: its wash, eyebrow, tile, button and the timer while it's on. */
+  tone?: HeroTone;
+  /** Where the slide goes: a button outlined in its colour ends it, and its picture and title link there too. */
+  to?: string;
+  /** The button's words, saying where it goes ("Go to event"); default "View more". */
+  linkLabel?: string;
+}
+
+export interface FeatureCard {
+  label: string;
+  value: ReactNode;
+  sub?: ReactNode;
+  to?: string;
+  /** Defaults to the slide's. */
+  tone?: HeroTone;
+}
+
+const FEATURE_TONE: Record<HeroTone, { text: string; fill: string; on: string; wash: string; button: string; card: string }> = {
+  accent:    { text: "text-primary",   fill: "bg-primary",   on: "text-primary-foreground",   wash: "from-primary-900/90",
+               button: "border-primary text-primary hover:bg-primary hover:text-primary-foreground", card: "hover:border-primary" },
+  highlight: { text: "text-highlight", fill: "bg-highlight", on: "text-highlight-foreground", wash: "from-highlight-900/90",
+               button: "border-highlight text-highlight hover:bg-highlight hover:text-highlight-foreground", card: "hover:border-highlight" },
+  support:   { text: "text-support",   fill: "bg-support",   on: "text-support-foreground",   wash: "from-support-900/90",
+               button: "border-support text-support hover:bg-support hover:text-support-foreground", card: "hover:border-support" },
+};
+
+/**
+ * Opt-in home opener (L11): a tab's home page leads with its best items and
+ * headline facts, one slide at a time. Two kinds of slide:
+ *
+ * - **Item slides** — a show, a record, a person: the `image` large beside the
+ *   text (above it on phones) and blurred behind the whole hero, the page
+ *   colour over it thinning towards the picture's side so its colours carry
+ *   (C8). No picture: a flat tile in the slide's colour with its initials, so
+ *   no slide is a lone line of text. `stats` adds a row of key figures.
+ * - **Cards slides** — facts too thin for a slide each (totals, a busiest
+ *   year, a favourite place) gathered as small cards under one title, each
+ *   linking where it says. Give a thing its own slide when it has a picture;
+ *   make it a card when it doesn't.
+ *
+ * Each slide has its `tone`, so slides read apart: its colour washes behind
+ * it and leads its eyebrow, tile, button and the timer. `to` ends a slide in
+ * a round button outlined in that colour, labelled with where it goes (S1,
+ * S2's exception for it). The time left is a thin bar along the top edge;
+ * round arrows, pause and "2 / 6" sit top right (S2). It moves on every
+ * `interval` and stops while hovered or focused, or for good with pause (M2).
+ * Every slide sits in one cell, so the hero is as tall as the fullest (L10).
+ * `HeroCarousel` stays the facts-only carousel; this is the one with pictures.
+ */
+export function FeatureCarousel({ slides, interval = 10_000, label = "Highlights", pattern = "ripples", pullUp = true }: {
+  slides: FeatureSlide[];
+  /** Milliseconds each slide stays; 0 never moves on by itself. */
+  interval?: number;
+  /** What the carousel is, for screen readers. */
+  label?: string;
+  /** The theme blur behind slides without a picture. */
+  pattern?: BackdropPattern;
+  pullUp?: boolean;
+}) {
+  const { theme } = useBrand();
+  const [own, setOwn] = useState(0);
+  const n = slides.length;
+  const i = n ? own % n : 0;
+  const go = (to: number) => setOwn(((to % n) + n) % n);
+  const goRef = useRef(go);
+  goRef.current = go;
+  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState({ hover: false, focus: false });
+  const stopped = paused || held.hover || held.focus;
+  const bar = useRef<HTMLSpanElement>(null);
+  const run = useRef<Animation | null>(null);
+
+  // The timer is the bar's own animation: when it finishes, the next slide.
+  useEffect(() => {
+    const el = bar.current;
+    if (!el || n < 2 || !interval || typeof el.animate !== "function") return;
+    const a = el.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: interval, easing: "linear", fill: "forwards" });
+    a.onfinish = () => goRef.current(i + 1);
+    run.current = a;
+    return () => { a.onfinish = null; a.cancel(); run.current = null; };
+  }, [i, n, interval]);
+  useEffect(() => { if (stopped) run.current?.pause(); else run.current?.play(); }, [stopped, i]);
+  useEffect(() => {
+    const onVis = () => { if (document.hidden) run.current?.pause(); else if (!stopped) run.current?.play(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [stopped]);
+
+  if (!n) return null;
+  const look = backdropCss({ ...theme, backdrop: { pattern, base: "glow", intensity: 0.9, scale: 0.8 } });
+  const round = "border border-border bg-card inline-flex size-control shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:border-primary active:scale-95";
+  const current = slides[i]!;
+  const fade = "motion-safe:transition-opacity motion-safe:duration-700";
+
   return (
-    <div className={cn("grid items-end gap-5 sm:items-center sm:gap-12", picture && "sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
-      {picture && (s.to
-        ? <Link to={s.to} tabIndex={-1} aria-hidden="true" className="group/pic block w-fit sm:w-full">{picture}</Link>
-        : picture)}
-      <div className="flex min-w-0 flex-col gap-3">
-        {s.eyebrow && <p className="eyebrow text-support">{s.eyebrow}</p>}
-        {s.to ? <Link to={s.to} className="group/title rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">{title}</Link> : title}
-        {s.children && <div className="max-w-xl text-17 text-muted-foreground">{s.children}</div>}
+    <FullBleed pad={false} className={cn("isolate mb-2", pullUp && "-mt-6 sm:-mt-8")}>
+      <div role="region" aria-roledescription="carousel" aria-label={label}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setHeld((h) => ({ ...h, hover: true }))}
+        onPointerLeave={() => setHeld((h) => ({ ...h, hover: false }))}
+        onFocus={() => setHeld((h) => ({ ...h, focus: true }))}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld((h) => ({ ...h, focus: false })); }}>
+        {/* Backdrop: the theme blur; each slide's colour washed over it; a pictured slide's image blurred over that
+            under the page colour (C8), thinning towards the picture. All cross-fade, and fade into the page. */}
+        <div aria-hidden="true" className={cn("fade-out pointer-events-none absolute inset-0 -z-10 overflow-hidden", !pullUp && "fade-both")}>
+          <div className="absolute -inset-16 blur-3xl saturate-150"
+            style={{ backgroundImage: look.image, backgroundSize: look.size, backgroundPosition: look.position, backgroundRepeat: look.repeat }} />
+          {slides.map((s, k) => (
+            <div key={`w-${s.id}`} className={cn("absolute inset-0 bg-linear-to-br via-transparent to-transparent", FEATURE_TONE[s.tone ?? "accent"].wash, fade, k === i ? "opacity-100" : "opacity-0")} />
+          ))}
+          {slides.map((s, k) => s.image && (
+            <img key={s.id} src={s.image} alt="" className={cn("absolute inset-0 h-full w-full scale-150 object-cover blur-3xl saturate-150", fade, k === i ? "opacity-100" : "opacity-0")} />
+          ))}
+          <div className={cn("hero-scrim-image absolute inset-0 sm:[mask-image:linear-gradient(to_right,transparent,black_60%)]", fade, current.image ? "opacity-100" : "opacity-0")} />
+        </div>
+
+        {/* The timer: the screen's full width along the top edge, in the slide's colour. Only the fill shows. */}
+        {n > 1 && interval > 0 && (
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[3px]">
+            <span ref={bar} className={cn("block h-full origin-left", FEATURE_TONE[current.tone ?? "accent"].fill, stopped && "opacity-50")} style={{ transform: "scaleX(0)" }} />
+          </span>
+        )}
+
+        <div className="flex min-h-[52dvh] flex-col pb-8 pt-5 sm:min-h-[56dvh] sm:pb-10 sm:pt-6">
+          {n > 1 && (
+            <div className="flex items-center justify-end gap-2">
+              <p className="mr-2 text-sm tabular-nums text-muted-foreground">{i + 1} / {n}</p>
+              <button type="button" className={round} onClick={() => go(i - 1)} aria-label="Previous"><Chevron dir="left" /></button>
+              <button type="button" className={round} onClick={() => go(i + 1)} aria-label="Next"><Chevron /></button>
+              {interval > 0 && (
+                <button type="button" className={cn(round, "text-muted-foreground")} onClick={() => setPaused((p) => !p)}
+                  aria-label={paused ? "Play" : "Pause"} aria-pressed={paused}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    {paused ? <path d="M8 5.5v13l11-6.5z" /> : <><rect x="6.5" y="5" width="3.5" height="14" rx="1" /><rect x="14" y="5" width="3.5" height="14" rx="1" /></>}
+                  </svg>
+                </button>
+              )}
+            </div>
+          )}
+          {/* Every slide in one cell: the tallest decides the height. Only the current one shows or takes focus. */}
+          <div className="my-auto grid pt-5" aria-live={stopped ? "polite" : "off"}>
+            {slides.map((s, k) => (
+              <div key={s.id} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}`}
+                aria-hidden={k !== i} {...(k !== i ? { inert: true } as object : {})}
+                className={cn("col-start-1 row-start-1 flex flex-col justify-center motion-safe:transition-opacity motion-safe:duration-500",
+                  k === i ? "opacity-100" : "invisible opacity-0")}>
+                <FeatureSlideView slide={s} />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
+    </FullBleed>
+  );
+}
+
+function FeatureSlideView({ slide: s }: { slide: FeatureSlide }) {
+  const tone = FEATURE_TONE[s.tone ?? "accent"];
+  const button = s.to && (
+    // The slide's one way on: a round button outlined in its colour, filling with it on hover.
+    <Link to={s.to} className={cn("mt-2 inline-flex h-control w-fit items-center gap-1.5 rounded-full border-2 px-5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", tone.button)}>
+      {s.linkLabel ?? "View more"}
+      <Chevron className="size-4" />
+    </Link>
+  );
+  if (s.cards?.length) return <FeatureCardsView slide={s} button={button} />;
+  const label = typeof s.title === "string" ? s.title : s.id;
+  const picture = <FeaturePicture slide={s} label={label} />;
+  return (
+    <div className="grid items-end gap-5 sm:grid-cols-[15rem_minmax(0,1fr)] sm:items-center sm:gap-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      {s.to ? <Link to={s.to} tabIndex={-1} aria-hidden="true" className="group/pic block w-fit sm:w-full">{picture}</Link> : picture}
+      <div className="flex min-w-0 flex-col gap-3">
+        {s.eyebrow && <p className={cn("eyebrow", tone.text)}>{s.eyebrow}</p>}
+        <FeatureTitle slide={s} />
+        {s.children && <div className="max-w-xl text-17 text-muted-foreground">{s.children}</div>}
+        {s.stats && s.stats.length > 0 && (
+          <dl className="mt-1 flex flex-wrap gap-x-8 gap-y-3">
+            {s.stats.slice(0, 4).map((st) => (
+              <div key={st.label} className="min-w-0">
+                <dt className="eyebrow truncate text-subtle-foreground">{st.label}</dt>
+                <dd className="mt-1 truncate whitespace-nowrap font-display text-2xl leading-tight text-foreground">{st.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {button}
+      </div>
+    </div>
+  );
+}
+
+/** The title links too, for a tap; the button is the link keyboards and screen readers get. */
+function FeatureTitle({ slide: s }: { slide: FeatureSlide }) {
+  const h = <h2 className="line-clamp-3 break-words font-display text-40 leading-[1.02] text-foreground transition-colors group-hover/title:text-primary sm:text-5xl">{s.title}</h2>;
+  return s.to ? <Link to={s.to} tabIndex={-1} aria-hidden="true" className="group/title">{h}</Link> : h;
+}
+
+/** The item's picture, large; a flat tile in the slide's colour with its initials when there's none or it fails. */
+function FeaturePicture({ slide: s, label }: { slide: FeatureSlide; label: string }) {
+  const shown = useImageOrFallback(s.image);
+  const tone = FEATURE_TONE[s.tone ?? "accent"];
+  const box = cn("w-36 shrink-0 overflow-hidden rounded-xl sm:w-full", s.square ? "aspect-square" : "aspect-[3/4]");
+  return shown.src ? (
+    <div className={cn(box, "border border-border bg-muted")}>
+      <img src={shown.src} alt={s.imageAlt ?? ""} onError={shown.onError} className="h-full w-full object-cover transition-transform duration-500 group-hover/pic:scale-105" />
+    </div>
+  ) : (
+    <div className={cn(box, "flex items-center justify-center", tone.fill)}>
+      <span className={cn("font-display text-5xl leading-none sm:text-7xl", tone.on)}>{initials(label)}</span>
+    </div>
+  );
+}
+
+/** A cards slide: the title, then small cards — two across on phones (six of them), four wider (up to eight). */
+function FeatureCardsView({ slide: s, button }: { slide: FeatureSlide; button: ReactNode }) {
+  const tone = FEATURE_TONE[s.tone ?? "accent"];
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      {s.eyebrow && <p className={cn("eyebrow", tone.text)}>{s.eyebrow}</p>}
+      <FeatureTitle slide={s} />
+      {s.children && <div className="max-w-xl text-17 text-muted-foreground">{s.children}</div>}
+      <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {s.cards!.slice(0, 8).map((c, k) => {
+          const ct = FEATURE_TONE[c.tone ?? s.tone ?? "accent"];
+          const body = (
+            <>
+              <p className={cn("eyebrow truncate", ct.text)}>{c.label}</p>
+              <p className="mt-1.5 line-clamp-2 break-words font-display text-xl leading-tight text-foreground sm:truncate sm:text-28">{c.value}</p>
+              {c.sub && <p className="mt-0.5 truncate text-sm text-muted-foreground">{c.sub}</p>}
+            </>
+          );
+          const cls = "border border-border bg-card block h-full min-w-0 rounded-xl p-4";
+          return (
+            <li key={c.label} className={cn("min-w-0", k >= 6 && "max-sm:hidden")}>
+              {c.to
+                ? <Link to={c.to} className={cn(cls, "outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", ct.card)}>{body}</Link>
+                : <div className={cls}>{body}</div>}
+            </li>
+          );
+        })}
+      </ul>
+      {button}
     </div>
   );
 }
@@ -616,16 +821,8 @@ export function ImageViewer({ src, alt, onClose }: { src: string; alt: string; o
 /**
  * Banner for detail pages: thumbnail (tap for full size), eyebrow, big title,
  * meta lines and pill actions over the blurred image.
- *
- * With `to` it features one item instead — "on this day", "pick of the
- * week", "next up" — and goes to its page: the picture, eyebrow, title and
- * lines are one tap target ending in a chevron, the thumbnail isn't a zoom,
- * the eyebrow takes the `accent` colour (it says why this item), and the
- * title is an `h2`, since a featured item sits under the page's own opener
- * (pass `pullUp={false}`). Text and picture are the app's: any item, any
- * image, the initials when there's none.
  */
-export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, back, badge, accent = "accent", square = false, pullUp = true, to }: {
+export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, back, badge, accent = "accent", square = false, pullUp = true }: {
   imageUrl?: string | null;
   imageAlt?: string;
   eyebrow?: ReactNode;
@@ -640,8 +837,6 @@ export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, ba
   square?: boolean;
   /** As `Banner`'s: off when something sits above the hero. */
   pullUp?: boolean;
-  /** Feature an item: the hero links to its page (see above). */
-  to?: string;
 }) {
   const glow = {
     accent: "from-primary-900/70",
@@ -650,9 +845,6 @@ export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, ba
     yellow: "from-yellow-900/70",
     purple: "from-purple-900/70",
   }[accent];
-  const eyebrowCls = to
-    ? { accent: "text-primary", highlight: "text-highlight", support: "text-support", yellow: "text-muted-foreground", purple: "text-muted-foreground" }[accent]
-    : "text-muted-foreground";
   const [viewing, setViewing] = useState(false);
   // A picture that fails to load gives the initials thumbnail and the plain glow, not a broken image.
   const shown = useImageOrFallback(imageUrl);
@@ -660,50 +852,35 @@ export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, ba
     "shrink-0 overflow-hidden rounded-xl border border-border bg-muted",
     square ? "h-24 w-24 sm:h-44 sm:w-44" : "h-32 w-24 sm:h-60 sm:w-44",
   );
-  const placeholder = (
-    <div className={cn("flex h-full w-full items-center justify-center bg-linear-to-br to-muted", glow)}>
-      <span className="font-display text-3xl text-subtle-foreground sm:text-5xl">{initials(title)}</span>
-    </div>
-  );
-  const Title = to ? "h2" : "h1";
-  const body = (
-    <>
-      <div className={thumbCls}>
-        {!shown.src ? placeholder : to ? (
-          <img src={shown.src} alt="" onError={shown.onError} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-        ) : (
-          <button type="button" onClick={() => setViewing(true)} aria-label="View full size"
-            className="group relative block h-full w-full cursor-zoom-in">
-            <img src={shown.src} alt={imageAlt ?? title} onError={shown.onError} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-            {/* Small expand hint in the corner */}
-            <span className="border border-border bg-card absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full text-foreground">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-              </svg>
-            </span>
-          </button>
-        )}
-      </div>
-      <div className="min-w-0 flex-1">
-        {eyebrow && <p className={cn("eyebrow mb-1.5", eyebrowCls)}>{eyebrow}</p>}
-        <Title className={cn("line-clamp-3 font-display text-28 leading-[1.05] text-foreground break-words transition-colors",
-          to ? "group-hover:text-primary sm:text-5xl" : "sm:text-6xl")}>{title}</Title>
-        {children && <div className="mt-2 line-clamp-3 space-y-0.5 break-words text-15 text-muted-foreground sm:mt-3 sm:text-lg">{children}</div>}
-      </div>
-    </>
-  );
 
   return (
     <Banner backdrop={shown.src} glow={accent} back={back} badge={badge} pullUp={pullUp}>
       {viewing && shown.src && <ImageViewer src={shown.src} alt={imageAlt ?? title} onClose={() => setViewing(false)} />}
-      {to ? (
-        <Link to={to} className="group flex items-center gap-4 rounded-xl pb-6 pt-6 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-8 sm:pb-8 sm:pt-10">
-          {body}
-          <Chevron className="shrink-0 text-subtle-foreground transition-colors group-hover:text-primary" />
-        </Link>
-      ) : (
-        <div className="flex items-end gap-4 pb-6 pt-6 sm:gap-8 sm:pb-8 sm:pt-10">{body}</div>
-      )}
+      <div className="flex items-end gap-4 pb-6 pt-6 sm:gap-8 sm:pb-8 sm:pt-10">
+        <div className={thumbCls}>
+          {shown.src ? (
+            <button type="button" onClick={() => setViewing(true)} aria-label="View full size"
+              className="group relative block h-full w-full cursor-zoom-in">
+              <img src={shown.src} alt={imageAlt ?? title} onError={shown.onError} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+              {/* Small expand hint in the corner */}
+              <span className="border border-border bg-card absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full text-foreground">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                </svg>
+              </span>
+            </button>
+          ) : (
+            <div className={cn("flex h-full w-full items-center justify-center bg-linear-to-br to-muted", glow)}>
+              <span className="font-display text-3xl text-subtle-foreground sm:text-5xl">{initials(title)}</span>
+            </div>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          {eyebrow && <p className="eyebrow mb-1.5 text-muted-foreground">{eyebrow}</p>}
+          <h1 className="line-clamp-3 font-display text-28 leading-[1.05] text-foreground break-words sm:text-6xl">{title}</h1>
+          {children && <div className="mt-2 line-clamp-3 space-y-0.5 break-words text-15 text-muted-foreground sm:mt-3 sm:text-lg">{children}</div>}
+        </div>
+      </div>
       {actions && <div className="controls pb-6 sm:pb-8">{actions}</div>}
     </Banner>
   );

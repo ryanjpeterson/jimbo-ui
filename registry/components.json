@@ -548,19 +548,36 @@
         "Slideshow",
         "Carousel",
         "Spotlight",
-        "Rotator",
-        "Featured slider",
-        "Hero slider"
+        "Rotator"
       ],
       "variants": {
         "interval": "ms (10 s; 0 never moves on)",
-        "size": "md | lg | full",
+        "size": "md | lg",
         "align": "start | center",
-        "pattern": "a backdrop (always blurred)",
-        "slide image": "picture large beside the text, blurred behind the hero",
-        "slide to": "picture and title link to the item"
+        "pattern": "a backdrop (always blurred)"
       },
       "source": "reference/web/src/components/ui/kit.tsx#HeroCarousel"
+    },
+    {
+      "id": "feature-carousel",
+      "name": "FeatureCarousel",
+      "purpose": "Opt-in home opener: a page's best items (picture large and blurred behind) and headline facts (small cards gathered on one slide), one at a time, each slide in its own brand colour, with an outlined button to the item.",
+      "tier": "kit",
+      "aliases": [
+        "Featured slider",
+        "Hero slider",
+        "Showcase carousel",
+        "OnThisDay"
+      ],
+      "variants": {
+        "slide image": "picture large beside the text, blurred behind the hero; null gives the initials tile",
+        "slide cards": "small facts as cards on one slide",
+        "slide stats": "key figures under an item slide's line",
+        "slide tone": "accent | highlight | support",
+        "slide to / linkLabel": "outlined round button to the item",
+        "interval": "ms (10 s; 0 never moves on)"
+      },
+      "source": "reference/web/src/components/ui/kit.tsx#FeatureCarousel"
     },
     {
       "id": "page",
@@ -614,17 +631,13 @@
     {
       "id": "hero",
       "name": "Hero",
-      "purpose": "Opens a detail page with its image and title, or (to) features one item full width under a page's opener and links to it.",
+      "purpose": "Opens a detail page with its image and title.",
       "tier": "kit",
       "aliases": [
-        "DetailHeader",
-        "FeaturedHero",
-        "FeatureCard",
-        "OnThisDay"
+        "DetailHeader"
       ],
       "variants": {
-        "aspect": "square | wide",
-        "to": "a featured item: the hero links to it, chevron, accent eyebrow, h2"
+        "aspect": "square | wide"
       },
       "source": "reference/web/src/components/ui/kit.tsx#Hero"
     },

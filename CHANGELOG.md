@@ -37,21 +37,18 @@ the matching 0.x release.
 **Update:** feature
 
 ### Added
-- `Hero to`: a featured-item hero. Pass `to` and the hero features one item under a page's opener — "on this day", "pick of the week", "next up" — instead of opening its page: the full-width blurred picture, thumbnail, eyebrow, title and lines become one tap target to the item, ending in a chevron; the eyebrow takes the `accent` colour (it says why this item); the thumbnail isn't a zoom; the title is an `h2`. Text and picture come from the app; no picture gives the initials. Use `pullUp={false}`, since the page's own hero sits above it. In the Style guide (Lists).
-
-- `HeroCarousel` pictured slides: a slide takes `image` (shown large beside its text — above it on phones — and blurred behind the whole hero while it's on, cross-fading with the slide; the page colour over it thins towards the picture's side on wider screens so its colours carry), `square`, and `to` (its picture and title link to the item, with a chevron). Slides without a picture keep the theme's blur, so one carousel can mix "this item" slides with plain facts. `size="full"` fills most of the first screen. In the Style guide (Lists).
+- `FeatureCarousel` (opt-in): a tab's home that leads with its best items and headline facts, one slide at a time. Item slides show their `image` large beside the text (above on phones) and blurred behind the whole hero, the page colour thinning towards the picture so its colours carry; with no picture, a tile in the slide's colour with the initials, so no slide is a lone line. `stats` adds key figures. Cards slides gather facts too thin for a slide each (`cards`: totals, a busiest year, a favourite place) as small cards, up to eight (six on phones), each linking where it says. Each slide's `tone` washes behind it and leads its eyebrow, tile, button and timer. `to` + `linkLabel` end a slide in a round button outlined in its colour ("Go to item", default "View more"). The timer is a bar along the top; round arrows and pause sit top right. `HeroCarousel` is unchanged. In the Style guide (Lists).
 
 ### Changed
-- L11: a carousel slide about one item may show its picture and link to it — the picture and title are that link, never a button. Slides stay facts.
+- S1: a `FeatureCarousel` slide's button is the one outlined control. S2: full rounding also covers icon-only carousel controls and that button. L11: `FeatureCarousel` is an opt-in home opener.
 
-**Available:** `Hero to`, `HeroSlide` `image` / `square` / `to`, `HeroCarousel size="full"`.
-
-**Apps must:** Nothing — copy the reference kit when you want it.
+**Available:** `FeatureCarousel`, `FeatureSlide`, `FeatureCard`.
 
 ### Fixed
 - `scripts/migrate-0.18.mjs` rewrote files that were already on the 0.18 names. An app that copied the 0.18 kit (or `AppShell`, the config panels, `data.tsx`, `feedback.tsx`…) before running it had every `hover:bg-accent` — shadcn's hover surface — turned into `hover:bg-primary`, the solid accent fill, so hovered rows showed accent text on an accent fill. Its "card" and "glass" rules also rewrote those words in comments and copy ("An image card"). It now skips exact copies of jimbo-ui's foundation and reference files (matched by content), lists any other file that already uses the new names to check by hand instead of rewriting it, and rewrites "card" and "glass" only inside class strings.
 
 ### Apps must
+- `FeatureCarousel`: nothing — it's opt-in; copy the reference kit when you want it.
 - Nothing for apps that haven't run the codemod. An app that ran it after copying 0.18 files: copy the kit and the other exact-copy reference files again from the release (its `jimbo-ui.json` `reference` map names them), and search the app for `hover:bg-primary` / `active:bg-primary` on rows that should use the hover surface (`bg-accent`).
 
 ## 0.18.1 — 2026-11-11
