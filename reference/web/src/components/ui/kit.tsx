@@ -556,8 +556,16 @@ export function ImageViewer({ src, alt, onClose }: { src: string; alt: string; o
 /**
  * Banner for detail pages: thumbnail (tap for full size), eyebrow, big title,
  * meta lines and pill actions over the blurred image.
+ *
+ * With `to` it features one item instead — "on this day", "pick of the
+ * week", "next up" — and goes to its page: the picture, eyebrow, title and
+ * lines are one tap target ending in a chevron, the thumbnail isn't a zoom,
+ * the eyebrow takes the `accent` colour (it says why this item), and the
+ * title is an `h2`, since a featured item sits under the page's own opener
+ * (pass `pullUp={false}`). Text and picture are the app's: any item, any
+ * image, the initials when there's none.
  */
-export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, back, badge, accent = "accent", square = false, pullUp = true }: {
+export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, back, badge, accent = "accent", square = false, pullUp = true, to }: {
   imageUrl?: string | null;
   imageAlt?: string;
   eyebrow?: ReactNode;
@@ -572,6 +580,8 @@ export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, ba
   square?: boolean;
   /** As `Banner`'s: off when something sits above the hero. */
   pullUp?: boolean;
+  /** Feature an item: the hero links to its page (see above). */
+  to?: string;
 }) {
   const glow = {
     accent: "from-primary-900/70",
@@ -580,6 +590,9 @@ export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, ba
     yellow: "from-yellow-900/70",
     purple: "from-purple-900/70",
   }[accent];
+  const eyebrowCls = to
+    ? { accent: "text-primary", highlight: "text-highlight", support: "text-support", yellow: "text-muted-foreground", purple: "text-muted-foreground" }[accent]
+    : "text-muted-foreground";
   const [viewing, setViewing] = useState(false);
   // A picture that fails to load gives the initials thumbnail and the plain glow, not a broken image.
   const shown = useImageOrFallback(imageUrl);
@@ -587,35 +600,50 @@ export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, ba
     "shrink-0 overflow-hidden rounded-xl border border-border bg-muted",
     square ? "h-24 w-24 sm:h-44 sm:w-44" : "h-32 w-24 sm:h-60 sm:w-44",
   );
+  const placeholder = (
+    <div className={cn("flex h-full w-full items-center justify-center bg-linear-to-br to-muted", glow)}>
+      <span className="font-display text-3xl text-subtle-foreground sm:text-5xl">{initials(title)}</span>
+    </div>
+  );
+  const Title = to ? "h2" : "h1";
+  const body = (
+    <>
+      <div className={thumbCls}>
+        {!shown.src ? placeholder : to ? (
+          <img src={shown.src} alt="" onError={shown.onError} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+        ) : (
+          <button type="button" onClick={() => setViewing(true)} aria-label="View full size"
+            className="group relative block h-full w-full cursor-zoom-in">
+            <img src={shown.src} alt={imageAlt ?? title} onError={shown.onError} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+            {/* Small expand hint in the corner */}
+            <span className="border border-border bg-card absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full text-foreground">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+              </svg>
+            </span>
+          </button>
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        {eyebrow && <p className={cn("eyebrow mb-1.5", eyebrowCls)}>{eyebrow}</p>}
+        <Title className={cn("line-clamp-3 font-display text-28 leading-[1.05] text-foreground break-words transition-colors",
+          to ? "group-hover:text-primary sm:text-5xl" : "sm:text-6xl")}>{title}</Title>
+        {children && <div className="mt-2 line-clamp-3 space-y-0.5 break-words text-15 text-muted-foreground sm:mt-3 sm:text-lg">{children}</div>}
+      </div>
+    </>
+  );
 
   return (
     <Banner backdrop={shown.src} glow={accent} back={back} badge={badge} pullUp={pullUp}>
       {viewing && shown.src && <ImageViewer src={shown.src} alt={imageAlt ?? title} onClose={() => setViewing(false)} />}
-      <div className="flex items-end gap-4 pb-6 pt-6 sm:gap-8 sm:pb-8 sm:pt-10">
-        <div className={thumbCls}>
-          {shown.src ? (
-            <button type="button" onClick={() => setViewing(true)} aria-label="View full size"
-              className="group relative block h-full w-full cursor-zoom-in">
-              <img src={shown.src} alt={imageAlt ?? title} onError={shown.onError} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-              {/* Small expand hint in the corner */}
-              <span className="border border-border bg-card absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full text-foreground">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                </svg>
-              </span>
-            </button>
-          ) : (
-            <div className={cn("flex h-full w-full items-center justify-center bg-linear-to-br to-muted", glow)}>
-              <span className="font-display text-3xl text-subtle-foreground sm:text-5xl">{initials(title)}</span>
-            </div>
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          {eyebrow && <p className="eyebrow mb-1.5 text-muted-foreground">{eyebrow}</p>}
-          <h1 className="line-clamp-3 font-display text-28 leading-[1.05] text-foreground break-words sm:text-6xl">{title}</h1>
-          {children && <div className="mt-2 line-clamp-3 space-y-0.5 break-words text-15 text-muted-foreground sm:mt-3 sm:text-lg">{children}</div>}
-        </div>
-      </div>
+      {to ? (
+        <Link to={to} className="group flex items-center gap-4 rounded-xl pb-6 pt-6 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-8 sm:pb-8 sm:pt-10">
+          {body}
+          <Chevron className="shrink-0 text-subtle-foreground transition-colors group-hover:text-primary" />
+        </Link>
+      ) : (
+        <div className="flex items-end gap-4 pb-6 pt-6 sm:gap-8 sm:pb-8 sm:pt-10">{body}</div>
+      )}
       {actions && <div className="controls pb-6 sm:pb-8">{actions}</div>}
     </Banner>
   );

@@ -610,13 +610,17 @@
     {
       "id": "hero",
       "name": "Hero",
-      "purpose": "Opens a detail page with its image and title.",
+      "purpose": "Opens a detail page with its image and title, or (to) features one item full width under a page's opener and links to it.",
       "tier": "kit",
       "aliases": [
-        "DetailHeader"
+        "DetailHeader",
+        "FeaturedHero",
+        "FeatureCard",
+        "OnThisDay"
       ],
       "variants": {
-        "aspect": "square | wide"
+        "aspect": "square | wide",
+        "to": "a featured item: the hero links to it, chevron, accent eyebrow, h2"
       },
       "source": "reference/web/src/components/ui/kit.tsx#Hero"
     },

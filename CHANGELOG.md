@@ -34,7 +34,14 @@ the matching 0.x release.
 
 ## Unreleased
 
-**Update:** fix
+**Update:** feature
+
+### Added
+- `Hero to`: a featured-item hero. Pass `to` and the hero features one item under a page's opener — "on this day", "pick of the week", "next up" — instead of opening its page: the full-width blurred picture, thumbnail, eyebrow, title and lines become one tap target to the item, ending in a chevron; the eyebrow takes the `accent` colour (it says why this item); the thumbnail isn't a zoom; the title is an `h2`. Text and picture come from the app; no picture gives the initials. Use `pullUp={false}`, since the page's own hero sits above it. In the Style guide (Lists).
+
+**Available:** `Hero to`.
+
+**Apps must:** Nothing — copy the reference kit when you want it.
 
 ### Fixed
 - `scripts/migrate-0.18.mjs` rewrote files that were already on the 0.18 names. An app that copied the 0.18 kit (or `AppShell`, the config panels, `data.tsx`, `feedback.tsx`…) before running it had every `hover:bg-accent` — shadcn's hover surface — turned into `hover:bg-primary`, the solid accent fill, so hovered rows showed accent text on an accent fill. Its "card" and "glass" rules also rewrote those words in comments and copy ("An image card"). It now skips exact copies of jimbo-ui's foundation and reference files (matched by content), lists any other file that already uses the new names to check by hand instead of rewriting it, and rewrites "card" and "glass" only inside class strings.

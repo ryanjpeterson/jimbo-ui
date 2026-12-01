@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { ColorPicker } from "@/components/ColorPicker";
 import {
-  Autocomplete, Chevron, Columns, ColumnsPicker, FloatingBar, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager,
+  Autocomplete, Chevron, Columns, ColumnsPicker, FloatingBar, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, Hero, LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager,
   PillTabs, RankedList, SearchField, Section, SelectField, ShareSliders, Sheet, Sparkline, StatGrid, StatTile, Tabs, ThemeDots, Timeline, TrendChart, useGridColumns, useListLayout, ViewSwitch, type Tone,
 } from "@/components/ui/kit";
 import { ConditionGroup, DateField, FileDrop, TextArea, TextField, type ConditionKind } from "@/components/ui/forms";
@@ -390,6 +390,12 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
           <DateBlock date="2026-10-23" showYear />
           <p className="meta">DateBlock — the ticket-style date on every dated row.</p>
         </div>
+      </Block>
+
+      <Block section="lists" title="Hero · featured item" note={'Hero with to features one item under the page\'s opener — on this day, pick of the week, next up: the full width over its blurred picture, the eyebrow in the accent colour saying why, the whole thing one tap to the item. pullUp={false}, since the page\'s own hero sits above it. No picture gives the initials.'}>
+        <Hero to="/jimbo-ui?tab=style" pullUp={false} accent="highlight" eyebrow="A year ago today" title="The featured item">
+          Main hall · Oct 23, 2025
+        </Hero>
       </Block>
 
       <Block section="lists" title="Timeline" note="Milestones in order along a line, in groups. The 10 px dot sits on the line, outside the card; its colour is the kind of milestone, and the when line names it too. A milestone with a link is one tap target.">
