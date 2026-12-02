@@ -607,6 +607,37 @@ accent colour is **primary**. A prop that names a theme colour (`tone`,
 `accent` on `StatTile` or `Hero`) still says `"accent"` — it's drawn with
 `primary`. Opacity modifiers work on every name (`bg-primary/15`).
 
+### Section colours (C9)
+
+Some apps have sections that each carry a colour — the lines of a transit
+map, departments, rooms. They aren't theme colours: they stay the same in
+every look, so people learn them. An app lists them in `brand.config.ts`:
+
+```ts
+export const BRAND = {
+  // …
+  sections: ["#D7261E", "#1E4FD7", "#0F7A3E"], // up to eight
+};
+```
+
+The engine (`sectionColours` in `theme.ts`) adds three tokens for each,
+mapped once in `globals.css`:
+
+| Token | Class | What |
+| --- | --- | --- |
+| `--section-n` | `bg-section-n` | The colour as given, for fills |
+| `--section-n-foreground` | `text-section-n-foreground` | White or the text colour, whichever reads better on it (always ≥ 4.5:1) |
+| `--section-n-mark` | `bg-section-n-mark` | For text-free marks (bars, lines, dots): the colour where it reaches 3:1 on the page, otherwise its own lighter shade on dark pages (darker on light ones), stepped until it does |
+
+The mark colour replaces any outline trick: a section mark is one flat
+fill (S1), in every tone. Use section colours only to say which section
+something belongs to — never for a status (C5), a link, a button or a brand
+colour's job. `SectionMark` (§8) puts a section's code on its fill;
+`SECTION_FILL` and `SECTION_MARK` give the class names for an app's own
+drawings. Pass the colours to `scripts/tokens.mjs` with
+`--sections=#…,#…` so `tokens.css` has them before any script runs. The
+Style guide shows them when an app has any.
+
 ### Readability (WCAG)
 
 Checked live on the Colours tab for the colours an admin picks (and for the
@@ -745,6 +776,7 @@ The Everyday and Holiday templates, hand-picked:
 | Ember | Gold, fire, ice | `#FFB23D` | `#FF3D3D` | `#7FD4FF` | `#17110D` |
 | Blackout | White, red, blue | `#F2F2F2` | `#FF3D3D` | `#4D94FF` | `#000000` |
 | Two-tone | Periwinkle; the rest inferred | `#9DB2FF` | inferred | inferred | `#101418` |
+| Berlin | Signal yellow, red, blue — transit signage (Fira Sans, squares, plain page) | `#F0D722` | `#FF3341` | `#4DA3DD` | `#111111` |
 
 **Mid**
 
@@ -759,6 +791,7 @@ The Everyday and Holiday templates, hand-picked:
 | Fog | Navy, red, pine | `#1E3A8A` | `#B91C1C` | `#14532D` | `#C8CDD4` |
 | Sage | Pine, wine, navy | `#1F3D2B` | `#8B1E3F` | `#1E2F6B` | `#B7C9B0` |
 | Clay | Plum, teal, rust | `#3B1F5C` | `#0F4C5C` | `#6B260B` | `#D9B8A0` |
+| Berlin | The same look on a signal-yellow page, in ink | `#111111` | `#B8000E` | `#004F80` | `#F0D722` |
 
 **Light**
 
@@ -946,6 +979,17 @@ and body fonts.
   solid `bg-background`, a hairline bottom border. Left: the header text (and text
   tabs on desktop). Right: icon buttons (`TopBarButton`, a `Button size="icon"`) — search (secondary), **+ add**
   (primary fill), account (avatar initial in an accent circle).
+- **Accent top bar** (opt-in, S6): `AppShell bar="accent"` fills the top bar
+  with the accent instead — one solid `bg-primary`, no border — for an app
+  whose identity is a coloured bar. Everything on it is in the accent's
+  foreground (`text-primary-foreground`, ≥ 4.5:1 in every look, C6): the
+  header text and its dot (`HeaderTitle onAccent`), the desktop tabs (the
+  current one underlined in the accent's foreground, the others underlined
+  on hover), and the actions — a plain `TopBarButton` turns into a ghost in
+  the foreground, the main one into a fill of the foreground with its icon
+  in the accent (`useShellBar` tells anything drawn on the bar which fill
+  it has). The dock, the page and the status bar (`theme-color`, the page
+  colour) don't change. Off by default.
 - **Width:** `AppShell width` — `column` (`max-w-5xl`, the default, for
   reading), `wide` (`max-w-7xl`: dashboards, galleries) or `full` (the whole
   screen). Any one section can go edge to edge on its own with `FullBleed`
@@ -973,6 +1017,16 @@ and body fonts.
   `<ColumnsPicker value={cols} onChange={setCols} />` in its `Section`'s
   action slot (it shows from `lg` only; the choice is in the URL as
   `?covers-cols=6`). Phones and tablets keep the grid's own counts.
+- **Content lines up with the page column (L14).** Full-width openers and
+  bands (`Hero`, `Banner`, `PageHeader`, `HeroSection`, `FullBleed`) run
+  their background edge to edge, but their content sits in the page's own
+  column (`--page-max`: 64rem, 80rem or none for `AppShell width` column,
+  wide or full), so the back button, picture and title start exactly where
+  the sections below do. Rows inside pack to the start or spread to both
+  edges (`justify-between`: a back button left, a badge right) — never
+  `justify-around` / `justify-evenly`, and never a narrower centred box
+  over wider sections, which leaves the hero floating in the middle of a
+  wide page. `HeroSection align="center"` is the one centred opener.
   Picking a look keeps the setting: it isn't part of a look.
   Sections side by side go in `Columns` (`count` 2 or 3, from `lg:` or
   `sm:`), never a bare `grid lg:grid-cols-2`: each `Section`'s card stretches
@@ -1070,8 +1124,9 @@ and body fonts.
 | --- | --- |
 | Surfaces (S8) | **Flat.** One solid fill — `bg-background` (page), `bg-card` (cards, sheets, menus, the dock, the top bar, floating controls), `bg-muted` (fields, tags, tracks) — and a 1 px `border-border` hairline. No shadows, gradients, inner highlights, glows or blur on any component, and nothing see-through (`bg-card/90`). Depth comes from the surface steps (card on page ≥ 1.19:1) and the backdrop |
 | Overlays | Menus, popovers, tooltips, toasts and sheets are the one exception: a single `shadow-md` to lift them off what's under them. The dimmer under a dialog or sheet is `bg-background/80` |
-| `Card` (`components/ui/card`) | `rounded-xl` (14 px), `border`, `bg-card`, padding 16 px (20 from `sm`). `asChild` makes a whole card a link (`LinkCard`, `MediaCard`) |
-| Floating on the backdrop (S6) | Unselected tabs, the pager, back buttons, the dock and top bar: solid `bg-card` with a hairline border — never a bare outline, see-through or frosted |
+| `Card` (`components/ui/card`) | `rounded-xl` (14 px), `border`, `bg-card`, padding 16 px (20 from `sm`), as one class (`py-(--card-py)`) so `py-0` clears it at every width. `asChild` makes a whole card a link (`LinkCard`, `MediaCard`) |
+| A card of rows (S9) | **No padding of its own.** A card holding rows (`List`, `Accordion`, `DataTable`, a flush `Section`, `FileDrop`'s files) is `py-0`: the first row starts at the card's top edge, the last ends at its bottom, and each row brings its own padding. Never a gap above the first row |
+| Floating on the backdrop (S6) | Unselected tabs, the pager, back buttons, the dock and top bar: solid `bg-card` with a hairline border — never a bare outline, see-through or frosted. The top bar may be the accent instead (`AppShell bar="accent"`, §6) |
 | `.dot-primary/highlight/support` | A brand colour as a **flat circle**: one solid fill, nothing else (see Circles in section 2). Size it with utilities |
 | `.motif-primary/highlight/support` | A brand colour in the theme's motif shape (circle unless `Theme.motif` says otherwise), for `ThemeDots` only |
 | `.scroll-area` / `.scroll-area-x` | A box that scrolls inside the page, down or sideways: the scrollbar always shows (every scrollbar under `<body>` is themed: `muted` lane, `subtle-foreground` thumb, `muted-foreground` on hover, `primary` while dragged), its room is kept (`scrollbar-gutter: stable`), and scrolling stops at its end. Cap its height (`max-h-*`) |
@@ -1140,6 +1195,7 @@ them as they are (J2, J3).
 | `Popover`, `Tooltip` | `popover`, `tooltip` |
 | `CommandPalette` | `dialog`, `badge` (its own listbox and query parsing) |
 | `TextField`, `TextArea`, `DateField`, `FileDrop` | `field`, `input`, `textarea`, `card` |
+| `ConditionGroup` | `badge`, `button` |
 | `SelectField`, `Tabs`, `ToggleGrid`, `SwitchRow`, `RangeField`, `ShareSliders` | `select`, `tabs`, `toggle-group`, `switch`, `slider` |
 | `DataTable`, `Accordion` | `table`, `accordion`, `card` |
 | `ProgressBar`, `JobTile` | `progress`, `card`, `badge` |
@@ -1156,6 +1212,7 @@ them as they are (J2, J3).
 | `Hero` / `Banner` | Detail page header over a blurred image (full width) |
 | `HeroSection` | Full-width page opener with no photo: eyebrow, big title, a line, actions, over a soft blur of the theme's colours (`pattern`, any of the backdrops, blurred on a glow until no line shows — never the pattern's crisp lines); `size="lg"` fills most of the first screen; `align="center"`. It tucks up under the top bar; pass `pullUp={false}` when something sits above it (as `Banner` and `Hero` take too) |
 | `HeroCarousel` | `HeroSection` slides one at a time (`slides`: id, eyebrow, title, a line — facts only, no buttons, L11): always as tall as its fullest slide; prev / next arrows that wrap round, a pause button and "3 / 29" at the top left (`controlsAt="right"`: top right); moves on every `interval` (10 s), the time left a thin bar the screen's full width along the bottom edge (`timerAt="top"`: the top edge); stops while hovered or focused. `index` / `onIndex` to keep the slide in the URL |
+| `FeatureCarousel` (opt-in) | A tab's home that leads with its best items and headline facts (L11). **Item slides**: `image` large beside the text (above on phones) and blurred behind the hero, the page colour thinning towards the picture (C8); no picture gives a tile in the slide's colour with the initials; `stats` adds key figures. **Cards slides**: `cards`, facts too thin for a slide each as small cards (up to eight, six on phones), each linking where it says — a thing gets its own slide when it has a picture, a card when it doesn't. Each slide's `tone` washes behind it and leads its eyebrow, tile, button and the timer. `to` + `linkLabel` end a slide in a round button outlined in its colour (S1, S2). Timer along the top, round arrows and pause top right; moves on every `interval` (10 s), stops while hovered or focused (M2); as tall as its fullest slide (L10). `HeroCarousel` stays the facts-only one |
 | `JumpMenu` (`overlays.tsx`) | One tap to any page in a series or every page of a kind (N7): a `Menu` of links (`{ label, to, hint, current }`, `{ heading }` to group, `"divider"`), the current one ticked. A `DropdownButton` saying where you are ("Year: 2019") by default; `trigger` for a top-bar ☰ that lists every data page. The menu scrolls past 30rem |
 | `FullBleed` | Any section edge to edge: a band (`tone`: `surface`, or a flat `accent` / `highlight` / `support` with its `on-` text), a strip of media (`flush`), a call to action. Content lines up with the page column unless `flush` |
 | `RangeField` | A labelled slider (weight, spacing, strength…) with its value shown. Sliders that are shares of one total are `ShareSliders`, never independent `RangeField`s |
@@ -1211,6 +1268,7 @@ them as they are (J2, J3).
 | `TextArea` (`ui/forms.tsx`) | Several lines; grows with its text up to `maxRows`; with `maxLength` it counts what's left once close |
 | `DateField` (`ui/forms.tsx`) | A date, time or both (`type`) with the platform's own picker, in the page's light or dark scheme; `min` / `max` |
 | `FileDrop` (`ui/forms.tsx`) | Pick or drop files: a dashed area that is the button, then the files with sizes and Remove; turns away wrong types and files over `maxSize`, saying why |
+| `ConditionGroup` (`ui/forms.tsx`) | A rule's conditions (a filter, a saved search, an automation) as rows of chips, one row per way they join: `all` ("All of", each narrows, accent dot), `any` ("Any of", an or group, support dot), `not` ("Except", left out, highlight dot). The row's label names it, so colour is never the only cue. A chip's text edits it (`onEdit`), its × removes it (`removeLabel` names it). Empty rows aren't drawn, nor is anything when every row is empty. Data-agnostic: the page owns the rule (in the URL, N1) and the control that adds a condition |
 | `Menu` + `MoreButton` (`ui/overlays.tsx`) | Actions on one thing from the ⋯ button, or a list of choices from a `DropdownButton` trigger: arrow keys, Home / End, a letter; `danger` items last after a `"divider"`, in the highlight colour, confirmed |
 | `DropdownButton` (`ui/overlays.tsx`) | **The trigger for anything that opens choices** (a `Menu` of options, a sort, a filter `Popover`): looks like a select — field surface, the value (`label` adds a muted prefix: "Sort Newest"), a down arrow that turns while open. `h-control`, or `size="sm"`; spread the trigger props on it |
 | `Popover` (`ui/overlays.tsx`) | A few controls by their button (filters, a quick setting), open while you use them; anything that saves is a `Sheet` |
@@ -1238,6 +1296,17 @@ showcase, list it here, and set its catalogue entry to `kit`.
 
 ---
 
+### SectionMark
+
+`SectionMark section={n} code="A1"` — a square in one of the app's section
+colours (§3, C9) with a short code in its foreground: `size` `sm` (20 px),
+`md` (24), `lg` (32), `xl` (44); the kit's small radius; decorative unless
+given a `label` (when it stands alone, without the section's name beside
+it). Use it wherever a section is named: page eyebrows, rows, tabs.
+`section={0}` is a section with no colour of its own (a settings or
+general section beside coloured ones): the text colour as the fill, the
+page colour as its text, so it still reads as one of the set.
+
 ## 9. Patterns
 
 ### The component menu — ask before building a section
@@ -1259,6 +1328,7 @@ one here fits.
 | **Switching views** | `Tabs` (2–4, segmented) · `PillTabs` (wrapping filters) · `ViewSwitch` (list ⇄ map) · `SelectField` (many options on phones) |
 | **Finding things** | `SearchField` (one list) · `CommandPalette` with providers (app-wide, Spotlight) · `SearchTrigger` (a page's search bar that opens it) · `PillTabs` filters · `SelectField` sort · `Autocomplete` (pick or add a record) |
 | **Picking several** | `ToggleGrid` (a small fixed set) · `Autocomplete` with chips (many records) · `SwitchRow`s (named on/off settings) |
+| **Building a rule** | `ConditionGroup` (its conditions: all of, any of, except) · `Menu`, `Popover` or `Sheet` of `SelectField`s to add one |
 | **Related things** | `LinkChips` (a wrapping row) · `LinkCard` stack (a few, with a line each) · `List` + `EntityRow` |
 | **Empty or loading** | `EmptyState` (with `ThemeDots`) · `Loading` skeleton |
 | **Status** | `Badge` (detail pages) · status dot on rows · `DateBlock` ticket |
@@ -1842,6 +1912,20 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   Desktop grid columns (L13): an app-wide setting in the config's Brand
   tab (`Theme.gridColumns`) and `ColumnsPicker` + `useGridColumns` for
   one grid. The config section fills the page column, like the header.
+- **0.18.1 (2026-11-11)** — `ConditionGroup` (`forms.tsx`): a rule's
+  conditions as rows of chips, All of / Any of / Except, each chip editable
+  and removable. S9: a card of rows has no padding of its own (`Card` pads
+  with one class, so `py-0` clears it at every width; from `sm` it
+  didn't). L14: content lines up with the page column (`Banner` and `Hero`
+  use `--page-max`, not a fixed 64rem, and pack to the start).
+- **Unreleased** — Section colours (§3, C9): up to eight fixed colours an
+  app gives its sections (`BRAND.sections`), each with a foreground and a
+  mark colour that reads on every tone; `SectionMark` (§8). The Berlin
+  look (Everyday: dark and mid, Fira Sans, squares, a plain page). Fira
+  Sans in `FONTS`.
+- **Unreleased** — S6: the top bar may be filled with the accent
+  (`AppShell bar="accent"`), everything on it in the accent's foreground;
+  `HeaderTitle onAccent`, `useShellBar`.
 - **Unreleased** — `HeroCarousel` `timerAt` and `controlsAt`;
   `StatTile to`; `PageHeader lede` and `updated`, with `Lede`,
   `UpdatedLine` and `timeAgo`; `Part`; `Timeline` items' `action`;

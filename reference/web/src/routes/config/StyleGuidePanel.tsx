@@ -18,14 +18,15 @@ import { Input } from "@/components/ui/input";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { ColorPicker } from "@/components/ColorPicker";
 import {
-  Autocomplete, Chevron, Columns, CodeBlock, ColumnsPicker, FloatingBar, Heatmap, Lede, Part, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager,
-  PillTabs, RankedList, SearchField, Section, SelectField, ShareSliders, Sheet, Sparkline, StatGrid, StatTile, Tabs, ThemeDots, Timeline, TrendChart, useGridColumns, useListLayout, ViewSwitch, type Tone,
+  Autocomplete, Chevron, Columns, ColumnsPicker, FloatingBar, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, FeatureCarousel,
+  LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager, PillTabs, RankedList, SearchField, Section, SelectField, ShareSliders, Sheet, Sparkline, StatGrid, StatTile,
+  Tabs, ThemeDots, Timeline, TrendChart, useGridColumns, useListLayout, ViewSwitch, SectionMark, SECTION_MARK, CodeBlock, Heatmap, Lede, Part, type SectionId as SectionColour, type Tone,
 } from "@/components/ui/kit";
-import { DateField, FileDrop, TextArea, TextField } from "@/components/ui/forms";
+import { ConditionGroup, DateField, FileDrop, TextArea, TextField, type ConditionKind } from "@/components/ui/forms";
 import { DropdownButton, JumpMenu, Menu, Popover, SearchTrigger, Tooltip } from "@/components/ui/overlays";
 import { JobTile, OfflineBanner, ProgressBar, Stepper, toast, UpdateBanner, useConfirm } from "@/components/ui/feedback";
 import { Accordion, DataTable, type Column, type TableSort } from "@/components/ui/data";
-import { FONTS, MOTIFS, THEME_KEYS, themeHex } from "@/lib/theme";
+import { FONTS, MOTIFS, SECTIONS as SECTION_COLOURS, THEME_KEYS, themeHex } from "@/lib/theme";
 import { useBrand } from "@/lib/useBrand";
 import { useUrlState } from "@/lib/useUrlState";
 
@@ -127,9 +128,10 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
         <PillTabs value={showing} onChange={setShowing} options={[...SECTIONS, ...more.map(({ value, label }) => ({ value, label }))]} />
       </div>
 
-      <Block section="brand" title="Brand" note="The app's name as header text (a dot takes the accent) and its colours as flat circles — two to four; a faded one is inferred.">
+      <Block section="brand" title="Brand" note="The app's name as header text (a dot takes the accent; on an accent top bar the name and dot are in the accent's foreground) and its colours as flat circles — two to four; a faded one is inferred.">
         <div className="rounded-xl border border-border bg-card flex flex-wrap items-center gap-6 p-5">
           <HeaderTitle size="lg" />
+          <div className="rounded-lg bg-primary px-4 py-3"><HeaderTitle size="md" onAccent /></div>
           <div className="flex flex-wrap gap-3">
             {THEME_KEYS.map((k) => (
               <div key={k} className="text-center">
@@ -186,6 +188,25 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
           ))}
         </div>
       </Block>
+
+      {SECTION_COLOURS.length > 0 && (
+        <Block section="brand" title="Section colours" note="This app's sections each carry a fixed colour (BRAND.sections, up to eight), the same in every look (C9). Only to mark sections — never a status, a link or the accent's job. SectionMark puts a section's code on its fill (text in its foreground, 4.5:1 or more); bars, lines and dots use its mark colour (bg-section-n-mark, 3:1 or more on the page in every tone).">
+          <div className="rounded-xl border border-border bg-card flex flex-col gap-4 p-5">
+            <div className="flex flex-wrap items-center gap-2">
+              {SECTION_COLOURS.map((_, i) => <SectionMark key={i} section={(i + 1) as SectionColour} code={`S${i + 1}`} size="lg" label={`Section ${i + 1}`} />)}
+              <SectionMark section={0} code="S0" size="lg" label="A section with no colour of its own" />
+            </div>
+            <div className="flex flex-wrap items-end gap-3">
+              {(["sm", "md", "lg", "xl"] as const).map((size) => (
+                <span key={size} className="flex items-center gap-2 text-sm"><SectionMark section={1} code="S1" size={size} /> {size}</span>
+              ))}
+            </div>
+            <div className="flex flex-col gap-1.5" aria-hidden="true">
+              {SECTION_COLOURS.map((_, i) => <span key={i} className={`h-1.5 rounded-sm ${SECTION_MARK[(i + 1) as SectionColour]}`} style={{ width: `${90 - i * 9}%` }} />)}
+            </div>
+          </div>
+        </Block>
+      )}
 
       <Block section="brand" title="Colour tokens" note="shadcn's variable names, each mapped once from a jimbo colour in globals.css. Use these classes, never raw hex (bg-card, text-muted-foreground, bg-primary/15 …). shadcn's accent is the hover surface; the theme's accent colour is primary.">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
@@ -394,6 +415,18 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
         </div>
       </Block>
 
+      <Block section="lists" title="FeatureCarousel (opt-in)" note="A home page's best items and headline facts, one at a time. Item slides show their picture large (blurred behind the hero), or a tile in the slide's colour with the initials; facts too thin for a slide each are cards on one slide. Each slide has its own colour. A round button outlined in that colour goes to the item. Timer along the top; round controls top right.">
+        <FeatureCarousel pullUp={false} interval={0} label="Feature demo" slides={[
+          { id: "a", tone: "highlight", eyebrow: "A year ago today", title: "The featured item", image: null, to: "/jimbo-ui?tab=style", linkLabel: "Go to item", children: "Main hall · Oct 23, 2025", stats: [{ label: "Years ago", value: 1 }, { label: "Weekday", value: "Thursday" }] },
+          { id: "b", tone: "accent", eyebrow: "So far", title: "128 items", children: "Since May 2, 2019", cards: [
+            { label: "Places", value: 9, sub: "Across 3 cities" },
+            { label: "Years", value: 6, sub: "21 a year" },
+            { label: "Busiest year", value: "2024", sub: "34 items", to: "/jimbo-ui?tab=style", tone: "support" },
+            { label: "Favourite place", value: "Main hall", sub: "31 items", to: "/jimbo-ui?tab=style", tone: "support" },
+          ] },
+        ]} />
+      </Block>
+
       <Block section="lists" title="Timeline" note="Milestones in order along a line, in groups. The 10 px dot sits on the line, outside the card; its colour is the kind of milestone, and the when line names it too. A milestone with a link is one tap target; its action sits under the card, outside the link.">
         <Timeline groups={[
           { label: "2026", items: [
@@ -485,6 +518,14 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
 // Forms, overlays, feedback and data (components/ui/forms, overlays, feedback, data)
 // ─────────────────────────────────────────────────────────────────────────────
 
+const CONDITIONS: { id: string; kind: ConditionKind; label: string }[] = [
+  { id: "size", kind: "all", label: "Size: large" },
+  { id: "stock", kind: "all", label: "In stock" },
+  { id: "blue", kind: "any", label: "Colour: blue" },
+  { id: "green", kind: "any", label: "Colour: green" },
+  { id: "sale", kind: "not", label: "On sale" },
+];
+
 function FormBlocks() {
   const [name, setName] = useState("Studio B");
   const [email, setEmail] = useState("someone@");
@@ -493,6 +534,7 @@ function FormBlocks() {
   const [date, setDate] = useState("2026-11-14");
   const [time, setTime] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [conditions, setConditions] = useState(CONDITIONS);
   const emailError = email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? "Add the part after the @, like example.com" : undefined;
   return (
     <>
@@ -514,6 +556,23 @@ function FormBlocks() {
       <Block section="forms" title="FileDrop" note="Tap to pick, or drop files on it. Wrong types and files over the limit are turned away with a reason.">
         <div className="rounded-xl border border-border bg-card p-5">
           <FileDrop label="Attachments" files={files} onChange={setFiles} multiple accept="image/*,.pdf,.csv" maxSize={5 * 1024 * 1024} hint="Images, PDF or CSV, up to 5 MB each" />
+        </div>
+      </Block>
+      <Block section="forms" title="ConditionGroup" note="A rule's conditions as rows of chips: All of narrows, Any of is an or group, Except leaves things out. Tap a chip's text to change it, its × to remove it. Empty rows aren't drawn.">
+        <div className="rounded-xl border border-border bg-card space-y-3 p-5">
+          <ConditionGroup rows={(["all", "any", "not"] as ConditionKind[]).map((kind) => ({
+            kind,
+            chips: conditions.filter((c) => c.kind === kind).map((c) => ({
+              id: c.id,
+              label: c.label,
+              onEdit: () => toast(`Change “${c.label}”`),
+              onRemove: () => setConditions((all) => all.filter((x) => x.id !== c.id)),
+              removeLabel: `Remove ${c.label}`,
+            })),
+          }))} />
+          {conditions.length < CONDITIONS.length && (
+            <Button size="sm" variant="secondary" onClick={() => setConditions(CONDITIONS)}>Put them back</Button>
+          )}
         </div>
       </Block>
     </>

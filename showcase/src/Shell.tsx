@@ -1,7 +1,7 @@
 /** The showcase app: the reference AppShell with two tabs (Home holds every component), two top-bar actions, a ⌘K search palette (looks and backdrops, in the URL as ?find=) and the jimbo-ui config section under Settings. */
 
 import { useState } from "react";
-import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { Navigate, Route, Routes, useNavigate, useSearchParams } from "react-router-dom";
 import { AppShell, TopBarButton, type ShellTab } from "@/routes/AppShell";
 import { Sheet } from "@/components/ui/kit";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,9 @@ export function Shell() {
   const spotlight = useSpotlight();
   const search = useShowcaseSearch();
   const navigate = useNavigate();
+  // ?bar=accent shows the accent top bar (AppShell bar="accent"); remembered for this tab until ?bar=plain.
+  const [params] = useSearchParams();
+  const bar = useAccentBar(params.get("bar"));
   const commands: Command[] = [
     { id: "home", group: "Go to", label: "Home", run: () => navigate("/") },
     { id: "settings", group: "Go to", label: "Settings", run: () => navigate("/settings") },
@@ -39,7 +42,7 @@ export function Shell() {
   ];
 
   return (
-    <AppShell tabs={TABS} onRefresh={() => new Promise((r) => setTimeout(r, 700))} actions={<>
+    <AppShell tabs={TABS} bar={bar} onRefresh={() => new Promise((r) => setTimeout(r, 700))} actions={<>
       <TopBarButton label="Search" onClick={() => spotlight.setOpen(true)}><SearchIcon /></TopBarButton>
       <TopBarButton label="Add" primary onClick={() => setSheet("add")}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.75" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -66,4 +69,14 @@ export function Shell() {
       )}
     </AppShell>
   );
+}
+
+function useAccentBar(param: string | null): "plain" | "accent" {
+  const KEY = "jimbo-showcase.bar";
+  try {
+    if (param === "accent" || param === "plain") sessionStorage.setItem(KEY, param);
+    return sessionStorage.getItem(KEY) === "accent" ? "accent" : "plain";
+  } catch {
+    return param === "accent" ? "accent" : "plain";
+  }
 }

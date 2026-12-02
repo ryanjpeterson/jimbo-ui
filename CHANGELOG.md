@@ -34,7 +34,10 @@ the matching 0.x release.
 
 ## Unreleased
 
+**Update:** feature
+
 ### Added
+- `FeatureCarousel` (opt-in): a tab's home that leads with its best items and headline facts, one slide at a time. Item slides show their `image` large beside the text (above on phones) and blurred behind the whole hero, the page colour thinning towards the picture so its colours carry; with no picture, a tile in the slide's colour with the initials, so no slide is a lone line. `stats` adds key figures. Cards slides gather facts too thin for a slide each (`cards`: totals, a busiest year, a favourite place) as small cards, up to eight (six on phones), each linking where it says. Each slide's `tone` washes behind it and leads its eyebrow, tile, button and timer. `to` + `linkLabel` end a slide in a round button outlined in its colour ("Go to item", default "View more"). The timer is a bar along the top; round arrows and pause sit top right. `HeroCarousel` is unchanged. In the Style guide (Lists).
 - `Part`: a part of a long page, bigger than a `Section` — a rule above, an eyebrow with a dot, a big heading, one action, a lede, then its sections.
 - `Lede`, `UpdatedLine` and `timeAgo`; `PageHeader` takes `lede` (what the page is for) and `updated` (`{ at, note? }`, "Updated 12 min ago").
 - `StatTile to`: the whole tile is one link (N4 named it; the kit lacked it).
@@ -42,11 +45,47 @@ the matching 0.x release.
 - `Timeline` items take `action`: one small button under the card, outside its link.
 - `Heatmap` (a calendar heatmap) and `CodeBlock` (text to copy, with a Copy button) move from candidates into the kit.
 
+### Changed
+- S6: the top bar may be filled with the accent (`AppShell bar="accent"`) instead of `bg-card`, everything on it in the accent's foreground.
+- S1: a `FeatureCarousel` slide's button is the one outlined control. S2: full rounding also covers icon-only carousel controls and that button. L11: `FeatureCarousel` is an opt-in home opener.
+
+- **Section colours** (C9, guide §3): an app whose sections each carry a colour (lines, departments, rooms) lists up to eight in `BRAND.sections`. The engine adds `--section-n`, `--section-n-foreground` (white or the text colour, always ≥ 4.5:1) and `--section-n-mark` (≥ 3:1 on the page in every tone, stepped lighter or darker where the colour falls short), mapped in `globals.css` (`bg-section-n`, `text-section-n-foreground`, `bg-section-n-mark`). The same in every look. `scripts/tokens.mjs --sections=#…,#…` writes them into `tokens.css`. In the Style guide (Brand) when an app has any; the showcase has six.
+- `SectionMark` (kit): a section's short code on a square in its colour, sizes sm–xl, decorative unless given a `label`; `section={0}` for a section with no colour of its own (the text colour). Its classes are joined rather than merged, so the code keeps its foreground colour (tailwind-merge reads a theme text size such as `text-13` as a colour). `SECTION_FILL` and `SECTION_MARK` give the class names for an app's own drawings.
+- **Berlin** look (Everyday): signal yellow, red and blue — transit signage. Written dark (yellow accent on near-black) and mid (ink on a yellow page); light is made from its own colours. Fira Sans for headings and body, the squares motif, a plain page.
+- Fira Sans in `FONTS` (Sans).
+- `AppShell bar="accent"` (opt-in, off by default): the top bar filled with the accent — one solid `bg-primary`, no border — with everything on it in the accent's foreground: the header text and its dot (`HeaderTitle onAccent`), the desktop tabs (the current one underlined in the foreground), and `TopBarButton`s (a plain one as a ghost in the foreground, the main one filled with the foreground, its icon in the accent). `useShellBar()` says which fill the bar has, for anything else drawn on it. The dock and the page are unchanged. The showcase shows it with `?bar=accent` on any page (`#/settings?bar=accent`).
+
+**Available:** `FeatureCarousel`, `FeatureSlide`, `FeatureCard`, `SectionMark`, `SECTION_FILL`, `SECTION_MARK`, `SectionId`, `sectionColours`, `SECTIONS`, `AppShell bar`, `HeaderTitle onAccent`, `useShellBar`.
+
 ### Fixed
+- `scripts/migrate-0.18.mjs` rewrote files that were already on the 0.18 names. An app that copied the 0.18 kit (or `AppShell`, the config panels, `data.tsx`, `feedback.tsx`…) before running it had every `hover:bg-accent` — shadcn's hover surface — turned into `hover:bg-primary`, the solid accent fill, so hovered rows showed accent text on an accent fill. Its "card" and "glass" rules also rewrote those words in comments and copy ("An image card"). It now skips exact copies of jimbo-ui's foundation and reference files (matched by content), lists any other file that already uses the new names to check by hand instead of rewriting it, and rewrites "card" and "glass" only inside class strings.
 - `HeroCarousel` passed `inert=""` to hidden slides, which React 19 reads as false (a console error, and hidden slides stayed focusable); it passes `inert` as a boolean.
 - The Style guide's Timeline demo said "a plain rounded-xl border border-border bg-card"; it says "a plain card" again.
 
-**Update:** feature. **Apps must:** Nothing.
+### Apps must
+- `Part`, `Lede`, `PageHeader lede`/`updated`, `StatTile to`, `HeroCarousel` sides, `Timeline` actions, `Heatmap`, `CodeBlock`: nothing — copy the reference kit when you want them.
+- `FeatureCarousel`: nothing — it's opt-in; copy the reference kit when you want it.
+- Section colours, `SectionMark`, Berlin, Fira Sans: nothing — copy the foundation files. An app that wants section colours adds `sections` to its `brand.config.ts`, regenerates `tokens.css` with `--sections`, and copies the kit.
+- Nothing for apps that haven't run the codemod. An app that ran it after copying 0.18 files: copy the kit and the other exact-copy reference files again from the release (its `jimbo-ui.json` `reference` map names them), and search the app for `hover:bg-primary` / `active:bg-primary` on rows that should use the hover surface (`bg-accent`).
+
+## 0.18.1 — 2026-11-11
+
+ConditionGroup for rules; cards of rows lose their top padding on desktop (S9); hero content lines up with the page column (L14).
+
+**Update:** feature
+
+### Added
+- **S9** — a card of rows (`List`, `Accordion`, `DataTable`, a flush `Section`) has no padding of its own: the first row starts at the card's top edge.
+- **L14** — a hero's or band's content lines up with the page column (column, wide or full) and packs to the start or spreads to both edges, never centred over wider sections.
+- `ConditionGroup` (`forms.tsx`): a rule's conditions as rows of chips — "All of" (each narrows, accent dot), "Any of" (an or group, support dot), "Except" (left out, highlight dot). A chip's text edits it, its × removes it; empty rows aren't drawn. Data-agnostic, built from `Badge` and `Button`. In the Style guide under Forms.
+
+### Fixed
+- `Card` padded `py-4 sm:py-5`, so a `py-0` (Accordion, DataTable, List, a flush Section, FileDrop's files) only cleared it on phones: from `sm` those cards had 20 px above the first row and below the last. The padding is now one class (`py-(--card-py)`), which `py-0` replaces at every width (S9).
+- `Banner` (and `Hero`) kept its content in a centred 64rem box whatever the page width, so on a wide or full page the picture and title floated in the middle above wider sections. It takes the page column's width (`--page-max`), as `FullBleed` and `PageHeader` do (L14).
+
+### Apps must
+
+- Nothing — copy the foundation files (`card.tsx` brings S9). Apps whose item pages use `Hero` / `Banner` take `Banner` from `reference/web/src/components/ui/kit.tsx` (L14); apps building rules can adopt `ConditionGroup` from `forms.tsx` and drop a pending one.
 
 ## 0.18.0 — 2026-11-11
 

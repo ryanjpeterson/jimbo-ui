@@ -5,7 +5,7 @@ description: Ryan's shared brand and UI system, jimbo.ui (repo and plugin jimbo-
 
 # jimbo.ui
 
-**This is jimbo.ui 0.18.0.** (Kept in step with the plugin version and the
+**This is jimbo.ui 0.18.1.** (Kept in step with the plugin version and the
 newest numbered `CHANGELOG.md` entry; `scripts/versions.mjs` checks.)
 jimbo.ui is a work in progress, so it's on 0.x. **The number says what an
 update takes** (Semantic Versioning, read for 0.x — guide section 1,
@@ -110,6 +110,9 @@ The short form of the rulebook; the numbered rules are in
 - Tile grids follow the app-wide desktop column count (config → Brand →
   Desktop grids); a grid whose content wants another count gets a
   `ColumnsPicker` in its section's action slot (L13).
+- Openers and bands keep their content in the page column, packed to the
+  start or spread to both edges — never centred over wider sections (L14).
+  A card of rows has no padding above its first row (S9).
 - Full-width openers (banners, heroes, photo or gradient headers) **fade
   into the page**: mask their background layer out with `.fade-out`
   (`.fade-both` when something sits above) — never a hard bottom edge, a
