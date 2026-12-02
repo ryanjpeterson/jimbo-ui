@@ -1201,6 +1201,7 @@ them as they are (J2, J3).
 | `ProgressBar`, `JobTile` | `progress`, `card`, `badge` |
 | `Section`, `LinkCard`, `StatTile`, `List`, `EmptyState`, `Loading` | `card`, `empty`, `skeleton` |
 | `Badge` (status), `LinkChips` | `badge` |
+| `TrackRow` | `button` |
 | `BackButton`, `Pager`, `PillTabs`, `TopBarButton` | `button` |
 | Heroes, `Page`, `ThemeDots`, charts, `AppShell`, `HeaderTitle`, `MapView` | Custom (no shadcn equivalent), on the same tokens |
 
@@ -1223,6 +1224,7 @@ them as they are (J2, J3).
 | `LayoutSwitch` + `useListLayout` | Lets people pick rows or tiles for a `List` (small `Tabs` in the section's action slot); the choice is remembered per list in the browser |
 | `EventRow` | A dated item. `DateBlock` on the left, a `status` dot (`{ tone, label, live? }` — `live` pulses); `to` to go somewhere or `onOpen` to open something in place (a log in a `Sheet`); `selected`/`onSelect` for select mode |
 | `EntityRow` | A named thing with an avatar (a person, a place); `avatarText` puts a short code or number in the placeholder avatar instead of initials. A picture that fails to load falls back to the placeholder (`useImageOrFallback`), never a broken image — as in `MediaCard`, `EventRow` and `Hero` |
+| `TrackRow` | One item of a numbered list (a track in a playlist, a step, a ranked entry): its position, an optional `mark` (a `SectionMark`, a status dot), the title (a link with `to`) and a subtitle, short trailing `facts` (under the subtitle on phones), and a `detail` that opens and closes in place below the row with a ghost button (`showLabel` / `hideLabel`, `aria-expanded`) — why it's here, its notes. For a row that only links, `EntityRow` or `EventRow` |
 | `DateBlock` | A tear-off calendar ticket (52 px wide, 12 px radius, `surface-2`): the month on a solid highlight band, the day big below, then the year or weekday |
 | `MediaCard` + `MediaGrid` | Image-led grid card (`aspect="portrait"` for posters), always in a `MediaGrid`, whose `size` sets the card size: `sm` (three across on phones, up to six wide, smaller type: covers, a big collection to scan), `md` (two, up to four; the default) or `lg` (one, up to three: a few things to feature). The desktop count follows the app-wide setting or `columns` (L13) |
 | `ScrollingLine` | One line that never wraps: an ellipsis, and the rest scrolls into view while its card (the nearest `group`) is hovered or focused. `MediaCard`'s title and sub line; any card's line that has to stay one line |
@@ -1232,10 +1234,10 @@ them as they are (J2, J3).
 | `TrendChart` | Change over time: one to three lines over the same labels, one y-axis. One series gets a 10% wash; tap, drag, hover or arrow-key to move the crosshair, and the readout above shows the values there (latest by default) and names each series |
 | `BarChart` | Comparing a few amounts in one tone: `horizontal` rows (label, bar, value at the tip; `to` links each) or `vertical` columns over a short run (tap a column to read it; the largest shows until you do). Vertical columns with a `to` go there on a click or Enter; on touch the first tap reads and a second tap goes, and the readout gets an *Open* link |
 | `ThemeDots` | The motif: the theme's three colours as flat 8 px shapes side by side (4 px apart) — circles, or the theme's `motif` shape. In empty states and brand moments — never above a page title |
-| `RankedList` | Top-N lists with counts |
+| `RankedList` | Top-N lists with counts (grouped: 1,234) |
 | `Timeline` | Milestones in order along a vertical line, in `groups` (a year, a month, a phase; `label` optional). Each milestone is a card beside the line: a `when` line (the date and what kind of milestone it is), title (two lines), `body` (three), `meta` (one), an optional `badge`. Its 10 px dot sits on the line, outside the card (S3, S4), in a `tone` — `accent`, `highlight`, `support` or `muted`, one per kind — which the `when` line names too, so colour is never the only cue. With `to` the whole card is the one tap target (K7); `action` puts one small button under the card, outside its link |
 | `Part` + `Lede` | A part of a long page, bigger than a `Section`: a rule above (none with `first`), an eyebrow with an 8 px dot in its `tone`, a big heading, at most one `action`, an optional `lede`, then its sections. `Lede` is the muted reading-width line on its own; `UpdatedLine` and `timeAgo` the freshness line |
-| `Heatmap` | A calendar heatmap: a square per day, a column per week (Monday at the top), five solid steps of the accent's shades by percentile. `days` ({ date, value }, oldest first), `unit`, `to(date)` for days with something; `trim` (default) leaves off the earliest weeks on narrow screens, off wraps them onto more blocks (L3) |
+| `Heatmap` | A calendar heatmap: a square per day, a column per week (Monday at the top), five solid steps of the accent's shades by percentile. `days` ({ date, value }, oldest first), `unit`, `to(date)` for days with something; `trim` (default) leaves off the earliest weeks on narrow screens, off wraps them onto more blocks (L3); `steps` fixes the three thresholds when they're decided elsewhere (a server's levels), `keyLabels` names each of the five shades in the key; each day carries `data-level` |
 | `CodeBlock` | Text to copy as it is (a command, a config line) in monospace, wrapped, on the field surface, with Copy beside it ("Copied" for two seconds); `prominent` makes Copy primary, `onCopy(ok)` lets the page toast |
 | `SearchField`, `SelectField` | Search and single-choice filters (select on phones) |
 | `Tabs` | 2–4 mutually exclusive views (segmented); `size="sm"` is a compact inline switch for a section's action slot |
@@ -1252,7 +1254,7 @@ them as they are (J2, J3).
 | `HeaderTitle` (`components/HeaderTitle.tsx`) | The app's name as header text — the brand; `sm`/`md`/`lg` (22/30/44 px) |
 | `ColorPicker` (`components/ColorPicker.tsx`) | Inline colour picker: saturation/brightness field, hue slider (28–36 px thumbs, drag anywhere), one row of 8 quick swatches, hex box with a preview chip. Never the native `<input type=color>` — it opens a different dialog on every platform |
 | `ThemeCard` (`routes/config/ThemePanel.tsx`) | A theme shown as a miniature of the app (header text, a support avatar, a support eyebrow, a date-row card, a primary and a secondary button — all flat), then a row of circles — every colour it uses, inferred ones with a dashed ring — then name and vibe |
-| `KeyValue` | A read-only label and value: `inline` (settings, a job's details) or `stacked` (a detail page's facts). Several in a `List` or `Section flush` |
+| `KeyValue` | A read-only label and value: `inline` (settings, a job's details) or `stacked` (a detail page's facts); `hint` adds a muted line or two for where the value comes from or its rule. Several in a `List` or `Section flush` |
 | `SwitchRow` | One setting on or off: the whole row is the switch (`role="switch"`), a label and a hint |
 | `Autocomplete` | Pick an existing record as you type, or `onCreate` a new one: a field with matches under it (arrow keys, Enter, Escape). For several, keep picks as chips above it |
 | `ToggleGrid` | Several picks from a small fixed set (days, tags, notes) as a wrapping grid of 44 px toggle buttons, picked ones a flat accent fill with `aria-pressed`; `columns` on phones, `smColumns` wider. For one pick use `Tabs` |
@@ -1930,3 +1932,5 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   `StatTile to`; `PageHeader lede` and `updated`, with `Lede`,
   `UpdatedLine` and `timeAgo`; `Part`; `Timeline` items' `action`;
   `Heatmap` and `CodeBlock` move from candidates into the kit.
+- **Unreleased** — `TrackRow` (§8): a numbered row with an optional mark,
+  trailing facts and a detail that opens in place; `KeyValue hint`.
