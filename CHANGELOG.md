@@ -37,6 +37,8 @@ the matching 0.x release.
 **Update:** feature
 
 ### Added
+- `TrackRow` (kit): one item of a numbered list — a track in a playlist, a step, a ranked entry — as a row: its position, an optional `mark` (a `SectionMark`, a status dot), the title (a link with `to`) and a subtitle, short trailing `facts` (under the subtitle on phones), and a `detail` that opens and closes in place below the row with a ghost button (`showLabel` / `hideLabel`, `aria-expanded`). Built on `Button`. In the Style guide (Lists).
+- `KeyValue hint`: a muted line or two for where the value comes from or its rule — under the label inline, under the value stacked. In the Style guide (Settings rows).
 - `Heatmap steps`: the three upper bounds of shades 1–3, for when the levels are decided elsewhere (a server that also lists each level's range); left out, the percentiles as before. `Heatmap keyLabels`: what each of the five shades means, shown in the key (a list screen readers read) instead of "Less … More". Each day carries `data-level` (0–4). In the Style guide (Numbers).
 
 ### Fixed
@@ -44,10 +46,9 @@ the matching 0.x release.
 - `RankedList` groups its counts (1,234) and keeps a count and its unit on one line.
 - `RankedList` on phones: its one column is `minmax(0, 1fr)`, so a long name no longer widens it past its card and clips the counts.
 
-**Available:** `Heatmap` `steps`, `keyLabels`.
+**Available:** `TrackRow`; `KeyValue` `hint`; `Heatmap` `steps`, `keyLabels`.
 
 **Apps must:** Nothing — copy the reference kit if you track it.
-
 
 ## 0.18.2 — 2026-12-02
 

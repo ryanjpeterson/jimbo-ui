@@ -798,6 +798,26 @@
       "shadcn": "card"
     },
     {
+      "id": "track-row",
+      "name": "TrackRow",
+      "purpose": "Shows one item of a numbered list, with facts and a detail that opens in place.",
+      "tier": "kit",
+      "aliases": [
+        "NumberedRow",
+        "PlaylistRow",
+        "StepRow",
+        "WhyRow"
+      ],
+      "variants": {
+        "mark": "a SectionMark or status dot after the position",
+        "to": "the title as a link",
+        "facts": "short trailing facts (under the subtitle on phones)",
+        "detail": "opens and closes in place below the row (showLabel / hideLabel)"
+      },
+      "source": "reference/web/src/components/ui/kit.tsx#TrackRow",
+      "shadcn": "button"
+    },
+    {
       "id": "media-card",
       "name": "MediaCard",
       "purpose": "Leads with an image in a grid.",
@@ -1171,7 +1191,8 @@
         "InfoRow"
       ],
       "variants": {
-        "layout": "inline (label left, value right) | stacked (label above)"
+        "layout": "inline (label left, value right) | stacked (label above)",
+        "hint": "a muted line or two: the value's source or rule (under the label inline, under the value stacked)"
       },
       "source": "reference/web/src/components/ui/kit.tsx#KeyValue",
       "shadcn": "card"
