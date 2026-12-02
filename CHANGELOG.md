@@ -38,6 +38,12 @@ the matching 0.x release.
 
 ### Added
 - `FeatureCarousel` (opt-in): a tab's home that leads with its best items and headline facts, one slide at a time. Item slides show their `image` large beside the text (above on phones) and blurred behind the whole hero, the page colour thinning towards the picture so its colours carry; with no picture, a tile in the slide's colour with the initials, so no slide is a lone line. `stats` adds key figures. Cards slides gather facts too thin for a slide each (`cards`: totals, a busiest year, a favourite place) as small cards, up to eight (six on phones), each linking where it says. Each slide's `tone` washes behind it and leads its eyebrow, tile, button and timer. `to` + `linkLabel` end a slide in a round button outlined in its colour ("Go to item", default "View more"). The timer is a bar along the top; round arrows and pause sit top right. `HeroCarousel` is unchanged. In the Style guide (Lists).
+- `Part`: a part of a long page, bigger than a `Section` — a rule above, an eyebrow with a dot, a big heading, one action, a lede, then its sections.
+- `Lede`, `UpdatedLine` and `timeAgo`; `PageHeader` takes `lede` (what the page is for) and `updated` (`{ at, note? }`, "Updated 12 min ago").
+- `StatTile to`: the whole tile is one link (N4 named it; the kit lacked it).
+- `HeroCarousel` `timerAt` ("top" | "bottom") and `controlsAt` ("left" | "right"); L11 and M2 allow both sides.
+- `Timeline` items take `action`: one small button under the card, outside its link.
+- `Heatmap` (a calendar heatmap) and `CodeBlock` (text to copy, with a Copy button) move from candidates into the kit.
 
 ### Changed
 - S6: the top bar may be filled with the accent (`AppShell bar="accent"`) instead of `bg-card`, everything on it in the accent's foreground.
@@ -53,8 +59,11 @@ the matching 0.x release.
 
 ### Fixed
 - `scripts/migrate-0.18.mjs` rewrote files that were already on the 0.18 names. An app that copied the 0.18 kit (or `AppShell`, the config panels, `data.tsx`, `feedback.tsx`…) before running it had every `hover:bg-accent` — shadcn's hover surface — turned into `hover:bg-primary`, the solid accent fill, so hovered rows showed accent text on an accent fill. Its "card" and "glass" rules also rewrote those words in comments and copy ("An image card"). It now skips exact copies of jimbo-ui's foundation and reference files (matched by content), lists any other file that already uses the new names to check by hand instead of rewriting it, and rewrites "card" and "glass" only inside class strings.
+- `HeroCarousel` passed `inert=""` to hidden slides, which React 19 reads as false (a console error, and hidden slides stayed focusable); it passes `inert` as a boolean.
+- The Style guide's Timeline demo said "a plain rounded-xl border border-border bg-card"; it says "a plain card" again.
 
 ### Apps must
+- `Part`, `Lede`, `PageHeader lede`/`updated`, `StatTile to`, `HeroCarousel` sides, `Timeline` actions, `Heatmap`, `CodeBlock`: nothing — copy the reference kit when you want them.
 - `FeatureCarousel`: nothing — it's opt-in; copy the reference kit when you want it.
 - Section colours, `SectionMark`, Berlin, Fira Sans: nothing — copy the foundation files. An app that wants section colours adds `sections` to its `brand.config.ts`, regenerates `tokens.css` with `--sections`, and copies the kit.
 - Nothing for apps that haven't run the codemod. An app that ran it after copying 0.18 files: copy the kit and the other exact-copy reference files again from the release (its `jimbo-ui.json` `reference` map names them), and search the app for `hover:bg-primary` / `active:bg-primary` on rows that should use the hover surface (`bg-accent`).
