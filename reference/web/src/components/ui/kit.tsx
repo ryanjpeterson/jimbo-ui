@@ -1263,17 +1263,29 @@ export function EventRow({ to, onOpen, date, title, subtitle, meta, imageUrl, st
 /**
  * A read-only label and its value: `inline` (label left, value right — settings, a job's details)
  * or `stacked` (a small label above — a detail page's facts). Put several in a `List` or `Section flush`.
+ * `hint`: a line or two, muted — where the value comes from, or the rule behind it (under the label inline,
+ * under the value stacked).
  */
-export function KeyValue({ label, children, layout = "inline" }: { label: ReactNode; children: ReactNode; layout?: "inline" | "stacked" }) {
+export function KeyValue({ label, hint, children, layout = "inline" }: {
+  label: ReactNode;
+  /** A line or two under the label (inline) or the value (stacked): the value's source or rule. */
+  hint?: ReactNode;
+  children: ReactNode;
+  layout?: "inline" | "stacked";
+}) {
   return layout === "inline" ? (
     <div className="flex min-h-[56px] items-center justify-between gap-4 px-4 py-3">
-      <span className="min-w-0 truncate text-15 font-semibold text-foreground">{label}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-15 font-semibold text-foreground">{label}</span>
+        {hint && <span className="line-clamp-2 block break-words text-sm text-muted-foreground">{hint}</span>}
+      </span>
       <span className="min-w-0 max-w-[65%] shrink-0 truncate whitespace-nowrap text-right text-sm text-muted-foreground">{children}</span>
     </div>
   ) : (
     <div className="px-4 py-3">
       <p className="truncate text-xs font-semibold text-subtle-foreground">{label}</p>
       <div className="mt-0.5 line-clamp-3 break-words text-15 text-foreground">{children}</div>
+      {hint && <p className="mt-0.5 line-clamp-2 break-words text-sm text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -1401,6 +1413,55 @@ export function EntityRow({ to, name, imageUrl, sub, meta, round = false, avatar
       {meta && <span className="max-w-[40%] shrink-0 truncate text-sm font-medium text-subtle-foreground">{meta}</span>}
       <Chevron className="text-subtle-foreground group-hover:text-primary" />
     </Link>
+  );
+}
+
+/**
+ * One item of a numbered list — a track in a playlist, a step, a ranked entry — as a row: its position, an
+ * optional `mark` (a `SectionMark`, a status dot), the title (a link with `to`) and a subtitle, short trailing
+ * `facts` (on phones they move under the subtitle), and a `detail` that opens and closes in place below the
+ * row (why it's here, its notes). Put several in a `List`.
+ */
+export function TrackRow({ position, mark, title, to, subtitle, facts, detail, showLabel = "Details", hideLabel = "Hide", defaultOpen = false }: {
+  position: number;
+  mark?: ReactNode;
+  title: string;
+  /** Makes the title a link. */
+  to?: string;
+  subtitle?: ReactNode;
+  /** A few short facts, after the title on wider screens and under the subtitle on phones. */
+  facts?: ReactNode;
+  /** What opens below the row. */
+  detail?: ReactNode;
+  showLabel?: string;
+  hideLabel?: string;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const id = useId();
+  return (
+    <div data-slot="track-row" className="px-4 py-3">
+      <div className="flex min-h-[52px] items-center gap-3">
+        <span className="w-7 shrink-0 text-right font-display text-lg tabular-nums text-subtle-foreground">{position}</span>
+        {mark}
+        <div className="min-w-0 flex-1">
+          {to
+            ? <Link to={to} className="block truncate text-15 font-semibold text-foreground transition-colors hover:text-primary sm:text-base">{title}</Link>
+            : <p className="truncate text-15 font-semibold text-foreground sm:text-base">{title}</p>}
+          {subtitle && <p className="mt-0.5 truncate text-sm text-muted-foreground">{subtitle}</p>}
+          {facts && <p className="mt-0.5 truncate text-sm font-semibold tabular-nums text-muted-foreground sm:hidden">{facts}</p>}
+        </div>
+        {facts && <span className="hidden shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-muted-foreground sm:block">{facts}</span>}
+        {detail != null && (
+          <Button variant="ghost" size="sm" aria-expanded={open} aria-controls={`${id}-detail`} onClick={() => setOpen((o) => !o)}>
+            {open ? hideLabel : showLabel}
+          </Button>
+        )}
+      </div>
+      {detail != null && (
+        <div id={`${id}-detail`} hidden={!open} className="mt-2 break-words pl-10 text-sm text-muted-foreground">{detail}</div>
+      )}
+    </div>
   );
 }
 

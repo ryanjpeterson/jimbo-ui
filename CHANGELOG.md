@@ -34,7 +34,13 @@ the matching 0.x release.
 
 ## Unreleased
 
+**Update:** feature
 
+### Added
+- `TrackRow` (kit): one item of a numbered list — a track in a playlist, a step, a ranked entry — as a row: its position, an optional `mark` (a `SectionMark`, a status dot), the title (a link with `to`) and a subtitle, short trailing `facts` (under the subtitle on phones), and a `detail` that opens and closes in place below the row with a ghost button (`showLabel` / `hideLabel`, `aria-expanded`). Built on `Button`. In the Style guide (Lists).
+- `KeyValue hint`: a muted line or two for where the value comes from or its rule — under the label inline, under the value stacked. In the Style guide (Settings rows).
+
+**Apps must:** Nothing.
 
 ## 0.18.2 — 2026-12-02
 
