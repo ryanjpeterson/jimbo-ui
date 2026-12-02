@@ -19,13 +19,13 @@ import { HeaderTitle } from "@/components/HeaderTitle";
 import { ColorPicker } from "@/components/ColorPicker";
 import {
   Autocomplete, Chevron, Columns, ColumnsPicker, FloatingBar, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, FeatureCarousel, LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager,
-  PillTabs, RankedList, SearchField, Section, SelectField, ShareSliders, Sheet, Sparkline, StatGrid, StatTile, Tabs, ThemeDots, Timeline, TrendChart, useGridColumns, useListLayout, ViewSwitch, type Tone,
+  PillTabs, RankedList, SearchField, Section, SelectField, ShareSliders, Sheet, Sparkline, StatGrid, StatTile, Tabs, ThemeDots, Timeline, TrendChart, useGridColumns, useListLayout, ViewSwitch, SectionMark, SECTION_MARK, type SectionId as SectionColour, type Tone,
 } from "@/components/ui/kit";
 import { ConditionGroup, DateField, FileDrop, TextArea, TextField, type ConditionKind } from "@/components/ui/forms";
 import { DropdownButton, JumpMenu, Menu, Popover, SearchTrigger, Tooltip } from "@/components/ui/overlays";
 import { JobTile, OfflineBanner, ProgressBar, Stepper, toast, UpdateBanner, useConfirm } from "@/components/ui/feedback";
 import { Accordion, DataTable, type Column, type TableSort } from "@/components/ui/data";
-import { FONTS, MOTIFS, THEME_KEYS, themeHex } from "@/lib/theme";
+import { FONTS, MOTIFS, SECTIONS as SECTION_COLOURS, THEME_KEYS, themeHex } from "@/lib/theme";
 import { useBrand } from "@/lib/useBrand";
 import { useUrlState } from "@/lib/useUrlState";
 
@@ -186,6 +186,25 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
           ))}
         </div>
       </Block>
+
+      {SECTION_COLOURS.length > 0 && (
+        <Block section="brand" title="Section colours" note="This app's sections each carry a fixed colour (BRAND.sections, up to eight), the same in every look (C9). Only to mark sections — never a status, a link or the accent's job. SectionMark puts a section's code on its fill (text in its foreground, 4.5:1 or more); bars, lines and dots use its mark colour (bg-section-n-mark, 3:1 or more on the page in every tone).">
+          <div className="rounded-xl border border-border bg-card flex flex-col gap-4 p-5">
+            <div className="flex flex-wrap items-center gap-2">
+              {SECTION_COLOURS.map((_, i) => <SectionMark key={i} section={(i + 1) as SectionColour} code={`S${i + 1}`} size="lg" label={`Section ${i + 1}`} />)}
+              <SectionMark section={0} code="S0" size="lg" label="A section with no colour of its own" />
+            </div>
+            <div className="flex flex-wrap items-end gap-3">
+              {(["sm", "md", "lg", "xl"] as const).map((size) => (
+                <span key={size} className="flex items-center gap-2 text-sm"><SectionMark section={1} code="S1" size={size} /> {size}</span>
+              ))}
+            </div>
+            <div className="flex flex-col gap-1.5" aria-hidden="true">
+              {SECTION_COLOURS.map((_, i) => <span key={i} className={`h-1.5 rounded-sm ${SECTION_MARK[(i + 1) as SectionColour]}`} style={{ width: `${90 - i * 9}%` }} />)}
+            </div>
+          </div>
+        </Block>
+      )}
 
       <Block section="brand" title="Colour tokens" note="shadcn's variable names, each mapped once from a jimbo colour in globals.css. Use these classes, never raw hex (bg-card, text-muted-foreground, bg-primary/15 …). shadcn's accent is the hover surface; the theme's accent colour is primary.">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
