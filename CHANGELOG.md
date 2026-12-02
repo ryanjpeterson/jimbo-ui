@@ -34,7 +34,12 @@ the matching 0.x release.
 
 ## Unreleased
 
+**Update:** feature
 
+### Added
+- `ConditionGroup` read-only and nested (`forms.tsx`): `onRemove` and `removeLabel` are optional — leave them out where a rule is only shown (a preview, why something matched) and the chip has no ×. A chip's `meta` puts a short fact after its text (how many things it matches, as a link to them, or "met" / "not met"). A chip with `rows` is a group inside the rule: its rows are drawn under the row it sits in, indented, to any depth. Chips carry `data-slot="condition-chip"`. In the Style guide (Forms, "ConditionGroup, read-only").
+
+**Apps must:** nothing (drop-in; apps showing a rule read-only can adopt it and drop a pending copy).
 
 ## 0.18.2 — 2026-12-02
 
