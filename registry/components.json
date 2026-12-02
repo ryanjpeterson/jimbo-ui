@@ -1596,7 +1596,7 @@
     {
       "id": "condition-group",
       "name": "ConditionGroup",
-      "purpose": "Shows a rule's conditions as rows of chips (all of, any of, except) to change or remove.",
+      "purpose": "Shows a rule's conditions as rows of chips (all of, any of, except) to change or remove, or read-only with a count per condition and groups inside groups.",
       "tier": "kit",
       "aliases": [
         "RuleBuilder",
@@ -1608,7 +1608,7 @@
       ],
       "variants": {
         "kind": "all (accent dot) | any (support dot) | not (highlight dot)",
-        "chip": "onEdit (the text is a button) | text only"
+        "chip": "onEdit (the text is a button) | text only; onRemove (×) | read-only; meta (a count or state after the text); rows (a nested group)"
       },
       "source": "reference/web/src/components/ui/forms.tsx#ConditionGroup",
       "shadcn": "badge, button"

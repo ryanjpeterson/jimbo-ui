@@ -585,6 +585,19 @@ function FormBlocks() {
           )}
         </div>
       </Block>
+      <Block section="forms" title="ConditionGroup, read-only" note="A rule shown, not changed: no ×. Each chip's count after its text opens what it matches; a group's own rows sit under it, indented.">
+        <div className="rounded-xl border border-border bg-card p-5">
+          <ConditionGroup rows={[
+            { kind: "all", chips: [
+              { id: "new", label: "Made after 2020", meta: "128" },
+              { id: "group", label: "Group: (red or large)", meta: "41", rows: [{ kind: "any", chips: [
+                { id: "red", label: "Colour: red", meta: "17" }, { id: "large", label: "Size: large", meta: "30" },
+              ] }] },
+            ] },
+            { kind: "not", chips: [{ id: "sold", label: "Sold out", meta: "9" }] },
+          ]} />
+        </div>
+      </Block>
     </>
   );
 }
