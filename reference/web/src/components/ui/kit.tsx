@@ -1890,7 +1890,7 @@ export function RankedList({ items, unit = "item" }: { items: RankedItem[]; unit
   const rankColor = (rank: number) =>
     rank === 1 ? "text-primary" : rank === 2 ? "text-highlight" : rank === 3 ? "text-support" : "text-subtle-foreground";
   return (
-    <div className="grid sm:grid-cols-2 sm:divide-x sm:divide-border">
+    <div className="grid grid-cols-1 sm:grid-cols-2 sm:divide-x sm:divide-border">
       {[items.slice(0, Math.ceil(items.length / 2)), items.slice(Math.ceil(items.length / 2))].map((col, ci) => (
         <div key={ci} className={cn("divide-etched", ci === 1 && "border-t border-border sm:border-t-0")}>
           {col.map((item, i) => {

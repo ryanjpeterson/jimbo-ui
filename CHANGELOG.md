@@ -42,6 +42,7 @@ the matching 0.x release.
 ### Fixed
 - `Heatmap` draws where `ResizeObserver` isn't there (tests, old browsers), at its default width.
 - `RankedList` groups its counts (1,234) and keeps a count and its unit on one line.
+- `RankedList` on phones: its one column is `minmax(0, 1fr)`, so a long name no longer widens it past its card and clips the counts.
 
 **Available:** `Heatmap` `steps`, `keyLabels`.
 
