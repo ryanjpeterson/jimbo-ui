@@ -34,6 +34,12 @@ the matching 0.x release.
 
 ## Unreleased
 
+
+
+## 0.18.2 — 2026-12-02
+
+Section colours and the Berlin look, an accent-filled top bar, FeatureCarousel, and Part, Lede, Heatmap and CodeBlock in the kit.
+
 **Update:** feature
 
 ### Added
@@ -44,23 +50,22 @@ the matching 0.x release.
 - `HeroCarousel` `timerAt` ("top" | "bottom") and `controlsAt` ("left" | "right"); L11 and M2 allow both sides.
 - `Timeline` items take `action`: one small button under the card, outside its link.
 - `Heatmap` (a calendar heatmap) and `CodeBlock` (text to copy, with a Copy button) move from candidates into the kit.
-
-### Changed
-- S6: the top bar may be filled with the accent (`AppShell bar="accent"`) instead of `bg-card`, everything on it in the accent's foreground.
-- S1: a `FeatureCarousel` slide's button is the one outlined control. S2: full rounding also covers icon-only carousel controls and that button. L11: `FeatureCarousel` is an opt-in home opener.
-
 - **Section colours** (C9, guide §3): an app whose sections each carry a colour (lines, departments, rooms) lists up to eight in `BRAND.sections`. The engine adds `--section-n`, `--section-n-foreground` (white or the text colour, always ≥ 4.5:1) and `--section-n-mark` (≥ 3:1 on the page in every tone, stepped lighter or darker where the colour falls short), mapped in `globals.css` (`bg-section-n`, `text-section-n-foreground`, `bg-section-n-mark`). The same in every look. `scripts/tokens.mjs --sections=#…,#…` writes them into `tokens.css`. In the Style guide (Brand) when an app has any; the showcase has six.
 - `SectionMark` (kit): a section's short code on a square in its colour, sizes sm–xl, decorative unless given a `label`; `section={0}` for a section with no colour of its own (the text colour). Its classes are joined rather than merged, so the code keeps its foreground colour (tailwind-merge reads a theme text size such as `text-13` as a colour). `SECTION_FILL` and `SECTION_MARK` give the class names for an app's own drawings.
 - **Berlin** look (Everyday): signal yellow, red and blue — transit signage. Written dark (yellow accent on near-black) and mid (ink on a yellow page); light is made from its own colours. Fira Sans for headings and body, the squares motif, a plain page.
 - Fira Sans in `FONTS` (Sans).
 - `AppShell bar="accent"` (opt-in, off by default): the top bar filled with the accent — one solid `bg-primary`, no border — with everything on it in the accent's foreground: the header text and its dot (`HeaderTitle onAccent`), the desktop tabs (the current one underlined in the foreground), and `TopBarButton`s (a plain one as a ghost in the foreground, the main one filled with the foreground, its icon in the accent). `useShellBar()` says which fill the bar has, for anything else drawn on it. The dock and the page are unchanged. The showcase shows it with `?bar=accent` on any page (`#/settings?bar=accent`).
 
-**Available:** `FeatureCarousel`, `FeatureSlide`, `FeatureCard`, `SectionMark`, `SECTION_FILL`, `SECTION_MARK`, `SectionId`, `sectionColours`, `SECTIONS`, `AppShell bar`, `HeaderTitle onAccent`, `useShellBar`.
+### Changed
+- S6: the top bar may be filled with the accent (`AppShell bar="accent"`) instead of `bg-card`, everything on it in the accent's foreground.
+- S1: a `FeatureCarousel` slide's button is the one outlined control. S2: full rounding also covers icon-only carousel controls and that button. L11: `FeatureCarousel` is an opt-in home opener.
 
 ### Fixed
 - `scripts/migrate-0.18.mjs` rewrote files that were already on the 0.18 names. An app that copied the 0.18 kit (or `AppShell`, the config panels, `data.tsx`, `feedback.tsx`…) before running it had every `hover:bg-accent` — shadcn's hover surface — turned into `hover:bg-primary`, the solid accent fill, so hovered rows showed accent text on an accent fill. Its "card" and "glass" rules also rewrote those words in comments and copy ("An image card"). It now skips exact copies of jimbo-ui's foundation and reference files (matched by content), lists any other file that already uses the new names to check by hand instead of rewriting it, and rewrites "card" and "glass" only inside class strings.
 - `HeroCarousel` passed `inert=""` to hidden slides, which React 19 reads as false (a console error, and hidden slides stayed focusable); it passes `inert` as a boolean.
 - The Style guide's Timeline demo said "a plain rounded-xl border border-border bg-card"; it says "a plain card" again.
+
+**Available:** `FeatureCarousel`, `FeatureSlide`, `FeatureCard`, `SectionMark`, `SECTION_FILL`, `SECTION_MARK`, `SectionId`, `sectionColours`, `SECTIONS`, `Part`, `Lede`, `UpdatedLine`, `timeAgo`, `Heatmap`, `CodeBlock`, `AppShell bar`, `HeaderTitle onAccent`, `useShellBar`.
 
 ### Apps must
 - `Part`, `Lede`, `PageHeader lede`/`updated`, `StatTile to`, `HeroCarousel` sides, `Timeline` actions, `Heatmap`, `CodeBlock`: nothing — copy the reference kit when you want them.

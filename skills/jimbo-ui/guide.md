@@ -1918,15 +1918,15 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   with one class, so `py-0` clears it at every width; from `sm` it
   didn't). L14: content lines up with the page column (`Banner` and `Hero`
   use `--page-max`, not a fixed 64rem, and pack to the start).
-- **Unreleased** — Section colours (§3, C9): up to eight fixed colours an
+- **0.18.2 (2026-12-02)** — Section colours (§3, C9): up to eight fixed colours an
   app gives its sections (`BRAND.sections`), each with a foreground and a
   mark colour that reads on every tone; `SectionMark` (§8). The Berlin
   look (Everyday: dark and mid, Fira Sans, squares, a plain page). Fira
   Sans in `FONTS`.
-- **Unreleased** — S6: the top bar may be filled with the accent
+- **0.18.2 (2026-12-02)** — S6: the top bar may be filled with the accent
   (`AppShell bar="accent"`), everything on it in the accent's foreground;
   `HeaderTitle onAccent`, `useShellBar`.
-- **Unreleased** — `HeroCarousel` `timerAt` and `controlsAt`;
+- **0.18.2 (2026-12-02)** — `HeroCarousel` `timerAt` and `controlsAt`;
   `StatTile to`; `PageHeader lede` and `updated`, with `Lede`,
   `UpdatedLine` and `timeAgo`; `Part`; `Timeline` items' `action`;
   `Heatmap` and `CodeBlock` move from candidates into the kit.
