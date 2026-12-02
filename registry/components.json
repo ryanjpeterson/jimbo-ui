@@ -351,6 +351,7 @@
       ],
       "variants": {
         "width": "column | wide | full",
+        "bar": "plain | accent",
         "tabs": "ShellTab[] (≤ 5)",
         "actions": "top-bar buttons"
       },
@@ -395,7 +396,8 @@
         "BrandName"
       ],
       "variants": {
-        "size": "sm | md | lg"
+        "size": "sm | md | lg",
+        "onAccent": "boolean"
       },
       "source": "reference/web/src/components/HeaderTitle.tsx"
     },

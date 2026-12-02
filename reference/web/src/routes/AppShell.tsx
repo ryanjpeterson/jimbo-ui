@@ -4,10 +4,12 @@
  * floating tab dock on phones, and where toasts appear (Toaster).
  *
  * jimbo-ui reference: an app passes its tabs (five at most), its top-bar
- * actions and its routes as children.
+ * actions and its routes as children. `bar="accent"` fills the top bar with
+ * the accent (S6): the name, links and actions in the accent's foreground,
+ * the current tab underlined in it.
  */
 
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import { createContext, useContext, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { HeaderTitle } from "@/components/HeaderTitle";
@@ -26,12 +28,20 @@ export interface ShellTab {
   also?: string[];
 }
 
+/** The top bar's fill: the page colour (default), or the accent with everything on it in the accent's foreground. */
+export type ShellBar = "plain" | "accent";
+const BarContext = createContext<ShellBar>("plain");
+/** Which fill the top bar has, for anything drawn on it (TopBarButton, HeaderTitle). */
+export const useShellBar = () => useContext(BarContext);
+
 const WIDTHS = { column: "max-w-5xl", wide: "max-w-7xl", full: "max-w-none" } as const;
 /** The same widths as a CSS value: full-width heroes (FullBleed) line their content up with the page column. */
 const PAGE_MAX = { column: "64rem", wide: "80rem", full: "none" } as const;
 
-export function AppShell({ tabs, actions, onRefresh, width = "column", children }: {
+export function AppShell({ tabs, actions, onRefresh, width = "column", bar = "plain", children }: {
   tabs: ShellTab[];
+  /** The top bar's fill: the page colour (default) or the accent (S6). The dock is the same either way. */
+  bar?: ShellBar;
   /** Page width: the reading column (default), wide (dashboards, galleries) or the full screen. */
   width?: keyof typeof WIDTHS;
   /** Round buttons on the right of the top bar — use TopBarButton. */
@@ -43,6 +53,7 @@ export function AppShell({ tabs, actions, onRefresh, width = "column", children 
   const location = useLocation();
   useRememberPages(); // so Back lands on a page as it was left (BackButton)
   const { pull, refreshing } = usePullToRefresh(onRefresh ?? (async () => {}));
+  const onAccent = bar === "accent";
   const inTab = (t: ShellTab) =>
     [t.to, ...(t.also ?? [])].some((p) => (p === "/" ? location.pathname === "/" : location.pathname.startsWith(p)));
 
@@ -51,17 +62,21 @@ export function AppShell({ tabs, actions, onRefresh, width = "column", children 
     <div className="flex min-h-[100dvh] flex-col overflow-x-clip" style={{ "--page-max": PAGE_MAX[width] } as CSSProperties}>
       {/* Top padding is --safe-top: 0 under the installed app's solid status bar, the notch
           wherever the page is drawn under it, so nothing sits under the status bar. */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background pt-[var(--safe-top)]">
+      <header className={cn("sticky top-0 z-40 border-b pt-[var(--safe-top)]",
+        onAccent ? "border-transparent bg-primary text-primary-foreground" : "border-border bg-background")}>
+        <BarContext.Provider value={bar}>
         <div className={cn("mx-auto flex h-14 items-center justify-between gap-4 px-4 sm:h-16 sm:px-6", WIDTHS[width])}>
           <div className="flex h-full items-center gap-8">
-            <Link to="/" aria-label="Home"><HeaderTitle /></Link>
-            {/* Desktop: bold links with an accent underline on the active one. */}
+            <Link to="/" aria-label="Home"><HeaderTitle onAccent={onAccent} /></Link>
+            {/* Desktop: bold links with an underline on the active one — the accent, or the accent's foreground on an accent bar. */}
             <nav className="hidden h-full items-stretch gap-6 sm:flex">
               {tabs.filter((t) => t.to !== "/").map((t) => (
                 <NavLink key={t.to} to={t.to}
                   className={cn(
                     "relative flex items-center text-15 font-semibold transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-t after:transition-colors",
-                    inTab(t) ? "text-foreground after:bg-primary" : "text-muted-foreground hover:text-foreground after:bg-transparent",
+                    onAccent
+                      ? (inTab(t) ? "text-primary-foreground after:bg-primary-foreground" : "text-primary-foreground after:bg-transparent hover:underline hover:underline-offset-4")
+                      : (inTab(t) ? "text-foreground after:bg-primary" : "text-muted-foreground hover:text-foreground after:bg-transparent"),
                   )}>
                   {t.label}
                 </NavLink>
@@ -70,6 +85,7 @@ export function AppShell({ tabs, actions, onRefresh, width = "column", children 
           </div>
           {actions && <div className="flex items-center gap-2">{actions}</div>}
         </div>
+        </BarContext.Provider>
       </header>
 
       {/* Pull-to-refresh indicator, sliding down from under the top bar. */}
@@ -131,7 +147,9 @@ export function DockIcon({ active = false, children }: { active?: boolean; child
 /**
  * A top-bar icon button (shadcn `Button size="icon"`): secondary on the bar,
  * or the primary fill for the main action. Takes a trigger's props (a
- * `JumpMenu`'s ☰), and forwards its ref.
+ * `JumpMenu`'s ☰), and forwards its ref. On an accent bar it turns itself
+ * around: a plain one is a ghost in the accent's foreground, and the main
+ * action is filled with the accent's foreground, its icon in the accent.
  */
 export function TopBarButton({ label, primary = false, children, ...props }: Omit<ComponentProps<typeof Button>, "variant" | "size"> & {
   label: string;
@@ -139,9 +157,13 @@ export function TopBarButton({ label, primary = false, children, ...props }: Omi
   /** An 18 px icon. */
   children: ReactNode;
 }) {
+  const onAccent = useShellBar() === "accent";
+  const look = onAccent
+    ? (primary ? "bg-primary-foreground text-primary hover:bg-primary-foreground" : "text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground")
+    : (primary ? undefined : "bg-card text-muted-foreground hover:text-foreground");
   return (
-    <Button variant={primary ? "default" : "secondary"} size="icon" aria-label={label} title={label}
-      className={primary ? undefined : "bg-card text-muted-foreground hover:text-foreground"} {...props}>
+    <Button variant={primary ? "default" : onAccent ? "ghost" : "secondary"} size="icon" aria-label={label} title={label}
+      className={look} {...props}>
       {children}
     </Button>
   );

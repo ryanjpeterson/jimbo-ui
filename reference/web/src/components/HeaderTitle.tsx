@@ -11,13 +11,14 @@ import { BRAND } from "@/lib/brand.config";
 /** Font size in px. */
 const sizes = { sm: 22, md: 30, lg: 44 } as const;
 
-export function HeaderTitle({ size = "sm", className }: { size?: keyof typeof sizes; className?: string }) {
+/** `onAccent`: drawn on an accent fill (AppShell `bar="accent"`), so the name and its dot are both in the accent's foreground. */
+export function HeaderTitle({ size = "sm", onAccent = false, className }: { size?: keyof typeof sizes; onAccent?: boolean; className?: string }) {
   const parts = BRAND.name.split(".");
   return (
-    <span className={cn("font-display leading-none tracking-[-0.02em] text-foreground", className)} style={{ fontSize: sizes[size] }}>
+    <span className={cn("font-display leading-none tracking-[-0.02em]", onAccent ? "text-primary-foreground" : "text-foreground", className)} style={{ fontSize: sizes[size] }}>
       {parts.map((part, i) => (
         <Fragment key={i}>
-          {i > 0 && <span className="text-primary">.</span>}
+          {i > 0 && <span className={onAccent ? undefined : "text-primary"}>.</span>}
           {part}
         </Fragment>
       ))}
