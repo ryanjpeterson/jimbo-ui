@@ -450,9 +450,12 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
         </Part>
       </Block>
 
-      <Block section="numbers" title="Heatmap" note="A square per day, a column per week, five solid steps of the accent's shades. Days with something in them link to their page. On phones the earliest weeks are left off, or wrap onto more blocks with trim off.">
+      <Block section="numbers" title="Heatmap" note="A square per day, a column per week, five solid steps of the accent's shades. Days with something in them link to their page. On phones the earliest weeks are left off, or wrap onto more blocks with trim off. steps fixes the shades' thresholds; keyLabels names each shade in the key.">
         <Heatmap unit="entries" to={() => "/jimbo-ui?tab=style"}
           days={Array.from({ length: 182 }, (_, k) => { const d = new Date(Date.UTC(2026, 4, 1) + k * 86_400_000); return { date: d.toISOString().slice(0, 10), value: (k * 7919) % 11 < 4 ? 0 : (k * 31) % 9 }; })} />
+        <p className="meta mt-4">With fixed steps (decided elsewhere, e.g. by a server) and a labelled key:</p>
+        <Heatmap unit="entries" trim={false} steps={[2, 4, 6]} keyLabels={["None", "1–2 a day", "3–4 a day", "5–6 a day", "7 or more"]}
+          days={Array.from({ length: 91 }, (_, k) => { const d = new Date(Date.UTC(2026, 6, 1) + k * 86_400_000); return { date: d.toISOString().slice(0, 10), value: (k * 7919) % 11 < 4 ? 0 : (k * 31) % 9 }; })} />
       </Block>
 
       <Block section="data" title="CodeBlock" note="Text to copy as it is (a command, a config line), in monospace and wrapped, with Copy beside it. prominent when copying it is the thing to do here.">

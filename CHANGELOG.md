@@ -34,6 +34,18 @@ the matching 0.x release.
 
 ## Unreleased
 
+**Update:** feature
+
+### Added
+- `Heatmap steps`: the three upper bounds of shades 1–3, for when the levels are decided elsewhere (a server that also lists each level's range); left out, the percentiles as before. `Heatmap keyLabels`: what each of the five shades means, shown in the key (a list screen readers read) instead of "Less … More". Each day carries `data-level` (0–4). In the Style guide (Numbers).
+
+### Fixed
+- `Heatmap` draws where `ResizeObserver` isn't there (tests, old browsers), at its default width.
+- `RankedList` groups its counts (1,234) and keeps a count and its unit on one line.
+
+**Available:** `Heatmap` `steps`, `keyLabels`.
+
+**Apps must:** Nothing — copy the reference kit if you track it.
 
 
 ## 0.18.2 — 2026-12-02

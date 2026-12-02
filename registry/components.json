@@ -1348,7 +1348,9 @@
       ],
       "variants": {
         "trim": "latest weeks that fit (default) | every week, wrapping",
-        "to": "days with something link to their page"
+        "to": "days with something link to their page",
+        "steps": "fixed thresholds for shades 1-3 (default: percentiles of the days)",
+        "keyLabels": "what each of the five shades means, shown in the key"
       },
       "source": "reference/web/src/components/ui/kit.tsx#Heatmap"
     },

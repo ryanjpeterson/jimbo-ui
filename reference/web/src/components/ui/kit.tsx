@@ -1902,8 +1902,8 @@ export function RankedList({ items, unit = "item" }: { items: RankedItem[]; unit
                   <p className="truncate text-15 font-semibold text-foreground group-hover:text-primary">{item.name}</p>
                   {item.sub && <p className="truncate text-sm text-subtle-foreground">{item.sub}</p>}
                 </div>
-                <span className="shrink-0 text-sm font-semibold text-muted-foreground">
-                  {item.count}
+                <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-muted-foreground">
+                  {item.count.toLocaleString()}
                   <span className="ml-1 font-normal text-subtle-foreground">{item.count === 1 ? unit : `${unit}s`}</span>
                 </span>
               </Link>
@@ -2027,8 +2027,11 @@ const heatShade = (x: number, s: number[]) => (!x ? 0 : x <= s[0]! ? 1 : x <= s[
  * its width and never scrolls sideways (L3): with `trim` a narrow screen
  * leaves off the earliest weeks; without it, weeks that don't fit wrap onto
  * more blocks of one width. A caption gives the totals and the key.
+ * `steps` fixes the shades' thresholds (the three upper bounds of shades 1–3,
+ * when they're decided elsewhere); `keyLabels` names what each of the five
+ * shades means, shown in the key instead of "Less … More".
  */
-export function Heatmap({ days: all, to, unit = "events", title, trim = true }: {
+export function Heatmap({ days: all, to, unit = "events", title, trim = true, steps, keyLabels }: {
   days: HeatDay[];
   /** Where a day with something in it goes; left out, days aren't links. */
   to?: (date: string) => string;
@@ -2038,12 +2041,16 @@ export function Heatmap({ days: all, to, unit = "events", title, trim = true }: 
   title?: string;
   /** On a narrow screen, show the latest weeks that fit (off: every week, wrapping). */
   trim?: boolean;
+  /** The upper bounds of shades 1, 2 and 3 (above the third: shade 4); left out, percentiles of the days. */
+  steps?: [number, number, number];
+  /** What each of the five shades means ("None", "1–2 a day", …), shown in the key. */
+  keyLabels?: [string, string, string, string, string];
 }) {
   const box = useRef<HTMLElement>(null);
   const [fit, setFit] = useState(60);
   useEffect(() => {
     const el = box.current;
-    if (!el) return;
+    if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(([e]) => setFit(Math.max(8, Math.floor(((e?.contentRect.width ?? 600) - 28) / HEAT_MIN_CELL))));
     ro.observe(el);
     return () => ro.disconnect();
@@ -2052,7 +2059,7 @@ export function Heatmap({ days: all, to, unit = "events", title, trim = true }: 
   const keep = last ? heatWeekday(last.date) + 1 + (fit - 1) * 7 : 0;
   const days = trim && all.length > keep ? all.slice(all.length - keep) : all;
   if (!days.length) return null;
-  const s = heatSteps(all.map((d) => d.value));
+  const s = steps ?? heatSteps(all.map((d) => d.value));
   const cells: (HeatDay | null)[] = [...Array(heatWeekday(days[0]!.date)).fill(null), ...days];
   const weeks = Math.ceil(cells.length / 7);
   const months: { col: number; label: string }[] = [];
@@ -2083,9 +2090,20 @@ export function Heatmap({ days: all, to, unit = "events", title, trim = true }: 
       </div>
       <figcaption className="flex flex-wrap items-center justify-between gap-2 text-sm text-subtle-foreground">
         <span>{active.toLocaleString()} days with {unit} · {total.toLocaleString()} {unit}</span>
-        <span className="inline-flex items-center gap-1" aria-hidden="true">
-          Less {HEAT_SHADES.map((c) => <span key={c} className={cn("h-2.5 w-2.5 rounded-sm", c)} />)} More
-        </span>
+        {keyLabels ? (
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {HEAT_SHADES.map((c, i) => (
+              <li key={c} className="inline-flex items-center gap-1.5 tabular-nums">
+                <span aria-hidden="true" className={cn("h-2.5 w-2.5 shrink-0 rounded-sm", c)} />
+                {keyLabels[i]}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <span className="inline-flex items-center gap-1" aria-hidden="true">
+            Less {HEAT_SHADES.map((c) => <span key={c} className={cn("h-2.5 w-2.5 rounded-sm", c)} />)} More
+          </span>
+        )}
       </figcaption>
     </figure>
   );
@@ -2102,10 +2120,11 @@ function HeatRow({ row, from, weeks, cols, cells, s, to, unit }: {
         const c = k < weeks ? cells[w * 7 + row] : null;
         if (!c) return <span key={w} />;
         const label = `${new Date(`${c.date}T12:00`).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", year: "numeric" })}: ${c.value.toLocaleString()} ${unit}`;
-        const cls = cn("block aspect-square w-full rounded-sm", HEAT_SHADES[heatShade(c.value, s)]);
+        const level = heatShade(c.value, s);
+        const cls = cn("block aspect-square w-full rounded-sm", HEAT_SHADES[level]);
         return c.value && to
-          ? <Link key={w} to={to(c.date)} title={label} aria-label={label} className={cn(cls, "transition-opacity hover:opacity-70 active:opacity-70")} />
-          : <span key={w} title={label} className={cls} />;
+          ? <Link key={w} to={to(c.date)} title={label} aria-label={label} data-level={level} className={cn(cls, "transition-opacity hover:opacity-70 active:opacity-70")} />
+          : <span key={w} title={label} data-level={level} className={cls} />;
       })}
     </>
   );
