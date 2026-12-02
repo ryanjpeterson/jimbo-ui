@@ -607,6 +607,37 @@ accent colour is **primary**. A prop that names a theme colour (`tone`,
 `accent` on `StatTile` or `Hero`) still says `"accent"` — it's drawn with
 `primary`. Opacity modifiers work on every name (`bg-primary/15`).
 
+### Section colours (C9)
+
+Some apps have sections that each carry a colour — the lines of a transit
+map, departments, rooms. They aren't theme colours: they stay the same in
+every look, so people learn them. An app lists them in `brand.config.ts`:
+
+```ts
+export const BRAND = {
+  // …
+  sections: ["#D7261E", "#1E4FD7", "#0F7A3E"], // up to eight
+};
+```
+
+The engine (`sectionColours` in `theme.ts`) adds three tokens for each,
+mapped once in `globals.css`:
+
+| Token | Class | What |
+| --- | --- | --- |
+| `--section-n` | `bg-section-n` | The colour as given, for fills |
+| `--section-n-foreground` | `text-section-n-foreground` | White or the text colour, whichever reads better on it (always ≥ 4.5:1) |
+| `--section-n-mark` | `bg-section-n-mark` | For text-free marks (bars, lines, dots): the colour where it reaches 3:1 on the page, otherwise its own lighter shade on dark pages (darker on light ones), stepped until it does |
+
+The mark colour replaces any outline trick: a section mark is one flat
+fill (S1), in every tone. Use section colours only to say which section
+something belongs to — never for a status (C5), a link, a button or a brand
+colour's job. `SectionMark` (§8) puts a section's code on its fill;
+`SECTION_FILL` and `SECTION_MARK` give the class names for an app's own
+drawings. Pass the colours to `scripts/tokens.mjs` with
+`--sections=#…,#…` so `tokens.css` has them before any script runs. The
+Style guide shows them when an app has any.
+
 ### Readability (WCAG)
 
 Checked live on the Colours tab for the colours an admin picks (and for the
@@ -745,6 +776,7 @@ The Everyday and Holiday templates, hand-picked:
 | Ember | Gold, fire, ice | `#FFB23D` | `#FF3D3D` | `#7FD4FF` | `#17110D` |
 | Blackout | White, red, blue | `#F2F2F2` | `#FF3D3D` | `#4D94FF` | `#000000` |
 | Two-tone | Periwinkle; the rest inferred | `#9DB2FF` | inferred | inferred | `#101418` |
+| Berlin | Signal yellow, red, blue — transit signage (Fira Sans, squares, plain page) | `#F0D722` | `#FF3341` | `#4DA3DD` | `#111111` |
 
 **Mid**
 
@@ -759,6 +791,7 @@ The Everyday and Holiday templates, hand-picked:
 | Fog | Navy, red, pine | `#1E3A8A` | `#B91C1C` | `#14532D` | `#C8CDD4` |
 | Sage | Pine, wine, navy | `#1F3D2B` | `#8B1E3F` | `#1E2F6B` | `#B7C9B0` |
 | Clay | Plum, teal, rust | `#3B1F5C` | `#0F4C5C` | `#6B260B` | `#D9B8A0` |
+| Berlin | The same look on a signal-yellow page, in ink | `#111111` | `#B8000E` | `#004F80` | `#F0D722` |
 
 **Light**
 
@@ -1259,6 +1292,17 @@ tokens, put it in the kit, add it to the Style guide panel and the
 showcase, list it here, and set its catalogue entry to `kit`.
 
 ---
+
+### SectionMark
+
+`SectionMark section={n} code="A1"` — a square in one of the app's section
+colours (§3, C9) with a short code in its foreground: `size` `sm` (20 px),
+`md` (24), `lg` (32), `xl` (44); the kit's small radius; decorative unless
+given a `label` (when it stands alone, without the section's name beside
+it). Use it wherever a section is named: page eyebrows, rows, tabs.
+`section={0}` is a section with no colour of its own (a settings or
+general section beside coloured ones): the text colour as the fill, the
+page colour as its text, so it still reads as one of the set.
 
 ## 9. Patterns
 
@@ -1871,6 +1915,11 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   with one class, so `py-0` clears it at every width; from `sm` it
   didn't). L14: content lines up with the page column (`Banner` and `Hero`
   use `--page-max`, not a fixed 64rem, and pack to the start).
+- **Unreleased** — Section colours (§3, C9): up to eight fixed colours an
+  app gives its sections (`BRAND.sections`), each with a foreground and a
+  mark colour that reads on every tone; `SectionMark` (§8). The Berlin
+  look (Everyday: dark and mid, Fira Sans, squares, a plain page). Fira
+  Sans in `FONTS`.
 - **Unreleased** — S6: the top bar may be filled with the accent
   (`AppShell bar="accent"`), everything on it in the accent's foreground;
   `HeaderTitle onAccent`, `useShellBar`.

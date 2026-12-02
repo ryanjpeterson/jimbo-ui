@@ -482,6 +482,24 @@
       "source": "reference/web/src/components/ui/kit.tsx#STATUS_DOT"
     },
     {
+      "id": "section-mark",
+      "name": "SectionMark",
+      "purpose": "Shows which section something belongs to: a short code on a square in that section's fixed colour.",
+      "tier": "kit",
+      "aliases": [
+        "LineBullet",
+        "SectionBadge",
+        "CategoryMark",
+        "ColourCode"
+      ],
+      "variants": {
+        "section": "1–8, the app's BRAND.sections",
+        "size": "sm | md | lg | xl",
+        "label": "set when it stands alone"
+      },
+      "source": "reference/web/src/components/ui/kit.tsx#SectionMark"
+    },
+    {
       "id": "chevron",
       "name": "Chevron",
       "purpose": "Signals that a row opens something.",
