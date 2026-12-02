@@ -34,6 +34,12 @@ the matching 0.x release.
 
 ## Unreleased
 
+
+
+## 0.18.3 — 2026-12-02
+
+TrackRow, KeyValue hint, a read-only ConditionGroup, Heatmap steps and key labels, and RankedList counts that fit on phones.
+
 **Update:** feature
 
 ### Added

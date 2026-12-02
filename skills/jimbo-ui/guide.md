@@ -1932,5 +1932,8 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   `StatTile to`; `PageHeader lede` and `updated`, with `Lede`,
   `UpdatedLine` and `timeAgo`; `Part`; `Timeline` items' `action`;
   `Heatmap` and `CodeBlock` move from candidates into the kit.
-- **Unreleased** — `TrackRow` (§8): a numbered row with an optional mark,
-  trailing facts and a detail that opens in place; `KeyValue hint`.
+- **0.18.3 (2026-12-02)** — `TrackRow` (§8): a numbered row with an optional mark,
+  trailing facts and a detail that opens in place; `KeyValue hint`;
+  `ConditionGroup` read-only and nested (chip `meta`, `rows`); `Heatmap`
+  `steps` and `keyLabels`; `RankedList` groups its counts and keeps one
+  column within its card on phones.
