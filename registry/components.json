@@ -810,6 +810,7 @@
       ],
       "variants": {
         "mark": "a SectionMark or status dot after the position",
+        "imageUrl": "a square cover thumb before the title (null or a failed picture: the initials circle)",
         "to": "the title as a link",
         "facts": "short trailing facts (under the subtitle on phones)",
         "detail": "opens and closes in place below the row (showLabel / hideLabel)"

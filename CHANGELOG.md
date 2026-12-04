@@ -34,6 +34,14 @@ the matching 0.x release.
 
 ## Unreleased
 
+**Update:** feature
+
+### Added
+- `TrackRow imageUrl`: a cover thumb before the title, square and rounded like `EntityRow`'s, for lists of things that have a picture (tracks, episodes, items). `null` or a picture that fails to load shows the flat circle with the title's initials; left out, no thumb as before. The detail lines up under the title either way. Pairs with `useListLayout` / `LayoutSwitch` and `MediaGrid` / `MediaCard` for a list ⇄ tiles view of the same items. In the Style guide (Lists).
+
+**Available:** `TrackRow` `imageUrl`.
+
+**Apps must:** Nothing — copy the reference kit if you track it.
 
 
 ## 0.18.3 — 2026-12-02
