@@ -61,6 +61,12 @@
   --c-night: 25 41 6;
   --c-on-night-muted: 163 169 155;
   --c-night-mark: 168 255 62;
+  --c-bar: 74 120 17;
+  --c-bar-2: 209 30 75;
+  --c-on-bar: 255 255 255;
+  --c-on-bar-muted: 240 244 235;
+  --c-bar-hover: 59 96 14;
+  --c-bar-mark: 255 255 255;
   --hero-scrim-image: 0.82;
   --hero-scrim-blur: 0.66;
   color-scheme: dark;

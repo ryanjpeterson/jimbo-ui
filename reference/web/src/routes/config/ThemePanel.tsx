@@ -21,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { api } from "@/lib/api";
-import { applyTheme, bodyFont, BUTTON_STYLES, HERO_STYLES, BACKDROP_BASES, BACKDROP_GROUPS, BACKDROP_MOTIONS, BACKDROPS, MOTIFS, motifMask, backdropCss, brandConfigLine, contrast, exportTheme, FONT_GROUPS, FONTS, fullTheme, GRID_COLUMNS, importTheme, loadFonts, ownColours, PAGE_TONES, themeHex, toneOf, tokensCss, type PageTone, type Theme, THEME_KEYS } from "@/lib/theme";
+import { applyTheme, bodyFont, BUTTON_STYLES, HERO_STYLES, NAV_STYLES, BACKDROP_BASES, BACKDROP_GROUPS, BACKDROP_MOTIONS, BACKDROPS, MOTIFS, motifMask, backdropCss, brandConfigLine, contrast, exportTheme, FONT_GROUPS, FONTS, fullTheme, GRID_COLUMNS, importTheme, loadFonts, ownColours, PAGE_TONES, themeHex, toneOf, tokensCss, type PageTone, type Theme, THEME_KEYS } from "@/lib/theme";
 import { ALL_FAMILIES, FAMILY_SETS, familyAt, familyLook, sameTheme, type Template, type TemplateFamily, type TemplateStyle } from "@/lib/themes";
 import { BRAND } from "@/lib/brand.config";
 import { useBrand } from "@/lib/useBrand";
@@ -213,11 +213,11 @@ export function LooksPanel({ d }: { d: ThemeDraft }) {
 
   const current = FAMILY_SETS.find((s) => s.label === set)!;
   const group = current.groups.find((g) => g.label === subTab) ?? current.groups[0];
-  // A template sets the colours; the type, backdrop, motif, grid columns, hero and buttons you've chosen stay — unless
+  // A template sets the colours; the type, backdrop, motif, grid columns, hero, buttons and top bar you've chosen stay — unless
   // the look comes with its own (a console's menu font, backdrop and motif), which it brings.
   const pick = (tpl: Template) => setDraft(ownColours({ ...tpl.theme,
     fonts: tpl.style?.fonts ?? draft.fonts, backdrop: tpl.style?.backdrop ?? draft.backdrop, motif: tpl.style?.motif ?? draft.motif,
-    gridColumns: draft.gridColumns, hero: draft.hero, buttons: draft.buttons }));
+    gridColumns: draft.gridColumns, hero: draft.hero, buttons: draft.buttons, nav: draft.nav }));
   // Lower-case and without accents, so "quebec" finds Québec.
   const plain = (v: string) => v.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
   const words = plain(query.trim()).split(/\s+/).filter(Boolean);
@@ -322,7 +322,7 @@ export function ColoursPanel({ d }: { d: ThemeDraft }) {
           <RangeField label="Contrast" min={0.8} max={1.6} step={0.05} value={shown.contrast!}
             onChange={(v) => setDraft((d) => ownColours({ ...d, contrast: v }))} format={(v) => `${Math.round(v * 100)}%`} />
         </div>
-        {/* How the theme's colours are used (C12): the hero without a picture, and what buttons are filled with. */}
+        {/* How the theme's colours are used (C12, C13): the hero without a picture, what buttons are filled with, and the top bar. */}
         <div className="space-y-3 border-t border-border pt-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground">Hero</p>
@@ -333,6 +333,11 @@ export function ColoursPanel({ d }: { d: ThemeDraft }) {
             <p className="text-sm text-muted-foreground">Buttons</p>
             <Tabs value={shown.buttons} onChange={(v) => setDraft((d) => ownColours({ ...d, buttons: v }))}
               options={BUTTON_STYLES.map((b) => ({ value: b.key, label: b.label }))} />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-muted-foreground">Top bar</p>
+            <Tabs value={shown.nav} onChange={(v) => setDraft((d) => ownColours({ ...d, nav: v }))}
+              options={NAV_STYLES.map((n) => ({ value: n.key, label: n.label }))} />
           </div>
         </div>
         {warnings.length > 0 && (

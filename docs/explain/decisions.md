@@ -2,6 +2,13 @@
 
 ## Log
 
+### 2026-12-07 — The top bar takes a theme fill
+
+- **Decision:** the top bar follows the theme's `nav` (C13): deep colour on light pages by default, or page, deep or a deep gradient to a second brand hue at the same depth, with white text and the bar's mark.
+- **Why:** on light looks a pale bar left the page without a strong anchor; a deep bar matches the calm reference (one deep band, neutral page), and a gradient keeps it on theme.
+- **Alternatives:** darker text only; the accent bar for everyone.
+- **Consequences:** apps' bars change on light looks unless they pass `bar="plain"`; the contrast check covers the bar on both gradient stops.
+
 ### 2026-12-07 — A deep colour for actions and heroes
 
 - **Decision:** every look gets a deep colour (the theme's `deep`, its real background colour, or its accent, at a luminance set for the page) for buttons, the active tab, the dock and a solid hero band, always with white text (C12); the bright accent stays for small marks.

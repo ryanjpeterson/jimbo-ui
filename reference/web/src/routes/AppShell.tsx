@@ -4,12 +4,15 @@
  * floating tab dock on phones, and where toasts appear (Toaster).
  *
  * jimbo-ui reference: an app passes its tabs (five at most), its top-bar
- * actions and its routes as children. `bar="accent"` fills the top bar with
- * the accent (S6): the name, links and actions in the accent's foreground,
- * the current tab underlined in it.
+ * actions and its routes as children. Left to the theme (`bar="theme"`, the
+ * default), the top bar takes the theme's `nav` fill (C13): the page colour,
+ * the deep colour or a deep gradient — on light pages, deep by default — with
+ * the name, links and actions in white and the brand mark. `bar="accent"`
+ * fills it with the accent (S6): the name, links and actions in the accent's
+ * foreground, the current tab underlined in it.
  */
 
-import { createContext, useContext, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useSyncExternalStore, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { HeaderTitle } from "@/components/HeaderTitle";
@@ -17,6 +20,8 @@ import { Toaster } from "@/components/ui/feedback";
 import { useRememberPages } from "@/components/ui/kit";
 import { usePullToRefresh } from "@/lib/gestures";
 import { cn } from "@/lib/cn";
+import { BRAND } from "@/lib/brand.config";
+import { NAV_EVENT, navFill, navFillNow } from "@/lib/theme";
 
 export interface ShellTab {
   to: string;
@@ -28,19 +33,33 @@ export interface ShellTab {
   also?: string[];
 }
 
-/** The top bar's fill: the page colour (default), or the accent with everything on it in the accent's foreground. */
-export type ShellBar = "plain" | "accent";
-const BarContext = createContext<ShellBar>("plain");
+/**
+ * The top bar's fill: the theme's (default: its `nav` — page, deep or a deep
+ * gradient), always the page colour (`plain`), or the accent with everything
+ * on it in the accent's foreground.
+ */
+export type ShellBar = "theme" | "plain" | "accent";
+/** The fill as drawn: the page colour, a deep fill (solid or gradient), or the accent. */
+export type ShellFill = "plain" | "deep" | "accent";
+const BarContext = createContext<ShellFill>("plain");
 /** Which fill the top bar has, for anything drawn on it (TopBarButton, HeaderTitle). */
+/** The theme's top-bar fill as the page shows it now (a look being edited too). */
+function useNavFill() {
+  return useSyncExternalStore(
+    (on) => { addEventListener(NAV_EVENT, on); return () => removeEventListener(NAV_EVENT, on); },
+    () => navFillNow(navFill(BRAND.defaultTheme)),
+    () => navFill(BRAND.defaultTheme),
+  );
+}
 export const useShellBar = () => useContext(BarContext);
 
 const WIDTHS = { column: "max-w-5xl", wide: "max-w-7xl", full: "max-w-none" } as const;
 /** The same widths as a CSS value: full-width heroes (FullBleed) line their content up with the page column. */
 const PAGE_MAX = { column: "64rem", wide: "80rem", full: "none" } as const;
 
-export function AppShell({ tabs, actions, onRefresh, width = "column", bar = "plain", children }: {
+export function AppShell({ tabs, actions, onRefresh, width = "column", bar = "theme", children }: {
   tabs: ShellTab[];
-  /** The top bar's fill: the page colour (default) or the accent (S6). The dock is the same either way. */
+  /** The top bar's fill: the theme's (default; C13), the page colour or the accent (S6). The dock is the same either way. */
   bar?: ShellBar;
   /** Page width: the reading column (default), wide (dashboards, galleries) or the full screen. */
   width?: keyof typeof WIDTHS;
@@ -53,7 +72,10 @@ export function AppShell({ tabs, actions, onRefresh, width = "column", bar = "pl
   const location = useLocation();
   useRememberPages(); // so Back lands on a page as it was left (BackButton)
   const { pull, refreshing } = usePullToRefresh(onRefresh ?? (async () => {}));
+  const nav = useNavFill();
   const onAccent = bar === "accent";
+  const themed = bar === "theme" && nav !== "page";
+  const fill: ShellFill = onAccent ? "accent" : themed ? "deep" : "plain";
   const inTab = (t: ShellTab) =>
     [t.to, ...(t.also ?? [])].some((p) => (p === "/" ? location.pathname === "/" : location.pathname.startsWith(p)));
 
@@ -63,11 +85,13 @@ export function AppShell({ tabs, actions, onRefresh, width = "column", bar = "pl
       {/* Top padding is --safe-top: 0 under the installed app's solid status bar, the notch
           wherever the page is drawn under it, so nothing sits under the status bar. */}
       <header className={cn("sticky top-0 z-40 border-b pt-[var(--safe-top)]",
-        onAccent ? "border-transparent bg-primary text-primary-foreground" : "border-border bg-background")}>
-        <BarContext.Provider value={bar}>
+        onAccent ? "border-transparent bg-primary text-primary-foreground"
+          : themed ? cn("on-deep on-bar border-transparent", nav === "gradient" && "bar-gradient")
+          : "border-border bg-background")}>
+        <BarContext.Provider value={fill}>
         <div className={cn("mx-auto flex h-14 items-center justify-between gap-4 px-4 sm:h-16 sm:px-6", WIDTHS[width])}>
           <div className="flex h-full items-center gap-8">
-            <Link to="/" aria-label="Home"><HeaderTitle onAccent={onAccent} /></Link>
+            <Link to="/" aria-label="Home"><HeaderTitle onAccent={onAccent} onDeep={themed} /></Link>
             {/* Desktop: bold links with an underline on the active one — the accent, or the accent's foreground on an accent bar. */}
             <nav className="hidden h-full items-stretch gap-6 sm:flex">
               {tabs.filter((t) => t.to !== "/").map((t) => (
@@ -76,7 +100,7 @@ export function AppShell({ tabs, actions, onRefresh, width = "column", bar = "pl
                     "relative flex items-center text-15 font-semibold transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-t after:transition-colors",
                     onAccent
                       ? (inTab(t) ? "text-primary-foreground after:bg-primary-foreground" : "text-primary-foreground after:bg-transparent hover:underline hover:underline-offset-4")
-                      : (inTab(t) ? "text-foreground after:bg-primary" : "text-muted-foreground hover:text-foreground after:bg-transparent"),
+                      : (inTab(t) ? cn("text-foreground", themed ? "after:bg-primary-ink" : "after:bg-primary") : "text-muted-foreground hover:text-foreground after:bg-transparent"),
                   )}>
                   {t.label}
                 </NavLink>
@@ -157,9 +181,12 @@ export function TopBarButton({ label, primary = false, children, ...props }: Omi
   /** An 18 px icon. */
   children: ReactNode;
 }) {
-  const onAccent = useShellBar() === "accent";
+  const fill = useShellBar();
+  const onAccent = fill === "accent";
+  // On a deep bar the default button already inverts (white, deep text; .on-deep); the others are soft white washes.
   const look = onAccent
     ? (primary ? "bg-primary-foreground text-primary hover:bg-primary-foreground" : "text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground")
+    : fill === "deep" ? (primary ? undefined : "text-foreground")
     : (primary ? undefined : "bg-card text-muted-foreground hover:text-foreground");
   return (
     <Button variant={primary ? "default" : onAccent ? "ghost" : "secondary"} size="icon" aria-label={label} title={label}

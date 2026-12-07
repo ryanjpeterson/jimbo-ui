@@ -66,6 +66,14 @@ export interface Theme {
    */
   buttons?: ButtonStyle;
   /**
+   * The top bar's fill (C13): `auto` (the default) the deep colour on light
+   * pages and the page colour on mid and dark ones; `page` the page colour;
+   * `deep` the deep colour; `gradient` a sweep from the deep colour to a
+   * second brand hue at the same depth. On deep and gradient the name, links
+   * and actions are white, with the brand mark for the dot and underline.
+   */
+  nav?: NavStyle;
+  /**
    * Optional type: a font for headings and one for body text (keys of `FONTS`;
    * defaults Archivo and Inter), each with a weight and letter spacing (em).
    */
@@ -104,12 +112,22 @@ export const BUTTON_STYLES: { key: ButtonStyle; label: string }[] = [
   { key: "deep", label: "Deep" }, { key: "accent", label: "Accent" }, { key: "light", label: "Deep on light" },
 ];
 
+export type NavStyle = "auto" | "page" | "deep" | "gradient";
+export const NAV_STYLES: { key: NavStyle; label: string }[] = [
+  { key: "auto", label: "Auto" }, { key: "page", label: "Page" }, { key: "deep", label: "Deep" }, { key: "gradient", label: "Gradient" },
+];
+/** The top bar's fill as drawn: `auto` resolved for the page's tone. */
+export function navFill(theme: Theme): Exclude<NavStyle, "auto"> {
+  const n = NAV_STYLES.some((x) => x.key === theme.nav) ? theme.nav! : "auto";
+  return n !== "auto" ? n : luminance(pageColour(theme)) > 0.4 ? "deep" : "page";
+}
+
 /** The desktop grid column counts a theme or a grid can pick. */
 export const GRID_COLUMNS = [3, 4, 5, 6, 7, 8] as const;
 
 /** A theme as a server or cache returns it: anything may be missing or null. */
 export type SavedTheme = { [K in "accent" | "background" | "highlight" | "support" | "deep"]?: string | null }
-  & { fonts?: Theme["fonts"] | null; infer?: Theme["infer"] | null; hero?: HeroStyle | null; buttons?: ButtonStyle | null; vibrancy?: number | null; contrast?: number | null; backdrop?: Backdrop | null; motif?: MotifKey | null; gridColumns?: number | null };
+  & { fonts?: Theme["fonts"] | null; infer?: Theme["infer"] | null; hero?: HeroStyle | null; buttons?: ButtonStyle | null; nav?: NavStyle | null; vibrancy?: number | null; contrast?: number | null; backdrop?: Backdrop | null; motif?: MotifKey | null; gridColumns?: number | null };
 
 /**
  * The fonts a theme can use. `css` is the font stack; `google` the Google Fonts
@@ -618,6 +636,7 @@ export function fullTheme(theme: Theme): FullTheme {
     accent: theme.accent, background: pageColour(theme), highlight, deep: deepColour(theme),
     hero: HERO_STYLES.some((h) => h.key === theme.hero) ? theme.hero! : "blur",
     buttons: BUTTON_STYLES.some((b) => b.key === theme.buttons) ? theme.buttons! : "deep",
+    nav: NAV_STYLES.some((x) => x.key === theme.nav) ? theme.nav! : "auto",
     support: theme.support || deriveSupport({ ...theme, highlight }),
     fonts: {
       headings: fontFor(theme.fonts?.headings, "headings"), body: fontFor(theme.fonts?.body, "body"),
@@ -671,6 +690,7 @@ export function ownColours(theme: Theme): Theme {
     ...(theme.deep ? { deep: theme.deep } : {}),
     ...(theme.hero && theme.hero !== "blur" && HERO_STYLES.some((h) => h.key === theme.hero) ? { hero: theme.hero } : {}),
     ...(theme.buttons && theme.buttons !== "deep" && BUTTON_STYLES.some((b) => b.key === theme.buttons) ? { buttons: theme.buttons } : {}),
+    ...(theme.nav && theme.nav !== "auto" && NAV_STYLES.some((x) => x.key === theme.nav) ? { nav: theme.nav } : {}),
     ...(Object.keys(fonts).length ? { fonts } : {}),
     ...(theme.infer === "tonal" && (!theme.highlight || !theme.support) ? { infer: "tonal" as const } : {}),
     ...(theme.vibrancy !== undefined && theme.vibrancy !== 1 ? { vibrancy: theme.vibrancy } : {}),
@@ -760,6 +780,33 @@ function deepFamily(fill: RGB, deep: RGB, ...brand: RGB[]): Record<string, RGB> 
   };
 }
 
+/**
+ * The top bar's colours (C13): the deep colour (`bar`) and a second stop for
+ * the gradient (`bar-2`: the first brand colour at least 30° of hue from it,
+ * else its own hue turned 40°, at the deep colour's saturation and
+ * luminance, so white reads the same on both), white text, a soft white for
+ * links, a hover and the brand mark — each reading on both stops.
+ */
+function barFamily(deep: RGB, ...brand: RGB[]): Record<string, RGB> {
+  const [h, s] = rgbToHsl(deep);
+  const target = luminance(deep);
+  const hueGap = (a: number) => { const d = Math.abs(a - h) % 360; return Math.min(d, 360 - d); };
+  const other = brand.map(rgbToHsl).find(([bh, bs]) => bs >= 0.15 && hueGap(bh) >= 30);
+  const h2 = other ? other[0] : (h + 40) % 360;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 30; i++) { const l = (lo + hi) / 2; if (luminance(hslToRgb([h2, s, l])) < target) lo = l; else hi = l; }
+  const bar2 = hslToRgb([h2, s, (lo + hi) / 2]);
+  const on = onColour(deep);
+  const both = (c: RGB) => Math.min(contrast(c, deep), contrast(c, bar2));
+  const fade = Math.min(fadeTo(on, deep, deep, 4.6, 0.4), fadeTo(on, bar2, bar2, 4.6, 0.4));
+  return {
+    bar: deep, "bar-2": bar2, "on-bar": on,
+    "on-bar-muted": mix(on, deep, fade),
+    "bar-hover": hoverOf(deep, on),
+    "bar-mark": brand.find((c) => both(c) >= 4.6) ?? on,
+  };
+}
+
 /** Every derived colour, as RGB, keyed by CSS variable name (without the --c- prefix). */
 export function deriveColors(input: Theme): Record<string, RGB> {
   const theme = tuned(fullTheme(input));
@@ -817,6 +864,7 @@ export function deriveColors(input: Theme): Record<string, RGB> {
     ...family("highlight", hexToRgb(theme.highlight)),
     ...family("support", hexToRgb(theme.support)),
     ...deepFamily(hexToRgb(theme.buttons === "accent" || (theme.buttons === "light" && !light) ? theme.accent : theme.deep), hexToRgb(theme.deep), hexToRgb(theme.accent), hexToRgb(theme.highlight), hexToRgb(theme.support)),
+    ...barFamily(hexToRgb(theme.deep), hexToRgb(theme.accent), hexToRgb(theme.highlight), hexToRgb(theme.support)),
     ...sectionColours(SECTIONS, bg, text),
   };
 }
@@ -1982,7 +2030,7 @@ export function importTheme(text: string): { theme: Theme; name?: string } {
   const theme: Theme = {
     accent, background,
     highlight: hex(raw.highlight), support: hex(raw.support), deep: hex(raw.deep),
-    hero: HERO_STYLES.find((h) => h.key === raw.hero)?.key, buttons: BUTTON_STYLES.find((b) => b.key === raw.buttons)?.key,
+    hero: HERO_STYLES.find((h) => h.key === raw.hero)?.key, buttons: BUTTON_STYLES.find((b) => b.key === raw.buttons)?.key, nav: NAV_STYLES.find((x) => x.key === raw.nav)?.key,
     fonts: {
       headings: typeof f.headings === "string" ? fontFor(f.headings, "headings") : undefined,
       body: typeof f.body === "string" ? fontFor(f.body, "body") : undefined,
@@ -2040,6 +2088,13 @@ export function themeVars(theme: Theme): Record<string, string> {
 
 /** Fired on window when the page's hero style changes (`applyTheme`); `heroStyleNow` reads it. */
 export const HERO_EVENT = "jimbo:hero";
+/** Fired on window when the page's top-bar fill changes (`applyTheme`); `navFillNow` reads it. */
+export const NAV_EVENT = "jimbo:nav";
+/** The top bar's fill the page shows now (`auto` resolved): the last applied theme's, else `fallback`. */
+export function navFillNow(fallback: Exclude<NavStyle, "auto">): Exclude<NavStyle, "auto"> {
+  const v = typeof document === "undefined" ? undefined : document.documentElement.dataset.nav;
+  return v === "page" || v === "deep" || v === "gradient" ? v : fallback;
+}
 /** The hero style the page shows now: the last applied theme's, else `fallback`. */
 export function heroStyleNow(fallback: HeroStyle): HeroStyle {
   const v = typeof document === "undefined" ? undefined : document.documentElement.dataset.hero;
@@ -2058,8 +2113,11 @@ export function applyTheme(theme: Theme): void {
   root.style.colorScheme = scheme;
   // The hero style as the page shows it now (a look being edited, not only the saved one); heroes listen.
   if (root.dataset.hero !== f.hero) { root.dataset.hero = f.hero; dispatchEvent(new Event(HERO_EVENT)); }
+  const nav = navFill(theme);
+  if (root.dataset.nav !== nav) { root.dataset.nav = nav; dispatchEvent(new Event(NAV_EVENT)); }
   const page = pageColour(theme);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", page);
+  // The browser's bar matches the top bar: the deep colour when the bar is filled.
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", nav === "page" ? page : full.deep);
   try {
     localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(ownColours(theme)));
     localStorage.setItem(THEME_VARS_KEY, JSON.stringify({ vars, scheme, background: page }));
@@ -2165,7 +2223,7 @@ export function toneOf(theme: Theme): PageTone {
 
 const ROLES = ["accent", "highlight", "support"] as const;
 /** The readability targets every template meets (scripts/contrast.mjs): the names of any it misses. */
-export const TEMPLATE_TARGETS = { text: 7, muted: 5.5, subtle: 4.5, hero: 1, border: 1.75, card: 1.19, accent: 3.5, highlight: 3.5, support: 4.5, button: 4.5, apart: 15, fills: 4.5, ink: 4.5, deep: 4.5, band: 1.5 } as const;
+export const TEMPLATE_TARGETS = { text: 7, muted: 5.5, subtle: 4.5, hero: 1, border: 1.75, card: 1.19, accent: 3.5, highlight: 3.5, support: 4.5, button: 4.5, apart: 15, fills: 4.5, ink: 4.5, deep: 4.5, band: 1.5, bar: 4.5 } as const;
 export function templateScores(theme: Theme): Record<keyof typeof TEMPLATE_TARGETS, number> {
   const c = themeHex(theme);
   return {
@@ -2183,6 +2241,8 @@ export function templateScores(theme: Theme): Record<keyof typeof TEMPLATE_TARGE
     deep: Math.min(contrast(c["on-deep"]!, c.deep!), contrast(c["on-deep"]!, c["deep-hover"]!), contrast(c["on-deep-muted"]!, c.deep!), contrast(c["deep-mark"]!, c.deep!),
       contrast(WHITE, hexToRgb(c.night!)), contrast(c["on-night-muted"]!, c.night!), contrast(c["night-mark"]!, c.night!)),
     band: contrast(c.deep!, c.bg!),
+    // The top bar (C13): white, links, the mark on both gradient stops, and white on the hover.
+    bar: Math.min(...[c.bar!, c["bar-2"]!].flatMap((b) => [contrast(c["on-bar"]!, b), contrast(c["on-bar-muted"]!, b), contrast(c["bar-mark"]!, b)]), contrast(c["on-bar"]!, c["bar-hover"]!)),
     ink: Math.min(...ROLES.flatMap((r) => [c.surface!, c["surface-2"]!, c[`${r}-950`]!].map((b) => contrast(c[`${r}-ink`]!, b)))),
     // Accent and highlight need 22 apart; the other pairs 15 (scaled so the one target covers both).
     // Closer than that and two roles read as one colour: an eyebrow looks like a link, a badge like a button.

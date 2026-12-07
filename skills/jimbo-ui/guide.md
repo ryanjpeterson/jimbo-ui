@@ -353,7 +353,12 @@ theme's colours), `plain` (straight on the page), `card` (a rounded card in
 the page column, in the deep colour's darkest shade, `night`, on every tone)
 or `band` (a full-width band of the deep colour); **Buttons** — `deep` (the
 default), `accent` (the bright accent with its best-reading text) or `light`
-(deep on light pages, accent on mid and dark). Picking a look keeps both.
+(deep on light pages, accent on mid and dark). A third sets the top bar
+(C13, `Theme.nav`): **Top bar** — `auto` (the default: the deep colour on
+light pages, the page colour on mid and dark), `page`, `deep` or `gradient`
+(a sweep from the deep colour to the next brand hue at least 30° away, else
+its own hue turned 40°, at the same saturation and luminance, so white text
+reads the same across it). Picking a look keeps all three.
 Inside a band or card (`.on-deep`) text is white, muted text soft white, eyebrows and coloured
 text the first brand colour that reads at 4.5:1 on it, and buttons invert.
 The bright accent is left for small marks: progress, switches, sliders,
@@ -515,6 +520,7 @@ theme colour's), saturation at most 0.22 on dark pages (luminance < 0.025),
 0.1 on mid and 0.32 on light (≥ 0.7), lightness searched until its luminance
 equals the background's. `fullTheme` returns it as `background`.
 `deep` = `deepColour(theme)` (C12): see Colour; tokens `deep`, `deep-hover` (25% darker), `on-deep` (white), `on-deep-muted` (≥ 4.6:1), `deep-mark` (first brand colour ≥ 4.6:1 on deep, else the accent stepped lighter).
+`bar`, `bar-2`, `on-bar`, `on-bar-muted`, `bar-hover`, `bar-mark` (C13): the top bar — the theme's deep colour and a second gradient stop at its saturation and luminance; muted text and the mark ≥ 4.6:1 on both stops.
 `light` = WCAG luminance of the background > 0.4.
 `away` = black on a light background, white on a dark one.
 `text` = `#111113` on light, `#FAF8F4` on dark.
@@ -1036,6 +1042,12 @@ and body fonts.
   solid `bg-background`, a hairline bottom border. Left: the header text (and text
   tabs on desktop). Right: icon buttons (`TopBarButton`, a `Button size="icon"`) — search (secondary), **+ add**
   (primary fill), account (avatar initial in an accent circle).
+- **Theme top bar** (C13): left to the theme (`bar="theme"`, the default),
+  the bar takes `Theme.nav` — on light pages the deep colour by default, or
+  a deep gradient — with no border; the name, links and actions in white
+  (`.on-deep.on-bar`), links soft white, the dot and the current tab's
+  underline in the bar's mark, the main action inverted. The browser's bar
+  colour (`theme-color`) follows it. `bar="plain"` keeps the page colour.
 - **Accent top bar** (opt-in, S6): `AppShell bar="accent"` fills the top bar
   with the accent instead — one solid `bg-primary`, no border — for an app
   whose identity is a coloured bar. Everything on it is in the accent's
@@ -2015,3 +2027,6 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
 - **Unreleased** — the page keeps its colour and text colour when a host
   restyles `body` (the backdrop layer paints the page colour; `#root` sets
   the text colour).
+- **Unreleased** — C13: the top bar takes the theme's fill (`Theme.nav`:
+  auto — deep on light pages —, page, deep, gradient); the contrast check
+  gains `bar`.

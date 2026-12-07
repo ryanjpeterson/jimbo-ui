@@ -29,7 +29,7 @@ export function Shell() {
   const spotlight = useSpotlight();
   const search = useShowcaseSearch();
   const navigate = useNavigate();
-  // ?bar=accent shows the accent top bar (AppShell bar="accent"); remembered for this tab until ?bar=plain.
+  // ?bar=accent shows the accent top bar (AppShell bar="accent"), ?bar=plain the page colour; remembered for this tab until ?bar=theme.
   const [params] = useSearchParams();
   const bar = useAccentBar(params.get("bar"));
   const commands: Command[] = [
@@ -71,12 +71,13 @@ export function Shell() {
   );
 }
 
-function useAccentBar(param: string | null): "plain" | "accent" {
+function useAccentBar(param: string | null): "theme" | "plain" | "accent" {
   const KEY = "jimbo-showcase.bar";
+  const pick = (v: string | null) => (v === "accent" || v === "plain" ? v : "theme");
   try {
-    if (param === "accent" || param === "plain") sessionStorage.setItem(KEY, param);
-    return sessionStorage.getItem(KEY) === "accent" ? "accent" : "plain";
+    if (param === "accent" || param === "plain" || param === "theme") sessionStorage.setItem(KEY, param);
+    return pick(sessionStorage.getItem(KEY));
   } catch {
-    return param === "accent" ? "accent" : "plain";
+    return pick(param);
   }
 }

@@ -158,7 +158,7 @@ function LookStepper() {
   const go = (step: number, byHand = true) => {
     const n = i === null ? (step > 0 ? 0 : LOOKS.length - 1) : (i + step + LOOKS.length) % LOOKS.length;
     if (i === null) saved.current = qc.getQueryData<Brand>(["brand"])?.theme ?? null;
-    const theme: Theme = { ...LOOKS[n]!.theme, hero: saved.current?.hero, buttons: saved.current?.buttons };
+    const theme: Theme = { ...LOOKS[n]!.theme, hero: saved.current?.hero, buttons: saved.current?.buttons, nav: saved.current?.nav };
     setI(n);
     setLeft(LOOK_SECONDS);
     if (byHand) setPlaying(false);
@@ -171,7 +171,7 @@ function LookStepper() {
   goRef.current = go;
   const useIt = async () => {
     if (i === null) return;
-    await api.setTheme({ ...LOOKS[i]!.theme, hero: saved.current?.hero, buttons: saved.current?.buttons });
+    await api.setTheme({ ...LOOKS[i]!.theme, hero: saved.current?.hero, buttons: saved.current?.buttons, nav: saved.current?.nav });
     await qc.invalidateQueries({ queryKey: ["brand"] });
     setApplied(true);
     setPlaying(false);
