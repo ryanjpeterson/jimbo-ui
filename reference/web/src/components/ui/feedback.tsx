@@ -304,7 +304,7 @@ export function Stepper({ steps, current, onStep }: { steps: string[]; current: 
             <span className={cn(
               "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums transition-colors",
               state === "done" && "bg-primary-950 text-primary-ink",
-              state === "current" && "bg-primary text-primary-foreground",
+              state === "current" && "bg-deep text-deep-foreground",
               state === "next" && "border border-border bg-muted text-subtle-foreground",
             )}>
               {state === "done" ? <CheckIcon aria-hidden="true" className="size-3.5" strokeWidth={3.5} /> : i + 1}

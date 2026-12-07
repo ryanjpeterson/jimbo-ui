@@ -7,8 +7,10 @@
   body { @apply bg-background font-body text-foreground antialiased; }
 }
 
-/* Stepping through looks on Home: the whole page fades slowly from one look to the next. */
+/* Stepping through looks on Home: a quick fade from one look to the next. Kept short:
+   half-way, the new look's text sits over the old look's page (light text on a white
+   page, going from a light look to a dark one), which is unreadable for as long as it lasts. */
 ::view-transition-old(root),
-::view-transition-new(root) { animation-duration: 1.2s; animation-timing-function: ease-in-out; }
+::view-transition-new(root) { animation-duration: 0.3s; animation-timing-function: ease-out; }
 /* Taps go through the fade to the page, so Next can be pressed again mid-fade. */
 ::view-transition { pointer-events: none; }

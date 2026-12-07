@@ -1,8 +1,8 @@
 /**
  * The showcase's front page: a hero and every kit component, a section at a
  * time, while ten looks picked at random on each load take turns on the whole
- * page — colours, type and backdrop — every 15 seconds, fading slowly from
- * the last. A floating control top right steps, pauses and keeps one.
+ * page — colours, type and backdrop — every 15 seconds, with a quick fade
+ * from the last. A floating control top right steps, pauses and keeps one.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -71,7 +71,7 @@ type ViewTransitionDoc = Document & { startViewTransition?: (update: () => void)
 let fading = false;
 let fades = 0;
 
-/** Runs `update`, fading slowly from the old page to the new where the browser can (view transitions). */
+/** Runs `update`, fading quickly from the old page to the new where the browser can (view transitions). */
 function fadeTo(update: () => void) {
   const doc = document as ViewTransitionDoc;
   if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return update();

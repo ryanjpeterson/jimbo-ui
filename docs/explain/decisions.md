@@ -2,6 +2,13 @@
 
 ## Log
 
+### 2026-12-07 — A deep colour for actions and heroes
+
+- **Decision:** every look gets a deep colour (the theme's `deep`, its real background colour, or its accent, at a luminance set for the page) for buttons, the active tab, the dock and a solid hero band, always with white text (C12); the bright accent stays for small marks.
+- **Why:** bright accent fills with black text and blurred colour heroes read as loud; a calm reference (neutral page, white cards, one deep band, colour only in marks) was the target, and team looks get their real colours back where they count.
+- **Alternatives:** deep only on light pages; keep bright buttons and blurred heroes.
+- **Consequences:** a breaking update (apps move their own primary actions to `bg-deep`); the contrast check covers the deep colour.
+
 ### 2026-12-07 — Coloured text uses ink
 
 - **Decision:** each theme colour gets an ink — its own hue made lighter or darker until it reads at 4.5:1 on cards, fields and its washes — and coloured text uses it (C11); fills choose near-black, black or white by contrast, and hovers move away from their text.

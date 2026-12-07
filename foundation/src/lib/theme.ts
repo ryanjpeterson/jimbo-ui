@@ -44,6 +44,13 @@ export interface Theme {
   /** Optional: inferred from the other colours when left out (`deriveSupport`). */
   support?: string;
   /**
+   * Optional: the deep colour — buttons, the active tab, the dock and the hero
+   * band, always with white text (C12). Left out, it comes from the theme's
+   * background when that's a real colour (a team's navy), else the accent
+   * (`deepColour`). Its hue is kept; its lightness is set for the page.
+   */
+  deep?: string;
+  /**
    * Optional type: a font for headings and one for body text (keys of `FONTS`;
    * defaults Archivo and Inter), each with a weight and letter spacing (em).
    */
@@ -77,7 +84,7 @@ export interface Theme {
 export const GRID_COLUMNS = [3, 4, 5, 6, 7, 8] as const;
 
 /** A theme as a server or cache returns it: anything may be missing or null. */
-export type SavedTheme = { [K in "accent" | "background" | "highlight" | "support"]?: string | null }
+export type SavedTheme = { [K in "accent" | "background" | "highlight" | "support" | "deep"]?: string | null }
   & { fonts?: Theme["fonts"] | null; infer?: Theme["infer"] | null; vibrancy?: number | null; contrast?: number | null; backdrop?: Backdrop | null; motif?: MotifKey | null; gridColumns?: number | null };
 
 /**
@@ -545,11 +552,38 @@ export function pageColour(theme: Pick<Theme, "accent" | "background" | "highlig
   return rgbToHex(hslToRgb([h, tint, (lo + hi) / 2]));
 }
 
+/**
+ * The deep colour (C12): buttons, the active tab, the dock and the hero band,
+ * with white text. Its hue (and saturation, at least 0.35) comes from the
+ * theme's `deep`, else its background when that's a real colour (chroma ≥
+ * 0.15 — a team's navy, now that the page itself is neutral), else the
+ * first colourful one of accent, highlight and support; with none, a dark
+ * grey. Its luminance is 0.03 (a deep shade, on light pages) or 0.15 (a rich
+ * one at most 0.75 saturated, on dark pages), whichever stands further from
+ * the page; both give white text over 5:1.
+ */
+export function deepColour(theme: Theme): string {
+  const page = luminance(pageColour(theme));
+  const vivid = (c?: string) => !!c && isHex(c) && (() => { const [r, g, b] = hexToRgb(c); return (Math.max(r, g, b) - Math.min(r, g, b)) / 255 >= 0.15; })();
+  const src = [theme.deep, theme.background, theme.accent, theme.highlight, theme.support].find(vivid);
+  const [h, s0] = src ? rgbToHsl(hexToRgb(src)) : [0, 0];
+  const apart = (l: number) => (Math.max(l, page) + 0.05) / (Math.min(l, page) + 0.05);
+  const target = apart(0.03) >= apart(0.15) ? 0.03 : 0.15;
+  // The rich shade is held at 0.75 saturation, so a navy reads as a strong blue, not an electric one.
+  const sat = src ? Math.min(target > 0.1 ? 0.75 : 1, Math.max(0.35, s0)) : 0;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 30; i++) {
+    const l = (lo + hi) / 2;
+    if (luminance(hslToRgb([h, sat, l])) < target) lo = l; else hi = l;
+  }
+  return rgbToHex(hslToRgb([h, sat, (lo + hi) / 2]));
+}
+
 /** The theme with every colour filled in: missing highlight and support are inferred, and the page made neutral (`pageColour`). */
 export function fullTheme(theme: Theme): FullTheme {
   const highlight = theme.highlight || deriveHighlight(theme);
   return {
-    accent: theme.accent, background: pageColour(theme), highlight,
+    accent: theme.accent, background: pageColour(theme), highlight, deep: deepColour(theme),
     support: theme.support || deriveSupport({ ...theme, highlight }),
     fonts: {
       headings: fontFor(theme.fonts?.headings, "headings"), body: fontFor(theme.fonts?.body, "body"),
@@ -600,6 +634,7 @@ export function ownColours(theme: Theme): Theme {
     accent: theme.accent, background: theme.background,
     ...(theme.highlight ? { highlight: theme.highlight } : {}),
     ...(theme.support ? { support: theme.support } : {}),
+    ...(theme.deep ? { deep: theme.deep } : {}),
     ...(Object.keys(fonts).length ? { fonts } : {}),
     ...(theme.infer === "tonal" && (!theme.highlight || !theme.support) ? { infer: "tonal" as const } : {}),
     ...(theme.vibrancy !== undefined && theme.vibrancy !== 1 ? { vibrancy: theme.vibrancy } : {}),
@@ -661,6 +696,24 @@ function inkOf(c: RGB, on: RGB[], lightPage: boolean): RGB {
   return out;
 }
 
+/**
+ * The deep colour's tokens (C12): itself, its hover (darker, so white text only
+ * gets clearer), white text on it, muted text on it (≥ 4.5:1), and a brand
+ * colour for eyebrows and marks on it — the first of accent, highlight and
+ * support that reaches 4.5:1 on it, stepped lighter until one does.
+ */
+function deepFamily(deep: RGB, ...brand: RGB[]): Record<string, RGB> {
+  const mark = brand.find((c) => contrast(c, deep) >= 4.6)
+    ?? (() => { const [h, s, l0] = rgbToHsl(brand[0]!); let out = brand[0]!; for (let l = l0; l < 1 && contrast(out, deep) < 4.6; l += 0.01) out = hslToRgb([h, s, Math.min(1, l)]); return out; })();
+  return {
+    deep,
+    "deep-hover": mix(deep, BLACK, 0.25),
+    "on-deep": WHITE,
+    "on-deep-muted": mix(WHITE, deep, fadeTo(WHITE, deep, deep, 4.6, 0.4)),
+    "deep-mark": mark,
+  };
+}
+
 /** Every derived colour, as RGB, keyed by CSS variable name (without the --c- prefix). */
 export function deriveColors(input: Theme): Record<string, RGB> {
   const theme = tuned(fullTheme(input));
@@ -717,6 +770,7 @@ export function deriveColors(input: Theme): Record<string, RGB> {
     ...family("accent", hexToRgb(theme.accent)),
     ...family("highlight", hexToRgb(theme.highlight)),
     ...family("support", hexToRgb(theme.support)),
+    ...deepFamily(hexToRgb(theme.deep), hexToRgb(theme.accent), hexToRgb(theme.highlight), hexToRgb(theme.support)),
     ...sectionColours(SECTIONS, bg, text),
   };
 }
@@ -1881,7 +1935,7 @@ export function importTheme(text: string): { theme: Theme; name?: string } {
   const f = (raw.fonts ?? {}) as Record<string, unknown>;
   const theme: Theme = {
     accent, background,
-    highlight: hex(raw.highlight), support: hex(raw.support),
+    highlight: hex(raw.highlight), support: hex(raw.support), deep: hex(raw.deep),
     fonts: {
       headings: typeof f.headings === "string" ? fontFor(f.headings, "headings") : undefined,
       body: typeof f.body === "string" ? fontFor(f.body, "body") : undefined,
@@ -2053,7 +2107,7 @@ export function toneOf(theme: Theme): PageTone {
 
 const ROLES = ["accent", "highlight", "support"] as const;
 /** The readability targets every template meets (scripts/contrast.mjs): the names of any it misses. */
-export const TEMPLATE_TARGETS = { text: 7, muted: 5.5, subtle: 4.5, hero: 1, border: 1.75, card: 1.19, accent: 3.5, highlight: 3.5, support: 4.5, button: 4.5, apart: 15, fills: 4.5, ink: 4.5 } as const;
+export const TEMPLATE_TARGETS = { text: 7, muted: 5.5, subtle: 4.5, hero: 1, border: 1.75, card: 1.19, accent: 3.5, highlight: 3.5, support: 4.5, button: 4.5, apart: 15, fills: 4.5, ink: 4.5, deep: 4.5, band: 1.5 } as const;
 export function templateScores(theme: Theme): Record<keyof typeof TEMPLATE_TARGETS, number> {
   const c = themeHex(theme);
   return {
@@ -2067,6 +2121,9 @@ export function templateScores(theme: Theme): Record<keyof typeof TEMPLATE_TARGE
     // Text on every brand fill and its hover (badges, date bands, buttons), and each colour's ink
     // (coloured text) on fields, cards, its chip wash and its tinted-card wash (C11).
     fills: Math.min(...ROLES.flatMap((r) => [contrast(c[`on-${r}`]!, c[r]!), contrast(c[`on-${r}`]!, c[`${r}-hover`]!)])),
+    // The deep colour (C12): white, muted and the brand mark on it, and white on its hover; and how far it stands from the page.
+    deep: Math.min(contrast(c["on-deep"]!, c.deep!), contrast(c["on-deep"]!, c["deep-hover"]!), contrast(c["on-deep-muted"]!, c.deep!), contrast(c["deep-mark"]!, c.deep!)),
+    band: contrast(c.deep!, c.bg!),
     ink: Math.min(...ROLES.flatMap((r) => [c.surface!, c["surface-2"]!, c[`${r}-950`]!].map((b) => contrast(c[`${r}-ink`]!, b)))),
     // Accent and highlight need 22 apart; the other pairs 15 (scaled so the one target covers both).
     // Closer than that and two roles read as one colour: an eyebrow looks like a link, a badge like a button.
@@ -2143,8 +2200,10 @@ function rolesOn(theme: Theme, own: string[], page: string, lightPage: boolean):
   if (!accent) return null;
   const highlight = theme.highlight ? pick((c) => contrast(c, page) >= 3.7, [[accent, 23]]) : null;
   const support = theme.support ? pick((c) => contrast(c, surface) >= 4.7, [[accent, 16], ...(highlight ? [[highlight, 16]] as [string, number][] : [])]) : null;
+  // The look's own real background colour (a team's navy) stays its deep colour in every tone (C12).
+  const deep = theme.deep ?? (chroma(theme.background) >= 0.15 ? theme.background : undefined);
   return {
-    accent, background: page, ...(highlight ? { highlight } : {}), ...(support ? { support } : {}),
+    accent, background: page, ...(highlight ? { highlight } : {}), ...(support ? { support } : {}), ...(deep ? { deep } : {}),
     // A role no own colour can fill is left to shades of the accent, never a new hue.
     ...((theme.highlight && !highlight) || (theme.support && !support) || theme.infer === "tonal" ? { infer: "tonal" as const } : {}),
   };

@@ -284,8 +284,14 @@ function leadWith(theme: Theme, tone: HeroTone): Theme {
   return { ...theme, accent: hex[tone]!, highlight: tone === "highlight" ? hex.accent : hex.highlight, support: tone === "support" ? hex.accent : hex.support };
 }
 
-/** HeroSection's full-width box and its blurred layer. `under` sits along its bottom edge, the screen's full width. */
-function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, children, className, ...rest }: {
+/**
+ * HeroSection's full-width box: a solid band of the theme's deep colour (C12),
+ * with everything in it reading on that colour (`.on-deep`: white text, muted
+ * text, the brand mark colour for eyebrows, inverted buttons). `under` sits
+ * along its bottom edge, the screen's full width. `pattern` and `tone` are
+ * kept for older callers and no longer draw anything.
+ */
+function HeroFrame({ pattern: _pattern, tone: _tone, size, align, pullUp, under, children, className, ...rest }: {
   pattern: BackdropPattern;
   tone?: HeroTone;
   size: "sm" | "md" | "lg";
@@ -295,23 +301,8 @@ function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, child
   children: ReactNode;
   className?: string;
 } & Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "className">) {
-  const { theme } = useBrand();
-  const look = backdropCss({ ...leadWith(theme, tone), backdrop: { pattern, base: "glow", intensity: 0.9, scale: 0.8 } });
-  // A wash of the leading colour, somewhere of its own per tone, so kinds of page read apart at a glance (L12).
-  const wash = `radial-gradient(55% 90% at ${WASH_AT[tone]}, ${washOf(themeHex(theme)[tone] ?? "#888888")}, transparent 72%)`;
   return (
-    <FullBleed pad={false} className={cn("isolate", size === "sm" ? "mb-4 sm:mb-6" : "mb-2", pullUp && "-mt-6 sm:-mt-8")}>
-      {/* Always a blur: the layer is blurred and scaled up a little so its edges don't show, and it fades
-          out top and bottom (.fade-out, plus .fade-both when something sits above) into the page's backdrop. */}
-      {pattern !== "none" && (
-        <div aria-hidden="true" className={cn("fade-out pointer-events-none absolute inset-0 -z-10 overflow-hidden", !pullUp && "fade-both")}>
-          <div className="absolute -inset-16 blur-3xl saturate-150"
-            style={{ backgroundImage: `${wash}, ${look.image}`, backgroundSize: `100% 100%, ${look.size}`,
-              backgroundPosition: `0 0, ${look.position}`, backgroundRepeat: `no-repeat, ${look.repeat}` }} />
-          {/* The page colour over the blur, as much as this theme needs for its text to read on it (C8). */}
-          <div className="hero-scrim-blur absolute inset-0" />
-        </div>
-      )}
+    <FullBleed pad={false} className={cn("on-deep isolate", size === "sm" ? "mb-4 sm:mb-6" : "mb-6 sm:mb-8", pullUp && "-mt-6 sm:-mt-8")}>
       <div {...rest} className={cn("flex flex-col justify-end",
         size === "sm" ? "min-h-[24dvh] gap-2 pt-10 pb-6 sm:min-h-[28dvh] sm:pt-14 sm:pb-8" : "gap-3 py-10 sm:py-14",
         size === "lg" ? "min-h-[62dvh]" : size === "md" && "min-h-[34dvh]", align === "center" && "items-center text-center", className)}>
@@ -1222,7 +1213,7 @@ export function EventRow({ to, onOpen, date, title, subtitle, meta, imageUrl, st
         className={cn(rowBase, "w-full text-left", selected && "bg-primary/10")}>
         <span className={cn(
           "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
-          selected ? "bg-primary text-primary-foreground border-transparent" : "border-border",
+          selected ? "bg-deep text-deep-foreground border-transparent" : "border-border",
         )}>
           {selected && (
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
@@ -2774,7 +2765,7 @@ export function ViewSwitch({ options, current, floating = false }: {
         <Link key={o.to} to={o.to} replace aria-current={o.to === current ? "page" : undefined}
           className={cn(
             "flex h-full items-center rounded-lg px-4 text-sm font-semibold transition-colors",
-            o.to === current ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+            o.to === current ? "bg-deep text-deep-foreground" : "text-muted-foreground hover:text-foreground",
           )}>
           {o.label}
         </Link>

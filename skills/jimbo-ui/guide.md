@@ -340,6 +340,21 @@ rings), data marks, badges, coloured text, tinted cards and the backdrop,
 which keeps drawing in full colour over the neutral page. Keeping the
 luminance keeps every contrast the background was checked for.
 
+**The deep colour (C12).** Every look also has a deep colour, for the
+things you press and the hero band: the default button, the active tab, the
+dock's current tab, selected segments, the current step, and a solid band
+behind `HeroSection`, `HeroCarousel` and `PageHeader`, always with white
+text. It's the theme's `deep` if set; else its background, when that's a
+real colour (a team's navy, which the neutral page no longer shows); else
+its accent. Its hue is kept, and its luminance set for the page: 0.03 (a
+deep shade) on light pages, 0.15 (a rich one, at most 0.75 saturated) on
+dark ones, whichever stands further from the page. Inside the band
+(`.on-deep`) text is white, muted text soft white, eyebrows and coloured
+text the first brand colour that reads at 4.5:1 on it, and buttons invert.
+The bright accent is left for small marks: progress, switches, sliders,
+dots, focus rings. Calm and simple: a neutral page, white or near-black
+cards, one deep band, and colour only where it means something.
+
 **Two is enough.** A theme always sets the accent and background. Leave out
 the highlight or support and it's inferred, one of two ways (`Theme.infer`):
 **contrasting** (the default — the highlight is a split complement of the
@@ -494,6 +509,7 @@ type size).
 theme colour's), saturation at most 0.22 on dark pages (luminance < 0.025),
 0.1 on mid and 0.32 on light (≥ 0.7), lightness searched until its luminance
 equals the background's. `fullTheme` returns it as `background`.
+`deep` = `deepColour(theme)` (C12): see Colour; tokens `deep`, `deep-hover` (25% darker), `on-deep` (white), `on-deep-muted` (≥ 4.6:1), `deep-mark` (first brand colour ≥ 4.6:1 on deep, else the accent stepped lighter).
 `light` = WCAG luminance of the background > 0.4.
 `away` = black on a light background, white on a dark one.
 `text` = `#111113` on light, `#FAF8F4` on dark.
@@ -613,6 +629,7 @@ sets these variables, and classes use only these names (C1).
 | `--primary`, `--primary-foreground` | accent, on-accent | The theme's accent: primary buttons, active states, the dot in the name |
 | `--primary-hover`, `-lighter`, `-light`, `-dark`, `-darker`, `-950`…`-700` | the accent's shades | Depth and washes |
 | `--primary-ink`, `--highlight-ink`, `--support-ink` | each colour's ink | Coloured text: `text-primary-ink` (C11) |
+| `--deep`, `--deep-hover`, `--deep-foreground`, `--deep-muted-foreground`, `--deep-mark` | the deep colour | Buttons, active tab, dock, hero band (C12) |
 | `--highlight`, `--support` (+ `-foreground`, shades) | highlight, support | jimbo's other two brand colours (no shadcn slot) |
 | `--border`, `--input` | border | Hairlines, field borders |
 | `--ring` | accent | Focus rings |
@@ -679,7 +696,8 @@ Every template must also pass `node scripts/contrast.mjs --check`, with text
 measured on fields (`surface-2`, the weakest surface it sits on, so it holds
 on cards and the page too): body text ≥ 7:1, muted ≥ 5.5:1, labels ≥ 4.5:1;
 text on every brand fill and its hover ≥ 4.5:1 (`fills`); each ink ≥ 4.5:1 on
-cards, fields and its chip wash (`ink`);
+cards, fields and its chip wash (`ink`); white, muted and the mark on the deep
+colour ≥ 4.5:1 (`deep`) and the deep colour ≥ 1.5:1 against the page (`band`);
 hero text over its scrim
 (below); card border
 ≥ 1.75:1, card against page ≥ 1.19:1 — and the three above, plus
@@ -692,7 +710,7 @@ engine spreads them); identical colours don't. A tone written into
 from the look's own colours (`atTone`), or that tone isn't offered and the
 look shows at its nearest tone.
 
-**Hero scrims (C8).** A hero's picture or theme blur sits under the page
+**Hero scrims (C8).** A hero's picture sits under the page
 colour, as much of it as this theme needs (`heroScrims` in `theme.ts`, set as
 `--hero-scrim-image` and `--hero-scrim-blur`): the least that keeps the title
 ≥ 7:1 and its eyebrow and lines ≥ 4.5:1 over pure white and black (a
@@ -1241,7 +1259,7 @@ them as they are (J2, J3).
 | `BackButton` + `useRememberPages` + `parentPath` | Back to the page above, as it was left. `PageHeader back` and `Hero`/`Banner back` draw it |
 | `ShareSliders` + `rebalance` + `normaliseShares` | Linked sliders that split one total (100%, 60 items, a budget): moving one moves the rest the other way in proportion, so they always add up to the total. Each shows its percentage and amount. `normaliseShares` when the total changes |
 | `Hero` / `Banner` | Detail page header over a blurred image (full width) |
-| `HeroSection` | Full-width page opener with no photo: eyebrow, big title, a line, actions, over a soft blur of the theme's colours (`pattern`, any of the backdrops, blurred on a glow until no line shows — never the pattern's crisp lines); `size="lg"` fills most of the first screen; `align="center"`. It tucks up under the top bar; pass `pullUp={false}` when something sits above it (as `Banner` and `Hero` take too) |
+| `HeroSection` | Full-width page opener with no photo: eyebrow, big title, a line, actions, on a solid band of the deep colour (C12, `.on-deep`; `pattern` and `tone` are kept for older callers and draw nothing); `size="lg"` fills most of the first screen; `align="center"`. It tucks up under the top bar; pass `pullUp={false}` when something sits above it (as `Banner` and `Hero` take too) |
 | `HeroCarousel` | `HeroSection` slides one at a time (`slides`: id, eyebrow, title, a line — facts only, no buttons, L11): always as tall as its fullest slide; prev / next arrows that wrap round, a pause button and "3 / 29" at the top left (`controlsAt="right"`: top right); moves on every `interval` (10 s), the time left a thin bar the screen's full width along the bottom edge (`timerAt="top"`: the top edge); stops while hovered or focused. `index` / `onIndex` to keep the slide in the URL |
 | `FeatureCarousel` (opt-in) | A tab's home that leads with its best items and headline facts (L11). **Item slides**: `image` large beside the text (above on phones) and blurred behind the hero, the page colour thinning towards the picture (C8); no picture gives a tile in the slide's colour with the initials; `stats` adds key figures. **Cards slides**: `cards`, facts too thin for a slide each as small cards (up to eight, six on phones), each linking where it says — a thing gets its own slide when it has a picture, a card when it doesn't. Each slide's `tone` washes behind it and leads its eyebrow, tile, button and the timer. `to` + `linkLabel` end a slide in a round button outlined in its colour (S1, S2). Timer along the top, round arrows and pause top right; moves on every `interval` (10 s), stops while hovered or focused (M2); as tall as its fullest slide (L10). `HeroCarousel` stays the facts-only one |
 | `JumpMenu` (`overlays.tsx`) | One tap to any page in a series or every page of a kind (N7): a `Menu` of links (`{ label, to, hint, current }`, `{ heading }` to group, `"divider"`), the current one ticked. A `DropdownButton` saying where you are ("Year: 2019") by default; `trigger` for a top-bar ☰ that lists every data page. The menu scrolls past 30rem |
@@ -1978,3 +1996,7 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   chip washes; text on fills picks near-black, black or white by contrast;
   hovers move away from their text; the contrast check gains `fills` and
   `ink`.
+- **Unreleased** — C12: the deep colour — buttons, the active tab, the dock
+  and a solid hero band, with white text (`deepColour`, `Theme.deep`,
+  `.on-deep`); L7 and C8 updated for band heroes; the contrast check gains
+  `deep` and `band`.

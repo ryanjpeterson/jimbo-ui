@@ -24,6 +24,8 @@
      accent-ink      --primary-ink (the accent as text; highlight-ink, support-ink likewise)
      highlight       --highlight (+ foreground, shades), --chart-2
      support         --support (+ foreground, shades), --chart-3
+     deep            --deep (+ --deep-hover, --deep-foreground, --deep-muted-foreground,
+                     --deep-mark): buttons, active tab, dock, hero band (C12)
      border          --border, --input
      section-1…8     --section-n (+ --section-n-foreground, --section-n-mark):
                      the app's fixed section colours (BRAND.sections), not
@@ -111,6 +113,11 @@
     --support-900: rgb(var(--c-support-900));
     --support-800: rgb(var(--c-support-800));
     --support-700: rgb(var(--c-support-700));
+    --deep: rgb(var(--c-deep));
+    --deep-hover: rgb(var(--c-deep-hover));
+    --deep-foreground: rgb(var(--c-on-deep));
+    --deep-muted-foreground: rgb(var(--c-on-deep-muted));
+    --deep-mark: rgb(var(--c-deep-mark));
     --support-ink: rgb(var(--c-support-ink));
     --chart-1: rgb(var(--c-accent));
     --chart-2: rgb(var(--c-highlight));
@@ -194,6 +201,11 @@
   --color-support-900: var(--support-900);
   --color-support-800: var(--support-800);
   --color-support-700: var(--support-700);
+  --color-deep: var(--deep);
+  --color-deep-hover: var(--deep-hover);
+  --color-deep-foreground: var(--deep-foreground);
+  --color-deep-muted-foreground: var(--deep-muted-foreground);
+  --color-deep-mark: var(--deep-mark);
   --color-support-ink: var(--support-ink);
   --color-section-1: var(--section-1);
   --color-section-1-foreground: var(--section-1-foreground);
@@ -403,6 +415,29 @@
   .fade-out.fade-both {
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 55%, transparent 100%);
     mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 55%, transparent 100%);
+  }
+  /* A deep band (C12: the hero, or any band of the deep colour): the band is
+     the deep colour, and everything in it reads on it — text and muted text
+     go white and soft white, every ink (eyebrows, coloured text) the brand
+     mark colour that reaches 4.5:1 on it, and buttons invert (white with
+     deep text). Secondary surfaces and borders become soft white washes. */
+  .on-deep {
+    background-color: rgb(var(--c-deep));
+    color: rgb(var(--c-on-deep));
+    --foreground: rgb(var(--c-on-deep));
+    --muted-foreground: rgb(var(--c-on-deep-muted));
+    --subtle-foreground: rgb(var(--c-on-deep-muted));
+    --primary-ink: rgb(var(--c-deep-mark));
+    --highlight-ink: rgb(var(--c-deep-mark));
+    --support-ink: rgb(var(--c-deep-mark));
+    --deep: rgb(var(--c-on-deep));
+    --deep-foreground: rgb(var(--c-deep));
+    --deep-hover: rgb(var(--c-on-deep) / 0.85);
+    --secondary: rgb(var(--c-on-deep) / 0.14);
+    --secondary-foreground: rgb(var(--c-on-deep));
+    --muted: rgb(var(--c-on-deep) / 0.14);
+    --border: rgb(var(--c-on-deep) / 0.28);
+    --ring: rgb(var(--c-deep-mark));
   }
   /* Part of the page in another theme (ThemeScope): the theme's variables are
      set on the element, which repaints its own page colour and backdrop. */

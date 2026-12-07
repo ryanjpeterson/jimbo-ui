@@ -380,7 +380,7 @@ export function BackdropPanel({ d }: { d: ThemeDraft }) {
               const active = shown.backdrop.motion === m.key;
               return (
                 <button key={m.key} type="button" role="radio" aria-checked={active} title={m.hint} onClick={() => setBackdrop({ motion: m.key })}
-                  className={`h-11 rounded-control border text-sm font-semibold transition-colors ${active ? "bg-primary text-primary-foreground border-transparent" : "border border-border bg-card text-muted-foreground hover:text-foreground"}`}>
+                  className={`h-11 rounded-control border text-sm font-semibold transition-colors ${active ? "bg-deep text-deep-foreground border-transparent" : "border border-border bg-card text-muted-foreground hover:text-foreground"}`}>
                   {m.label}
                 </button>
               );

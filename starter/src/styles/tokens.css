@@ -53,6 +53,11 @@
   --c-support-900: 26 70 81;
   --c-support-800: 29 91 110;
   --c-support-700: 32 109 135;
+  --c-deep: 74 120 17;
+  --c-deep-hover: 56 90 13;
+  --c-on-deep: 255 255 255;
+  --c-on-deep-muted: 236 241 231;
+  --c-deep-mark: 207 255 149;
   --hero-scrim-image: 0.82;
   --hero-scrim-blur: 0.66;
   color-scheme: dark;

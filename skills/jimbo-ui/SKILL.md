@@ -92,7 +92,9 @@ The short form of the rulebook; the numbered rules are in
   `rgb()`, arbitrary colour values, inline `style` colours or Tailwind
   palette colours; never `text-white` on a fill. Coloured text uses the
   colour's ink (`text-primary-ink`, `text-highlight-ink`, `text-support-ink`,
-  C11); the plain colour is for fills, borders and dots.
+  C11); the plain colour is for fills, borders and dots. Buttons, the active
+  tab, the dock and heroes use the deep colour with white text (`bg-deep`,
+  `.on-deep` for a band, C12); the bright accent is for small marks.
 - No logo: the brand is the app's name as header text (`HeaderTitle`, display
   face, text colour, a dot in the accent — "jimbo.ui").
 - Two to four source colours: **accent** (primary: buttons, active states,
