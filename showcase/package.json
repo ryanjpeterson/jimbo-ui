@@ -7,8 +7,9 @@
     "dev": "npm run assemble && vite --host 0.0.0.0 --port 4455",
     "build": "npm run assemble && tsc --noEmit && vite build && node scripts/artifact.mjs",
     "typecheck": "npm run assemble && tsc --noEmit",
-    "test:screens": "playwright test",
-    "test:screens:update": "playwright test --update-snapshots"
+    "test:screens": "playwright test screens host",
+    "test:screens:update": "playwright test --update-snapshots",
+    "test:backdrops": "playwright test backdrops --reporter=line"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.62.0",

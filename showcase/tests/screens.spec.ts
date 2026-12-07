@@ -30,7 +30,9 @@ for (const tone of TONES) {
         // Only the hash changes, so reload for the page to open in the saved look.
         await page.goto(`/#/?section=${section}`);
         await page.reload();
-        await page.getByRole("button", { name: "Pause looks" }).click();
+        // Reduced motion (the config) means the looks don't rotate; pause them anyway if they do.
+        const pause = page.getByRole("button", { name: "Pause looks" });
+        if (await pause.count()) await pause.click();
         await page.addStyleTag({ content: HIDE_SHELL });
         await page.evaluate(() => document.fonts.ready);
         const kit = page.locator("#kit");

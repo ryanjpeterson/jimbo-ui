@@ -81,6 +81,11 @@ brand looks use only the colours on that brand's own site.
   writes local baselines in `showcase/tests/__screens__/`, not committed —
   run on main first, then on a change, to see what moved). `npx playwright
   install chromium` once.
+- Backdrops: `npm --prefix showcase run test:backdrops` (slow: every look under every
+  pattern; body, muted and subtle text ≥ 4.5:1 over the backdrop's brightest
+  and darkest 5%). Run after changing `backdropCss` or the text colours.
+  `test:screens` also runs `tests/host.spec.ts` (a host's body styles must
+  not reach the app).
 - Typecheck: `npm --prefix showcase run typecheck` (assembles `.jimbo/` and
   checks the showcase plus all reference and foundation code).
 - Contrast: `node scripts/contrast.mjs --check` must pass for every template

@@ -45,6 +45,9 @@ import { BRAND } from "@/lib/brand.config";
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** "2026-10-14" → { month: "OCT", day: "14", year: "2026", weekday: "Wed" } (UTC, so dates don't shift). */
+
+/** A clamped or truncated heading's full text, as its tooltip, when the title is plain text. */
+const fullTitle = (t: unknown) => (typeof t === "string" || typeof t === "number" ? String(t) : undefined);
 export function dateParts(iso: string): { month: string; day: string; year: string; weekday: string } {
   const date = /^\d{4}-\d{2}-\d{2}/.test(iso) ? new Date(`${iso.slice(0, 10)}T00:00:00Z`) : null;
   if (!date || Number.isNaN(date.getTime())) return { month: "", day: "?", year: iso.slice(0, 4), weekday: "" };
@@ -128,7 +131,7 @@ export const SECTION_MARK: Record<SectionId, string> = {
   8: "bg-section-8-mark",
 };
 const SECTION_MARK_SIZE = {
-  sm: "h-5 min-w-5 px-1 text-10.5",
+  sm: "h-5 min-w-5 px-1 text-11",
   md: "h-6 min-w-6 px-1 text-11",
   lg: "h-8 min-w-8 px-1.5 text-13",
   xl: "h-11 min-w-11 px-2 text-17",
@@ -361,7 +364,7 @@ function HeroText({ eyebrow, title, children, actions, align }: {
   return (
     <>
       {eyebrow && <p className="eyebrow text-support-ink">{eyebrow}</p>}
-      <h1 className="line-clamp-3 break-words font-display text-40 leading-display text-foreground sm:text-6xl">{title}</h1>
+      <h1 title={fullTitle(title)} className="line-clamp-3 break-words font-display text-40 leading-display text-foreground sm:text-6xl">{title}</h1>
       {children && <div className={cn("max-w-xl text-17 text-muted-foreground", align === "center" && "mx-auto")}>{children}</div>}
       {actions && <div className="controls mt-2">{actions}</div>}
     </>
@@ -695,7 +698,7 @@ function FeatureSlideView({ slide: s }: { slide: FeatureSlide }) {
 
 /** The title links too, for a tap; the button is the link keyboards and screen readers get. */
 function FeatureTitle({ slide: s }: { slide: FeatureSlide }) {
-  const h = <h2 className="line-clamp-3 break-words font-display text-40 leading-display text-foreground transition-colors group-hover/title:text-primary-ink sm:text-5xl">{s.title}</h2>;
+  const h = <h2 title={fullTitle(s.title)} className="line-clamp-3 break-words font-display text-40 leading-display text-foreground transition-colors group-hover/title:text-primary-ink sm:text-5xl">{s.title}</h2>;
   return s.to ? <Link to={s.to} tabIndex={-1} aria-hidden="true" className="group/title">{h}</Link> : h;
 }
 
@@ -785,7 +788,7 @@ export function PageHeader({ eyebrow, title, count, actions, back, lede, updated
 }) {
   const heading = (big: boolean) => (
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <h1 className={cn("min-w-0 line-clamp-2 break-words", big ? "font-display text-4xl leading-display text-foreground sm:text-5xl" : "h-page")}>
+      <h1 title={fullTitle(title)} className={cn("min-w-0 line-clamp-2 break-words", big ? "font-display text-4xl leading-display text-foreground sm:text-5xl" : "h-page")}>
         {title}
         {count != null && count > 0 && (
           <span className={cn("ml-2 align-middle text-base font-body font-medium", big ? "text-muted-foreground" : "text-subtle-foreground")}>{count.toLocaleString()}</span>
@@ -1015,7 +1018,7 @@ export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, ba
         </div>
         <div className="min-w-0 flex-1">
           {eyebrow && <p className="eyebrow mb-1.5 text-muted-foreground">{eyebrow}</p>}
-          <h1 className="line-clamp-3 font-display text-28 leading-display text-foreground break-words sm:text-6xl">{title}</h1>
+          <h1 title={fullTitle(title)} className="line-clamp-3 font-display text-28 leading-display text-foreground break-words sm:text-6xl">{title}</h1>
           {children && <div className="mt-2 line-clamp-3 space-y-0.5 break-words text-15 text-muted-foreground sm:mt-3 sm:text-lg">{children}</div>}
         </div>
       </div>
@@ -1051,7 +1054,7 @@ export function Section({ title, count, action, children, flush = false, plain =
         <div className="flex min-h-control flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0.5">
           {title && (
             // Shrinks (and trims) before the actions wrap: they only drop below once the title would be under 8 rem.
-            <h2 className="h-section min-w-[8rem] flex-1 basis-0 truncate">
+            <h2 title={fullTitle(title)} className="h-section min-w-[8rem] flex-1 basis-0 truncate">
               {title}
               {count != null && <span className="ml-2 text-sm font-body font-medium text-subtle-foreground">{count.toLocaleString()}</span>}
             </h2>
@@ -1095,7 +1098,7 @@ export function Part({ id, eyebrow, title, lede, tone = "support", action, first
             <span aria-hidden="true" className={cn(DOT[tone], "h-2 w-2 shrink-0")} />
             <span className="min-w-0 truncate">{eyebrow}</span>
           </p>
-          <h2 id={hid} className="line-clamp-2 break-words font-display text-3xl leading-display text-foreground sm:text-4xl">{title}</h2>
+          <h2 id={hid} title={fullTitle(title)} className="line-clamp-2 break-words font-display text-3xl leading-display text-foreground sm:text-4xl">{title}</h2>
         </div>
         {action && <div className="controls ml-auto max-w-full shrink-0 justify-end">{action}</div>}
       </div>
@@ -1222,9 +1225,9 @@ export function DateBlock({ date, showYear = false, approximate = false }: { dat
   const p = dateParts(date);
   return (
     <div className="flex w-[52px] shrink-0 flex-col items-center overflow-hidden rounded-xl border border-border bg-muted leading-none sm:w-14">
-      <span className="bg-highlight text-highlight-foreground w-full py-[3px] text-center text-10 font-bold tracking-wider">{p.month}</span>
+      <span className="bg-highlight text-highlight-foreground w-full py-[3px] text-center text-11 font-bold tracking-wider">{p.month}</span>
       <span className="pt-1 font-display text-24 leading-display text-foreground sm:text-26">{approximate ? "~" : p.day}</span>
-      <span className="pb-1.5 text-10.5 font-medium text-subtle-foreground">{showYear ? p.year : p.weekday}</span>
+      <span className="pb-1.5 text-11 font-medium text-subtle-foreground">{showYear ? p.year : p.weekday}</span>
     </div>
   );
 }
@@ -2096,7 +2099,7 @@ export function Timeline({ groups, className }: { groups: TimelineGroup[]; class
     <div className={cn("space-y-6", className)}>
       {groups.map((g, i) => (
         <section key={i} className="min-w-0">
-          {g.label != null && <h3 className="h-section mb-3 truncate pl-7">{g.label}</h3>}
+          {g.label != null && <h3 title={fullTitle(g.label)} className="h-section mb-3 truncate pl-7">{g.label}</h3>}
           <ol className="relative space-y-3 before:absolute before:bottom-2 before:left-[4.5px] before:top-2 before:w-px before:bg-border">
             {g.items.map((it) => <TimelineMilestone key={it.id} item={it} />)}
           </ol>
@@ -2182,7 +2185,7 @@ export function Heatmap({ days: all, to, unit = "events", title, trim = true, st
         {Array.from({ length: count }, (_, b) => b * per).map((from) => {
           const n = Math.min(per, weeks - from);
           return (
-            <div key={from} className="grid gap-0.5 text-10 text-subtle-foreground" style={{ gridTemplateColumns: `1.75rem repeat(${per}, minmax(0, 1fr))` }}>
+            <div key={from} className="grid gap-0.5 text-11 text-subtle-foreground" style={{ gridTemplateColumns: `1.75rem repeat(${per}, minmax(0, 1fr))` }}>
               <span />
               {Array.from({ length: per }, (_, k) => (
                 <span key={k} className="h-3 overflow-visible whitespace-nowrap leading-3">{k < n ? months.find((x) => x.col === from + k)?.label ?? "" : ""}</span>

@@ -408,6 +408,10 @@ export const BACKDROPS: { key: BackdropPattern; label: string; hint: string; gro
   { key: "briars", label: "Briars", hint: "Thorny vines from two corners", group: "Haunt" },
   { key: "arches", label: "Arches", hint: "Rows of pointed windows", group: "Haunt" },
 ];
+/** How far a backdrop's strongest spots move from the page toward a brand colour (0–1); text is checked against them. */
+const PAINT_REACH = 0.3;
+/** Patterns that compete most with text (bright space art, fog, fine noise): drawn at 60% strength. */
+const BUSY_PATTERNS = new Set(["orbits", "nebula", "moonlit", "eclipse", "graveyard", "smog", "sand", "grain", "static", "paper", "concrete"]);
 export const BACKDROP_BASES = ["solid", "gradient", "glow"] as const;
 
 /** A theme with all four colours filled in (missing ones inferred). */
@@ -763,9 +767,22 @@ function inkOf(c: RGB, on: RGB[], lightPage: boolean): RGB {
  * deep colour's hue at luminance 0.018 — for the card hero, with its own muted
  * text and mark.
  */
+/**
+ * The brand mark on a fill (or on every fill of a gradient): the first brand colour that reads at
+ * 4.6:1 on all of them, else the first one (the accent) stepped toward the fill's text colour just
+ * far enough to — its hue kept, so the dot in the name still shows as the accent, never plain white.
+ */
+function markOn(fills: RGB[], text: RGB, brand: RGB[]): RGB {
+  const reads = (c: RGB) => fills.every((f) => contrast(c, f) >= 4.6);
+  const found = brand.find(reads);
+  if (found || !brand[0]) return found ?? text;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 24; i++) { const t = (lo + hi) / 2; if (reads(mix(brand[0], text, t))) hi = t; else lo = t; }
+  return mix(brand[0], text, hi);
+}
+
 function deepFamily(fill: RGB, deep: RGB, ...brand: RGB[]): Record<string, RGB> {
   const on = onColour(fill);
-  const markOn = (bg: RGB, text: RGB) => brand.find((c) => contrast(c, bg) >= 4.6) ?? text;
   const [h, s] = rgbToHsl(deep);
   let lo = 0, hi = 1;
   for (let i = 0; i < 30; i++) { const l = (lo + hi) / 2; if (luminance(hslToRgb([h, s, l])) < 0.018) lo = l; else hi = l; }
@@ -775,10 +792,10 @@ function deepFamily(fill: RGB, deep: RGB, ...brand: RGB[]): Record<string, RGB> 
     "deep-hover": hoverOf(fill, on),
     "on-deep": on,
     "on-deep-muted": mix(on, fill, fadeTo(on, fill, fill, 4.6, 0.4)),
-    "deep-mark": markOn(fill, on),
+    "deep-mark": markOn([fill], on, brand),
     night,
     "on-night-muted": mix(WHITE, night, fadeTo(WHITE, night, night, 4.6, 0.4)),
-    "night-mark": markOn(night, WHITE),
+    "night-mark": markOn([night], WHITE, brand),
   };
 }
 
@@ -799,13 +816,12 @@ function barFamily(deep: RGB, ...brand: RGB[]): Record<string, RGB> {
   for (let i = 0; i < 30; i++) { const l = (lo + hi) / 2; if (luminance(hslToRgb([h2, s, l])) < target) lo = l; else hi = l; }
   const bar2 = hslToRgb([h2, s, (lo + hi) / 2]);
   const on = onColour(deep);
-  const both = (c: RGB) => Math.min(contrast(c, deep), contrast(c, bar2));
   const fade = Math.min(fadeTo(on, deep, deep, 4.6, 0.4), fadeTo(on, bar2, bar2, 4.6, 0.4));
   return {
     bar: deep, "bar-2": bar2, "on-bar": on,
     "on-bar-muted": mix(on, deep, fade),
     "bar-hover": hoverOf(deep, on),
-    "bar-mark": brand.find((c) => both(c) >= 4.6) ?? on,
+    "bar-mark": markOn([deep, bar2], on, brand),
   };
 }
 
@@ -825,6 +841,10 @@ export function deriveColors(input: Theme): Record<string, RGB> {
   const surface2 = mix(bg, away, stepTo(bg, away, surface, T.card2, cardT + 0.03, 0.45));
   const border = mix(bg, away, stepTo(bg, away, surface, T.border, cardT + 0.06, 0.6));
   const text: RGB = light ? [17, 17, 19] : [250, 248, 244];
+  // The backdrop's strongest spots, as far as text is concerned: each brand colour, and the text
+  // colour the noise patterns draw in, over the page at PAINT_REACH (measured: the busiest 5% of
+  // every pattern stays inside it). Secondary text holds 4.5:1 on all of them.
+  const painted = [hexToRgb(theme.accent), hexToRgb(theme.highlight), hexToRgb(theme.support), text].map((c) => mix(bg, c, PAINT_REACH));
   /** A brand colour's tokens: itself, hover, on-colour, ink, shades, a lit fill and page washes. */
   const family = (name: string, c: RGB): Record<string, RGB> => {
     const on = onColour(c);
@@ -860,8 +880,9 @@ export function deriveColors(input: Theme): Record<string, RGB> {
     text,
     // Secondary text fades toward the page only as far as it stays readable on fields
     // (surface-2, the weakest surface text sits on), so it holds on cards and the page too.
-    "text-muted": mix(text, bg, fadeTo(text, bg, surface2, T.muted, 0.4)),
-    "text-subtle": mix(text, bg, fadeTo(text, bg, surface2, T.subtle, 0.6)),
+    // …and on the backdrop's brightest and darkest spots (`painted`), so text straight on the page reads too.
+    "text-muted": mix(text, bg, Math.min(fadeTo(text, bg, surface2, T.muted, 0.4), ...painted.map((p) => fadeTo(text, bg, p, 4.5, 0.4)))),
+    "text-subtle": mix(text, bg, Math.min(fadeTo(text, bg, surface2, T.subtle, 0.6), ...painted.map((p) => fadeTo(text, bg, p, 4.5, 0.6)))),
     ...family("accent", hexToRgb(theme.accent)),
     ...family("highlight", hexToRgb(theme.highlight)),
     ...family("support", hexToRgb(theme.support)),
@@ -1076,7 +1097,10 @@ export function backdropCss(input: Theme): BackdropLayers {
   const satd = (hex: string) => { const [h, s, l] = rgbToHsl(hexToRgb(hex)); return rgbToHex(hslToRgb([h, Math.max(0, Math.min(1, s * sv)), l])); };
   const c: Record<string, string> = sv === 1 ? raw : { ...raw, accent: satd(raw.accent!), highlight: satd(raw.highlight!), support: satd(raw.support!) };
   const bk = Math.max(0, Math.min(1, b.intensity!)) * 2;   // 0–2, 1 at the default: the base
-  const k = bk * Math.max(0.3, Math.min(2, b.contrast!));   // the pattern
+  // The pattern. The busiest ones (bright space art and fine noise) draw at 60%, so text straight
+  // on the page keeps its contrast over their brightest spots.
+  const busy = BUSY_PATTERNS.has(b.pattern!) ? 0.6 : 1;
+  const k = bk * Math.max(0.3, Math.min(2, b.contrast!)) * busy;
   const sc = Math.max(0.5, Math.min(2, b.scale!));
   const rgba = (hex: string, a: number) => { const [r, g, bl] = hexToRgb(hex); return `rgb(${r} ${g} ${bl} / ${Math.max(0, Math.min(1, a)).toFixed(3)})`; };
   const motion = BACKDROP_MOTIONS.find((m) => m.key === b.motion && !m.layer && m.seconds);

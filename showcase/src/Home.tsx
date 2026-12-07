@@ -100,7 +100,10 @@ const LOOK_SECONDS = 15;
 function LookStepper() {
   // null is the saved look the page opened in.
   const [i, setI] = useState<number | null>(null);
-  const [playing, setPlaying] = useState(true);
+  // Looks rotate on their own unless the device asks for less motion; then only the arrows step.
+  const [playing, setPlaying] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // Announce a look only when someone steps to it, not every rotation (screen readers would read one every 15 s).
+  const [announce, setAnnounce] = useState(false);
   const [left, setLeft] = useState(LOOK_SECONDS);
   const [applied, setApplied] = useState(false);
   const qc = useQueryClient();
@@ -162,6 +165,7 @@ function LookStepper() {
     setI(n);
     setLeft(LOOK_SECONDS);
     if (byHand) setPlaying(false);
+    setAnnounce(byHand);
     setApplied(false);
     fadeTo(() => {
       flushSync(() => qc.setQueryData<Brand>(["brand"], (b) => ({ theme, colors: fullTheme(theme), faviconUrl: b?.faviconUrl ?? null })));
@@ -192,7 +196,7 @@ function LookStepper() {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
       </button>
       <div className="min-w-0 px-1 leading-tight" title={s ? `${FONTS[s.headings]?.label ?? s.headings} headings · ${FONTS[s.body]?.label ?? s.body} body · ${s.backdrop} on ${s.base} · ${s.motif}` : undefined}>
-        <p className="max-w-[9rem] truncate text-sm font-semibold sm:max-w-[12rem]" aria-live="polite">{s ? s.name : "Your look"}</p>
+        <p className="max-w-[9rem] truncate text-sm font-semibold sm:max-w-[12rem]" aria-live={announce ? "polite" : "off"}>{s ? s.name : "Your look"}</p>
         <p className="text-xs tabular-nums text-subtle-foreground">
           {s && <span className="capitalize">{s.tone} · </span>}
           {i !== null && `${i + 1}/${LOOKS.length} · `}{playing ? `next in ${left}s` : "paused"}

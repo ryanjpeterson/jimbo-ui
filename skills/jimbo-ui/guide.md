@@ -521,6 +521,7 @@ theme colour's), saturation at most 0.22 on dark pages (luminance < 0.025),
 equals the background's. `fullTheme` returns it as `background`.
 `deep` = `deepColour(theme)` (C12): see Colour; tokens `deep`, `deep-hover` (25% darker), `on-deep` (white), `on-deep-muted` (≥ 4.6:1), `deep-mark` (first brand colour ≥ 4.6:1 on deep, else the accent stepped lighter).
 `bar`, `bar-2`, `on-bar`, `on-bar-muted`, `bar-hover`, `bar-mark` (C13): the top bar — the theme's deep colour and a second gradient stop at its saturation and luminance; muted text and the mark ≥ 4.6:1 on both stops.
+`painted` (C14): each brand colour and the text colour mixed into the page at `PAINT_REACH` (0.3) — the backdrop's strongest spots; `text-muted` and `text-subtle` also fade only as far as they hold 4.5:1 on each.
 `light` = WCAG luminance of the background > 0.4.
 `away` = black on a light background, white on a dark one.
 `text` = `#111113` on light, `#FAF8F4` on dark.
@@ -2038,3 +2039,10 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
 - **Unreleased** — B7: headings take their face's own line height
   (`FONTS[…].leading`, `--font-display-leading`, `leading-display`), so no
   font's descenders clip.
+- **Unreleased** — C14: muted and subtle text hold 4.5:1 over the backdrop's
+  strongest spots (`PAINT_REACH`), the busiest patterns draw at 60%, and
+  `test:backdrops` checks every look under every pattern. A5–A9: skip link,
+  11 px floor, full titles on clamped headings, reduced motion stops
+  self-changing content and quiets live regions, text never inherits a
+  host's colour (`tests/host.spec.ts`). Deep and bar marks step the accent
+  instead of falling back to white.

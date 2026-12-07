@@ -56,7 +56,8 @@ function ThemeCard({ name, vibe, theme: input, style, selected, onPick }: { name
     <button type="button" onClick={onPick} aria-pressed={selected}
       className={`group block w-full overflow-hidden rounded-2xl text-left transition-transform active:scale-[0.97] focus:outline-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground ${selected ? "ring-[3px] ring-offset-2 ring-offset-background" : "ring-1 ring-border hover:ring-subtle-foreground"}`}
       style={selected ? { ["--tw-ring-color" as string]: theme.accent } : undefined}>
-      <div className="space-y-2.5 p-3" style={{ backgroundColor: theme.background, color: c.text,
+      {/* A thumbnail of the look: decorative (the button is named by the look's name below), so its tiny text isn't read. */}
+      <div aria-hidden="true" className="space-y-2.5 p-3" style={{ backgroundColor: theme.background, color: c.text,
         ...(bd ? { backgroundImage: bd.image, backgroundSize: bd.size, backgroundPosition: bd.position, backgroundRepeat: bd.repeat } : {}) }}>
         <div className="flex items-center justify-between">
           <span className="font-display text-15 leading-none tracking-[-0.02em]"

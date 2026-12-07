@@ -82,6 +82,12 @@ export function AppShell({ tabs, actions, onRefresh, width = "column", bar = "th
   return (
     // A column at least the screen's height, so main (and a Page in it) can fill what's left
     <div className="flex min-h-[100dvh] flex-col overflow-x-clip" style={{ "--page-max": PAGE_MAX[width] } as CSSProperties}>
+      {/* Keyboard users skip the top bar: the first Tab shows this; Enter moves focus to the page.
+          Focus moves in script, not by #main, so hash routes are left alone. */}
+      <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}
+        className="sr-only z-50 rounded-control bg-deep px-4 py-2.5 text-sm font-semibold text-deep-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-[calc(var(--safe-top)+0.75rem)]">
+        Skip to content
+      </a>
       {/* Top padding is --safe-top: 0 under the installed app's solid status bar, the notch
           wherever the page is drawn under it, so nothing sits under the status bar. */}
       <header className={cn("sticky top-0 z-40 border-b pt-[var(--safe-top)]",
@@ -126,7 +132,7 @@ export function AppShell({ tabs, actions, onRefresh, width = "column", bar = "th
         </div>
       )}
 
-      <main className={cn("mx-auto flex w-full flex-1 flex-col px-4 pt-6 pb-[var(--dock-space)] sm:px-6 sm:pt-8", WIDTHS[width])}>{children}</main>
+      <main id="main" tabIndex={-1} className={cn("mx-auto flex w-full flex-1 flex-col outline-none px-4 pt-6 pb-[var(--dock-space)] sm:px-6 sm:pt-8", WIDTHS[width])}>{children}</main>
 
       {/* Phones: a floating, solid dock above the home indicator; content fades out behind it. */}
       <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6rem+var(--safe-bottom))] bg-linear-to-t from-background via-background/70 to-transparent sm:hidden" />
@@ -146,7 +152,7 @@ export function AppShell({ tabs, actions, onRefresh, width = "column", bar = "th
                   active ? "bg-deep text-deep-foreground" : "text-muted-foreground active:bg-accent",
                 )}>
                 <DockIcon active={active}>{t.icon}</DockIcon>
-                <span className={cn("text-10.5 tracking-wide", active ? "font-bold" : "font-semibold")}>{t.label}</span>
+                <span className={cn("text-11 tracking-wide", active ? "font-bold" : "font-semibold")}>{t.label}</span>
               </NavLink>
             );
           })}
