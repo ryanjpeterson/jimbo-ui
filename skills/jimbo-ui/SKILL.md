@@ -90,7 +90,9 @@ The short form of the rulebook; the numbered rules are in
   `-dark`, `-darker`, `-hover`) and washes (`-950/900/800/700`),
   `primary-*` for the accent's. Charts use `--chart-1…5`. Never raw hex,
   `rgb()`, arbitrary colour values, inline `style` colours or Tailwind
-  palette colours; never `text-white` on a fill.
+  palette colours; never `text-white` on a fill. Coloured text uses the
+  colour's ink (`text-primary-ink`, `text-highlight-ink`, `text-support-ink`,
+  C11); the plain colour is for fills, borders and dots.
 - No logo: the brand is the app's name as header text (`HeaderTitle`, display
   face, text colour, a dot in the accent — "jimbo.ui").
 - Two to four source colours: **accent** (primary: buttons, active states,

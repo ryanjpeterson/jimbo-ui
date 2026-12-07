@@ -94,7 +94,7 @@ export function AppShell({ tabs, actions, onRefresh, width = "column", bar = "pl
           style={{ top: `calc(var(--top-bar) + ${Math.round(Math.min(pull, 1) * 56)}px - 40px)` }}>
           <div className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card" style={{ opacity: Math.min(pull, 1) }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-              className={refreshing ? "animate-spin text-primary" : pull >= 1 ? "text-primary" : "text-muted-foreground"}
+              className={refreshing ? "animate-spin text-primary-ink" : pull >= 1 ? "text-primary-ink" : "text-muted-foreground"}
               style={refreshing ? undefined : { transform: `rotate(${pull * 270}deg)` }}>
               <path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" />
             </svg>

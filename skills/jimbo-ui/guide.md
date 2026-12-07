@@ -497,7 +497,8 @@ equals the background's. `fullTheme` returns it as `background`.
 `light` = WCAG luminance of the background > 0.4.
 `away` = black on a light background, white on a dark one.
 `text` = `#111113` on light, `#FAF8F4` on dark.
-`on(c)` = `#141416` if luminance(c) > 0.35, else `#FFFFFF`.
+`on(c)` = `#141416` or `#FFFFFF`, whichever has more contrast with c; pure black where neither reaches 4.5:1 (`onColour`), so every fill gets ≥ 4.58:1.
+`ink(c)` = c's lightness stepped away from the page (hue and saturation kept) until it reaches 4.6:1 on cards, fields, c-950 and c-900 at 90% over the page (C11).
 `highlight` = the theme's highlight, or `deriveHighlight(theme)`: the
 accent's hue + 150°, saturation at least 0.6, lightness starting at the
 accent's and stepping away from the page until it reaches 3.5:1 (a grey
@@ -539,8 +540,9 @@ family of tokens:
 | Token (`--c-…`) | Tailwind | Formula | Use |
 | --- | --- | --- | --- |
 | *c* | `*-c` | the colour | See section 2 |
-| *c*`-hover` | `*-c-hover` | mix(c, light ? black : white, 0.20) | Hover |
+| *c*`-hover` | `*-c-hover` | mix(c, away from on(c), 0.20) — lighter under dark text, darker under white; a fill already at that end steps the other way only as far as text keeps 4.5:1 | Hover |
 | `on-`*c* | `text-on-c` | on(c) | Text/icons on fills of it |
+| *c*`-ink` | `text-*-ink` | ink(c) | The colour as text (C11) |
 | *c*`-lighter` / `-light` | `*-c-lighter`, `*-c-light` | mix(c, white, 0.50 / 0.22) | Highlights on spheres, glows, light ends |
 | *c*`-dark` / `-darker` | `*-c-dark`, `*-c-darker` | mix(c, black, 0.22 / 0.50) | Shadows, glows under buttons, dark ends |
 | *c*`-top` → *c*`-bottom` | `from-c-top to-c-bottom` | dark on-text: mix(c, white, 0.30) → c; white on-text: c → mix(c, black, 0.28) | A two-stop version of the colour, if an app needs one; the kit no longer uses it (fills are flat) |
@@ -610,6 +612,7 @@ sets these variables, and classes use only these names (C1).
 | `--subtle-foreground` | text-subtle | Labels and hints (jimbo's own) |
 | `--primary`, `--primary-foreground` | accent, on-accent | The theme's accent: primary buttons, active states, the dot in the name |
 | `--primary-hover`, `-lighter`, `-light`, `-dark`, `-darker`, `-950`…`-700` | the accent's shades | Depth and washes |
+| `--primary-ink`, `--highlight-ink`, `--support-ink` | each colour's ink | Coloured text: `text-primary-ink` (C11) |
 | `--highlight`, `--support` (+ `-foreground`, shades) | highlight, support | jimbo's other two brand colours (no shadcn slot) |
 | `--border`, `--input` | border | Hairlines, field borders |
 | `--ring` | accent | Focus rings |
@@ -662,9 +665,21 @@ inferred ones, which are built to pass):
 - Support ≥ 4.5:1 on cards (it's used for small text).
 - Text on an accent button ≥ 4.5:1.
 
+**Coloured text uses ink (C11).** A colour that reads at 3.5:1 on the page
+can still be hard to read as small text on a card, a field or its own chip
+wash. So each colour has an ink (`text-primary-ink`, `text-highlight-ink`,
+`text-support-ink`): its own hue, lighter or darker only as far as it takes
+to reach 4.5:1 on all of them. Fills, borders, dots and marks keep the true
+colour. Text on a fill uses its `-foreground`, picked as near-black, black
+or white, whichever reads best, so badges and date bands hold 4.5:1 on any
+colour, and a fill's hover moves away from its text, so hovering never
+makes it harder to read.
+
 Every template must also pass `node scripts/contrast.mjs --check`, with text
 measured on fields (`surface-2`, the weakest surface it sits on, so it holds
 on cards and the page too): body text ≥ 7:1, muted ≥ 5.5:1, labels ≥ 4.5:1;
+text on every brand fill and its hover ≥ 4.5:1 (`fills`); each ink ≥ 4.5:1 on
+cards, fields and its chip wash (`ink`);
 hero text over its scrim
 (below); card border
 ≥ 1.75:1, card against page ≥ 1.19:1 — and the three above, plus
@@ -1958,3 +1973,8 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   (`pageColour`, applied in `fullTheme`); theme colours stay on the nav,
   interactive elements, data, badges, coloured text, tinted cards and the
   backdrop.
+- **Unreleased** — C11: coloured text uses ink (`text-primary-ink`,
+  `text-highlight-ink`, `text-support-ink`), ≥ 4.5:1 on cards, fields and
+  chip washes; text on fills picks near-black, black or white by contrast;
+  hovers move away from their text; the contrast check gains `fills` and
+  `ink`.

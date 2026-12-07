@@ -61,7 +61,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Dashboard" title="All jobs" />
-      <p className={cn("-mt-3 text-15 font-semibold", trouble ? "text-highlight" : "text-primary")}>
+      <p className={cn("-mt-3 text-15 font-semibold", trouble ? "text-highlight-ink" : "text-primary-ink")}>
         {trouble ? `${trouble === 1 ? "One job needs" : `${trouble} jobs need`} a look.` : "Everything's fine."}
       </p>
 
@@ -92,7 +92,7 @@ export function DashboardPage() {
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-15 font-semibold">{j.name}</span>
                 <span className="block text-sm text-muted-foreground">{j.from}</span>
-                <span className={cn("mt-0.5 block text-sm", j.error ? "text-highlight" : "text-subtle-foreground")}>{j.error ? `Can't run: ${j.error}` : j.last}</span>
+                <span className={cn("mt-0.5 block text-sm", j.error ? "text-highlight-ink" : "text-subtle-foreground")}>{j.error ? `Can't run: ${j.error}` : j.last}</span>
               </span>
               <Button size="sm" variant="secondary" disabled={j.status === "running" || !!j.error}>Run</Button>
             </div>

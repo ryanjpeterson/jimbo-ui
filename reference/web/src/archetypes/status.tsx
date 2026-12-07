@@ -111,9 +111,9 @@ function ServiceRow({ service: s }: { service: Service }) {
         <span className="block truncate text-15 font-semibold">{s.name}</span>
         <span className="block text-sm text-muted-foreground">{s.what} · :{s.port}</span>
         <span className="mt-0.5 block truncate text-sm">
-          <span className={cn("font-semibold", s.via === "tunnel" ? "text-primary" : "text-subtle-foreground")}>{s.via === "tunnel" ? "Through the tunnel" : "Direct"}</span>
+          <span className={cn("font-semibold", s.via === "tunnel" ? "text-primary-ink" : "text-subtle-foreground")}>{s.via === "tunnel" ? "Through the tunnel" : "Direct"}</span>
         </span>
-        <span className={cn("mt-0.5 block text-sm", down ? "text-highlight" : s.status === "slow" ? "text-muted-foreground" : "text-subtle-foreground")}>
+        <span className={cn("mt-0.5 block text-sm", down ? "text-highlight-ink" : s.status === "slow" ? "text-muted-foreground" : "text-subtle-foreground")}>
           {down ? "Can't reach it." : `Answered in ${s.ms}ms`}
         </span>
         <span className="mt-2 flex items-center gap-2">

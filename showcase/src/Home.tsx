@@ -205,7 +205,7 @@ function LookStepper() {
       </button>
       {s && (
         <button type="button" onClick={() => void useIt()} aria-label="Use this look"
-          className="h-11 shrink-0 rounded-control px-3 text-sm font-semibold text-primary transition-colors hover:bg-muted">
+          className="h-11 shrink-0 rounded-control px-3 text-sm font-semibold text-primary-ink transition-colors hover:bg-muted">
           {applied ? "Using" : "Use"}
         </button>
       )}

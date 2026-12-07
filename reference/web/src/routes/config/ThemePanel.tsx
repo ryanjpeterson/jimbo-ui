@@ -92,7 +92,7 @@ function ThemeCard({ name, vibe, theme: input, style, selected, onPick }: { name
             <span key={k} title={input[k] ? k : `${k} (inferred)`} className="h-4 w-4 rounded-full" style={dot(c, k, !input[k])} />
           ))}
           <span title="background" className="h-4 w-4 rounded-full border border-border" style={{ background: theme.background }} />
-          {selected && <span className="ml-auto text-xs font-bold text-primary">✓</span>}
+          {selected && <span className="ml-auto text-xs font-bold text-primary-ink">✓</span>}
         </span>
         <span className="block min-w-0">
           <span className="block truncate text-sm font-semibold">{name}</span>
@@ -299,7 +299,7 @@ export function ColoursPanel({ d }: { d: ThemeDraft }) {
           {optional && (
             <button type="button" role="switch" aria-checked={inferred}
               onClick={() => setDraft((d) => (inferred ? { ...d, [editing]: shown[editing] } : ownColours({ ...d, [editing]: undefined })))}
-              className={`chip shrink-0 ${inferred ? "border-support-700 bg-support-950 text-support" : ""}`}>
+              className={`chip shrink-0 ${inferred ? "border-support-700 bg-support-950 text-support-ink" : ""}`}>
               {inferred ? "Inferred" : "Infer it"}
             </button>
           )}
@@ -323,7 +323,7 @@ export function ColoursPanel({ d }: { d: ThemeDraft }) {
             onChange={(v) => setDraft((d) => ownColours({ ...d, contrast: v }))} format={(v) => `${Math.round(v * 100)}%`} />
         </div>
         {warnings.length > 0 && (
-          <div className="rounded-xl bg-highlight-950 px-3 py-2 text-sm text-highlight">
+          <div className="rounded-xl bg-highlight-950 px-3 py-2 text-sm text-highlight-ink">
             {warnings.map((w) => <p key={w}>! {w}</p>)}
           </div>
         )}
@@ -352,7 +352,7 @@ export function BackdropPanel({ d }: { d: ThemeDraft }) {
                 onClick={() => setBackdrop({ pattern: b.key })}
                 className={`overflow-hidden rounded-xl border text-left transition-colors ${active ? "border-primary ring-1 ring-primary" : "border-border hover:border-subtle-foreground"}`}>
                 <span className="block h-16" style={{ backgroundColor: shown.background, backgroundImage: look.image, backgroundSize: look.size, backgroundPosition: look.position, backgroundRepeat: look.repeat }} />
-                <span className={`block truncate border-t border-border bg-card px-2 py-1.5 text-11 font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}>{b.label}</span>
+                <span className={`block truncate border-t border-border bg-card px-2 py-1.5 text-11 font-semibold ${active ? "text-primary-ink" : "text-muted-foreground"}`}>{b.label}</span>
               </button>
             );
           })}
@@ -430,7 +430,7 @@ export function MotifPanel({ d }: { d: ThemeDraft }) {
                   <span key={k} className="h-4 w-4" style={{ background: shown[k], borderRadius: mask === "none" ? 9999 : 0, WebkitMaskImage: mask, maskImage: mask, WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center" }} />
                 ))}
               </span>
-              <span className={`text-11 font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}>{m.label}</span>
+              <span className={`text-11 font-semibold ${active ? "text-primary-ink" : "text-muted-foreground"}`}>{m.label}</span>
             </button>
           );
         })}
@@ -470,7 +470,7 @@ export function TypePanel({ d }: { d: ThemeDraft }) {
                     <button key={k} type="button" role="radio" aria-checked={active} onClick={() => setFonts({ [part]: k })}
                       className={`flex min-w-0 flex-col items-center gap-1 rounded-xl border p-2.5 transition-colors ${active ? "border-primary bg-primary-950" : "border-border bg-muted hover:border-subtle-foreground"}`}>
                       <span className="text-24 leading-none" style={{ fontFamily: f.css, fontWeight: part === "headings" ? Math.min(f.weights[1], 800) : 400 }}>Aa</span>
-                      <span className={`max-w-full truncate text-11 font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}>{f.label}</span>
+                      <span className={`max-w-full truncate text-11 font-semibold ${active ? "text-primary-ink" : "text-muted-foreground"}`}>{f.label}</span>
                     </button>
                   );
                 })}
@@ -569,7 +569,7 @@ function ShareTheme({ draft, onImport }: { draft: Theme; onImport: (t: Theme) =>
               <Button onClick={() => void copy()}>{copied ? "Copied" : "Copy"}</Button>
               <Button variant="secondary" onClick={download}>Download {fileName}</Button>
             </div>
-            {error && <p className="text-sm text-highlight">{error}</p>}
+            {error && <p className="text-sm text-highlight-ink">{error}</p>}
           </div>
         </Sheet>
       )}
@@ -587,7 +587,7 @@ function ShareTheme({ draft, onImport }: { draft: Theme; onImport: (t: Theme) =>
                   onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void f.text().then(apply); }} />
               </label></Button>
             </div>
-            {error && <p className="text-sm text-highlight">{error}</p>}
+            {error && <p className="text-sm text-highlight-ink">{error}</p>}
           </div>
         </Sheet>
       )}

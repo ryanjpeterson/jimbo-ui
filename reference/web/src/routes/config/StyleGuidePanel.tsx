@@ -47,12 +47,15 @@ const TOKENS: { css: string; from: string; use: string }[] = [
   { css: "primary-light", from: "accent-light", use: "Lighter shade" },
   { css: "primary-dark", from: "accent-dark", use: "Darker shade" },
   { css: "primary-foreground", from: "on-accent", use: "Text on primary fills" },
+  { css: "primary-ink", from: "accent-ink", use: "The accent as text (links, numbers, active labels)" },
   { css: "primary-950", from: "accent-950", use: "Primary wash (done chip)" },
   { css: "highlight", from: "highlight", use: "Dates, badges, alerts" },
   { css: "highlight-foreground", from: "on-highlight", use: "Text on highlight fills" },
+  { css: "highlight-ink", from: "highlight-ink", use: "The highlight as text (dates, warnings)" },
   { css: "highlight-950", from: "highlight-950", use: "Highlight wash (warnings)" },
   { css: "support", from: "support", use: "Page labels, avatars, third place" },
   { css: "support-foreground", from: "on-support", use: "Text on support fills" },
+  { css: "support-ink", from: "support-ink", use: "The support as text (eyebrows, labels)" },
   { css: "support-900", from: "support-900", use: "Support wash (avatars)" },
 ];
 
@@ -229,7 +232,7 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
           <p className="h-section">.h-section — Section title</p>
           <p className="text-15">Body — 15px Inter. Plain sentences, sentence case.</p>
           <p className="meta">.meta — secondary line, 14px muted</p>
-          <p className="font-display text-5xl text-primary">128</p>
+          <p className="font-display text-5xl text-primary-ink">128</p>
         </div>
       </Block>
 

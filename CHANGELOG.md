@@ -34,6 +34,20 @@ the matching 0.x release.
 
 ## Unreleased
 
+**Update:** breaking
+
+### Added
+- **Ink colours (C11).** Each theme colour has an ink, `--c-accent-ink` / `--c-highlight-ink` / `--c-support-ink` (`text-primary-ink`, `text-highlight-ink`, `text-support-ink`): its own hue, lighter or darker only as far as it takes to read at 4.5:1 on cards, fields, its chip wash (`-950`) and its tinted-card wash (`-900`). An audit of every look in every tone found coloured text as low as 2.6:1 on fields and 3.1:1 in chips; with ink, none is under 4.5:1. The kit, archetypes, shell, config section and shadcn primitives use it for every coloured text (72 places); fills, borders and dots keep the true colour, as does the dot in the app's name. `onColour(c)` is exported.
+- The contrast check (`scripts/contrast.mjs`, `templateScores`) gains `fills` (text on every brand fill and its hover ≥ 4.5:1) and `ink` (each ink ≥ 4.5:1 on cards, fields and its chip wash). Every look passes in every tone; two more tones (Marcone mid, Bills mid) can now be made from their own colours.
+
+### Fixed
+- Text on highlight and support fills (count badges, date bands, avatars) fell as low as 2.6:1 in 328 and 86 tones: the on-colour switched at a fixed brightness. It's now near-black or white, whichever reads better, and pure black where neither reaches 4.5:1, so every fill holds at least 4.58:1.
+- A fill's hover moved toward the page rather than away from its text, dropping button text to 2.1:1 on hover in 240 tones. It now moves away from the text (lighter under dark text, darker under white).
+
+**Available:** `text-primary-ink`, `text-highlight-ink`, `text-support-ink`; `onColour`.
+
+**Apps must:** Replace coloured text in the app's own code — `text-primary`, `text-highlight`, `text-support` (with any `hover:`/`group-hover:` prefix or `/opacity`) used for text, numbers or icons — with the `-ink` classes (C11); keep the plain classes for fills, borders, dots and text on that colour's own foreground. Regenerate `src/styles/tokens.css` with `scripts/tokens.mjs` (it now carries the ink tokens). Copy the reference kit if you track it.
+
 
 
 ## 0.19.0 — 2026-12-07

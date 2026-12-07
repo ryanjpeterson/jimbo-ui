@@ -73,7 +73,7 @@ export function initials(name: string): string {
 export type Tone = "accent" | "yellow" | "purple" | "red" | "muted";
 
 export const TONES: Record<Tone, { text: string; chip: string; border: string; tint: string; dot: string }> = {
-  accent: { text: "text-primary",      chip: "bg-primary-950 text-primary border-primary-700",      border: "border-primary-700", tint: "bg-primary-950", dot: "bg-primary" },
+  accent: { text: "text-primary-ink",      chip: "bg-primary-950 text-primary-ink border-primary-700",      border: "border-primary-700", tint: "bg-primary-950", dot: "bg-primary" },
   yellow: { text: "text-yellow-400",  chip: "bg-yellow-950 text-yellow-400 border-yellow-700", border: "border-yellow-600", tint: "bg-yellow-950", dot: "bg-yellow-400" },
   purple: { text: "text-purple-400",  chip: "bg-purple-950 text-purple-400 border-purple-800", border: "border-purple-700", tint: "bg-purple-950", dot: "bg-purple-400" },
   red:    { text: "text-red-400",     chip: "bg-red-950 text-red-400 border-red-800",          border: "border-red-700",    tint: "bg-red-950",    dot: "bg-red-400" },
@@ -327,7 +327,7 @@ function HeroText({ eyebrow, title, children, actions, align }: {
 }) {
   return (
     <>
-      {eyebrow && <p className="eyebrow text-support">{eyebrow}</p>}
+      {eyebrow && <p className="eyebrow text-support-ink">{eyebrow}</p>}
       <h1 className="line-clamp-3 break-words font-display text-40 leading-[1.02] text-foreground sm:text-6xl">{title}</h1>
       {children && <div className={cn("max-w-xl text-17 text-muted-foreground", align === "center" && "mx-auto")}>{children}</div>}
       {actions && <div className="controls mt-2">{actions}</div>}
@@ -488,12 +488,12 @@ export interface FeatureCard {
 }
 
 const FEATURE_TONE: Record<HeroTone, { text: string; fill: string; on: string; wash: string; button: string; card: string }> = {
-  accent:    { text: "text-primary",   fill: "bg-primary",   on: "text-primary-foreground",   wash: "from-primary-900/90",
-               button: "border-primary text-primary hover:bg-primary hover:text-primary-foreground", card: "hover:border-primary" },
-  highlight: { text: "text-highlight", fill: "bg-highlight", on: "text-highlight-foreground", wash: "from-highlight-900/90",
-               button: "border-highlight text-highlight hover:bg-highlight hover:text-highlight-foreground", card: "hover:border-highlight" },
-  support:   { text: "text-support",   fill: "bg-support",   on: "text-support-foreground",   wash: "from-support-900/90",
-               button: "border-support text-support hover:bg-support hover:text-support-foreground", card: "hover:border-support" },
+  accent:    { text: "text-primary-ink",   fill: "bg-primary",   on: "text-primary-foreground",   wash: "from-primary-900/90",
+               button: "border-primary text-primary-ink hover:bg-primary hover:text-primary-foreground", card: "hover:border-primary" },
+  highlight: { text: "text-highlight-ink", fill: "bg-highlight", on: "text-highlight-foreground", wash: "from-highlight-900/90",
+               button: "border-highlight text-highlight-ink hover:bg-highlight hover:text-highlight-foreground", card: "hover:border-highlight" },
+  support:   { text: "text-support-ink",   fill: "bg-support",   on: "text-support-foreground",   wash: "from-support-900/90",
+               button: "border-support text-support-ink hover:bg-support hover:text-support-foreground", card: "hover:border-support" },
 };
 
 /**
@@ -662,7 +662,7 @@ function FeatureSlideView({ slide: s }: { slide: FeatureSlide }) {
 
 /** The title links too, for a tap; the button is the link keyboards and screen readers get. */
 function FeatureTitle({ slide: s }: { slide: FeatureSlide }) {
-  const h = <h2 className="line-clamp-3 break-words font-display text-40 leading-[1.02] text-foreground transition-colors group-hover/title:text-primary sm:text-5xl">{s.title}</h2>;
+  const h = <h2 className="line-clamp-3 break-words font-display text-40 leading-[1.02] text-foreground transition-colors group-hover/title:text-primary-ink sm:text-5xl">{s.title}</h2>;
   return s.to ? <Link to={s.to} tabIndex={-1} aria-hidden="true" className="group/title">{h}</Link> : h;
 }
 
@@ -765,7 +765,7 @@ export function PageHeader({ eyebrow, title, count, actions, back, lede, updated
     return (
       <header className={cn("mb-5 sm:mb-6", className)}>
         {back && <div className="mb-2"><BackButton to={back.to} label={back.label} /></div>}
-        {eyebrow && <p className="eyebrow mb-1 text-support">{eyebrow}</p>}
+        {eyebrow && <p className="eyebrow mb-1 text-support-ink">{eyebrow}</p>}
         {heading(false)}
         {lede && <Lede className="mt-2">{lede}</Lede>}
         {updated && <UpdatedLine at={updated.at} note={updated.note} className="mt-1" />}
@@ -775,7 +775,7 @@ export function PageHeader({ eyebrow, title, count, actions, back, lede, updated
   return (
     <HeroFrame pattern={pattern} tone={tone} size="sm" align="left" pullUp={pullUp} className={className}>
       {back && <div className="mb-auto"><BackButton to={back.to} label={back.label} /></div>}
-      {eyebrow && <p className="eyebrow text-support">{eyebrow}</p>}
+      {eyebrow && <p className="eyebrow text-support-ink">{eyebrow}</p>}
       {heading(true)}
       {lede && <Lede>{lede}</Lede>}
       {updated && <UpdatedLine at={updated.at} note={updated.note} />}
@@ -1053,7 +1053,7 @@ export function Part({ id, eyebrow, title, lede, tone = "support", action, first
 }) {
   const auto = useId();
   const hid = id ?? `part-${auto}`;
-  const text = { accent: "text-primary", highlight: "text-highlight", support: "text-support" }[tone];
+  const text = { accent: "text-primary-ink", highlight: "text-highlight-ink", support: "text-support-ink" }[tone];
   return (
     <section aria-labelledby={hid} className={cn("min-w-0 space-y-6", !first && "border-t border-border pt-6")}>
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -1173,7 +1173,7 @@ export function LayoutSwitch({ value, onChange }: { value: ListLayout; onChange:
 /** Sticky-style group label between rows (month headers etc.). */
 export function ListGroupLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="list-group-label flex items-center gap-2 bg-linear-to-r from-support-900/50 via-support-950/40 to-transparent px-4 py-2 text-xs font-semibold uppercase tracking-wider text-support">
+    <div className="list-group-label flex items-center gap-2 bg-linear-to-r from-support-900/50 via-support-950/40 to-transparent px-4 py-2 text-xs font-semibold uppercase tracking-wider text-support-ink">
       <span aria-hidden="true" className="dot-support h-2 w-2" />
       {children}
     </div>
@@ -1246,13 +1246,13 @@ export function EventRow({ to, onOpen, date, title, subtitle, meta, imageUrl, st
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 text-15 font-semibold leading-snug text-foreground group-hover:text-primary sm:text-base">{title}</p>
+        <p className="line-clamp-2 text-15 font-semibold leading-snug text-foreground group-hover:text-primary-ink sm:text-base">{title}</p>
         {subtitle && <p className="mt-0.5 truncate text-sm text-muted-foreground">{subtitle}</p>}
         {meta && <p className="mt-0.5 truncate text-xs text-subtle-foreground">{meta}</p>}
       </div>
       {/* Status as a quiet dot — the label is in the tooltip and on the detail page */}
       {status && <span title={status.label} aria-label={status.label} className={cn(STATUS_DOT, TONES[status.tone].dot, status.live && LIVE)} />}
-      <Chevron className="text-subtle-foreground group-hover:text-primary" />
+      <Chevron className="text-subtle-foreground group-hover:text-primary-ink" />
     </>
   );
   return onOpen || !to
@@ -1361,7 +1361,7 @@ export function Autocomplete({ label, value, onChange, options, onPick, onCreate
           {canCreate && (
             <li role="option" aria-selected={active === options.length}>
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => choose(options.length)}
-                className={cn("block min-h-[44px] w-full px-3 py-2 text-left text-15 font-semibold text-primary", active === options.length && "bg-accent")}>
+                className={cn("block min-h-[44px] w-full px-3 py-2 text-left text-15 font-semibold text-primary-ink", active === options.length && "bg-accent")}>
                 Add “{text}”
               </button>
             </li>
@@ -1407,11 +1407,11 @@ export function EntityRow({ to, name, imageUrl, sub, meta, round = false, avatar
         <div aria-hidden="true" className="dot-support flex h-12 w-12 shrink-0 items-center justify-center font-display text-base text-support-foreground">{avatarText ?? initials(name)}</div>
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-15 font-semibold text-foreground group-hover:text-primary sm:text-base">{name}</p>
+        <p className="truncate text-15 font-semibold text-foreground group-hover:text-primary-ink sm:text-base">{name}</p>
         {sub && <p className="mt-0.5 truncate text-sm text-muted-foreground">{sub}</p>}
       </div>
       {meta && <span className="max-w-[40%] shrink-0 truncate text-sm font-medium text-subtle-foreground">{meta}</span>}
-      <Chevron className="text-subtle-foreground group-hover:text-primary" />
+      <Chevron className="text-subtle-foreground group-hover:text-primary-ink" />
     </Link>
   );
 }
@@ -1458,7 +1458,7 @@ export function TrackRow({ position, mark, imageUrl, title, to, subtitle, facts,
         {mark}
         <div className="min-w-0 flex-1">
           {to
-            ? <Link to={to} className="block truncate text-15 font-semibold text-foreground transition-colors hover:text-primary sm:text-base">{title}</Link>
+            ? <Link to={to} className="block truncate text-15 font-semibold text-foreground transition-colors hover:text-primary-ink sm:text-base">{title}</Link>
             : <p className="truncate text-15 font-semibold text-foreground sm:text-base">{title}</p>}
           {subtitle && <p className="mt-0.5 truncate text-sm text-muted-foreground">{subtitle}</p>}
           {facts && <p className="mt-0.5 truncate text-sm font-semibold tabular-nums text-muted-foreground sm:hidden">{facts}</p>}
@@ -1592,7 +1592,7 @@ export function MediaCard({ to, name, imageUrl, sub, meta, aspect = "video", con
         {badge && <div className="absolute left-2 top-2">{badge}</div>}
       </div>
       <div className={cn("flex flex-1 flex-col gap-0.5", small ? "p-2 sm:p-2.5" : "p-3")}>
-        <ScrollingLine className={cn("font-semibold leading-snug text-foreground group-hover:text-primary", small ? "text-sm" : "text-15")}>{name}</ScrollingLine>
+        <ScrollingLine className={cn("font-semibold leading-snug text-foreground group-hover:text-primary-ink", small ? "text-sm" : "text-15")}>{name}</ScrollingLine>
         {sub && <ScrollingLine className={cn("text-muted-foreground", small ? "text-xs" : "text-sm")}>{sub}</ScrollingLine>}
         {meta && <p className={cn("mt-auto truncate pt-1 font-medium text-subtle-foreground", small ? "text-11" : "text-xs")}>{meta}</p>}
       </div>
@@ -1616,10 +1616,10 @@ export function LinkCard({ to, eyebrow, title, sub, accent = false, size = "md" 
     <>
       <div className="min-w-0 flex-1">
         <p className={cn("eyebrow", size === "md" && "mb-1")}>{eyebrow}</p>
-        <p className={cn("truncate font-semibold text-foreground group-hover:text-primary", size === "md" ? "text-base sm:text-lg" : "text-15")}>{title}</p>
+        <p className={cn("truncate font-semibold text-foreground group-hover:text-primary-ink", size === "md" ? "text-base sm:text-lg" : "text-15")}>{title}</p>
         {sub && <p className="mt-0.5 truncate text-sm text-muted-foreground">{sub}</p>}
       </div>
-      {to && <Chevron className="text-subtle-foreground group-hover:text-primary" />}
+      {to && <Chevron className="text-subtle-foreground group-hover:text-primary-ink" />}
     </>
   );
   const cls = cn("group flex-row items-center gap-3 py-0", size === "md" ? "min-h-[84px] p-4 sm:p-5" : "min-h-[64px] px-4 py-3", accent && "border-primary");
@@ -1642,7 +1642,7 @@ export function StatTile({ label, value, sub, accent = "muted", trend, to }: {
   /** Where the stat goes: the whole tile is the one link, no arrow text (N4). */
   to?: string;
 }) {
-  const col = { accent: "text-primary", highlight: "text-highlight", support: "text-support", muted: "text-foreground" }[accent];
+  const col = { accent: "text-primary-ink", highlight: "text-highlight-ink", support: "text-support-ink", muted: "text-foreground" }[accent];
   const cls = "relative block gap-0 overflow-hidden p-4 sm:p-5";
   const body = (
     <>
@@ -1915,7 +1915,7 @@ export function BarChart({ items, direction = "horizontal", tone = "accent", for
         <span className="text-lg font-semibold tabular-nums">{items[shown] ? format(items[shown]!.value) : "—"}</span>
         <span className="min-w-0 truncate text-sm text-muted-foreground">{items[shown]?.label}{active == null && items.length > 1 ? " · highest" : ""}</span>
         {items[shown]?.to && (
-          <Link to={items[shown]!.to!} className="-my-2 ml-auto inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-primary hover:bg-accent">
+          <Link to={items[shown]!.to!} className="-my-2 ml-auto inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-primary-ink hover:bg-accent">
             Open <Chevron className="h-3.5 w-3.5" />
           </Link>
         )}
@@ -1961,7 +1961,7 @@ export type RankedItem = {
 export function RankedList({ items, unit = "item" }: { items: RankedItem[]; unit?: string }) {
   if (items.length === 0) return <p className="p-4 text-sm text-subtle-foreground">Nothing here yet.</p>;
   const rankColor = (rank: number) =>
-    rank === 1 ? "text-primary" : rank === 2 ? "text-highlight" : rank === 3 ? "text-support" : "text-subtle-foreground";
+    rank === 1 ? "text-primary-ink" : rank === 2 ? "text-highlight-ink" : rank === 3 ? "text-support-ink" : "text-subtle-foreground";
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 sm:divide-x sm:divide-border">
       {[items.slice(0, Math.ceil(items.length / 2)), items.slice(Math.ceil(items.length / 2))].map((col, ci) => (
@@ -1972,7 +1972,7 @@ export function RankedList({ items, unit = "item" }: { items: RankedItem[]; unit
               <Link key={item.id} to={item.href} className={rowBase}>
                 <span className={cn("w-7 shrink-0 text-right font-display text-xl", rankColor(rank))}>{rank}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-15 font-semibold text-foreground group-hover:text-primary">{item.name}</p>
+                  <p className="truncate text-15 font-semibold text-foreground group-hover:text-primary-ink">{item.name}</p>
                   {item.sub && <p className="truncate text-sm text-subtle-foreground">{item.sub}</p>}
                 </div>
                 <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-muted-foreground">
@@ -2031,7 +2031,7 @@ function TimelineMilestone({ item }: { item: TimelineItem }) {
         <p className="eyebrow min-w-0 flex-1 truncate">{item.when}</p>
         {item.badge && <span className="shrink-0">{item.badge}</span>}
       </div>
-      <p className="mt-1 line-clamp-2 break-words font-semibold leading-snug text-foreground group-hover:text-primary">{item.title}</p>
+      <p className="mt-1 line-clamp-2 break-words font-semibold leading-snug text-foreground group-hover:text-primary-ink">{item.title}</p>
       {item.body && <p className="mt-1 line-clamp-3 break-words text-sm text-muted-foreground">{item.body}</p>}
       {item.meta && <p className="mt-1.5 truncate text-xs font-medium text-subtle-foreground">{item.meta}</p>}
     </>
@@ -2555,7 +2555,7 @@ export function LinkChips({ items, className }: { items: LinkChip[]; className?:
     <div className={cn("flex flex-wrap gap-2", className)}>
       {items.map((c, i) => (
         <UiBadge key={`${c.to}-${i}`} variant="secondary" asChild>
-          <Link to={c.to} className="min-h-11 min-w-0 max-w-full gap-2 rounded-lg px-3 text-sm text-foreground hover:border-primary hover:text-primary active:scale-95">
+          <Link to={c.to} className="min-h-11 min-w-0 max-w-full gap-2 rounded-lg px-3 text-sm text-foreground hover:border-primary hover:text-primary-ink active:scale-95">
             {c.tone && <span aria-hidden="true" className={cn(CHIP_DOTS[c.tone], "h-2 w-2 shrink-0")} />}
             <span className="min-w-0 truncate font-semibold">{c.label}</span>
             {c.sub && <span className="shrink-0 font-normal text-subtle-foreground">{c.sub}</span>}
@@ -2746,7 +2746,7 @@ export function EmptyState({ title, body, action, tone = "muted", fill = false }
     <Empty className={cn("rounded-xl border border-solid border-border bg-card px-6 py-14", fill && "flex-1")}>
       <EmptyHeader>
         <EmptyMedia><ThemeDots size={12} /></EmptyMedia>
-        <EmptyTitle className={cn("text-lg font-semibold", tone === "error" ? "text-highlight" : "text-foreground")}>{title}</EmptyTitle>
+        <EmptyTitle className={cn("text-lg font-semibold", tone === "error" ? "text-highlight-ink" : "text-foreground")}>{title}</EmptyTitle>
         {body && <EmptyDescription className="max-w-sm">{body}</EmptyDescription>}
       </EmptyHeader>
       {action && <EmptyContent className="flex-row justify-center">{action}</EmptyContent>}

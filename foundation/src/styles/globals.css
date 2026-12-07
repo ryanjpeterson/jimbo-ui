@@ -21,6 +21,7 @@
      surface-2       --secondary, --muted, --accent (shadcn's hover surface)
      text-muted      --muted-foreground   (text-subtle: --subtle-foreground)
      accent          --primary (+ --primary-foreground, shades), --ring, --chart-1
+     accent-ink      --primary-ink (the accent as text; highlight-ink, support-ink likewise)
      highlight       --highlight (+ foreground, shades), --chart-2
      support         --support (+ foreground, shades), --chart-3
      border          --border, --input
@@ -86,6 +87,7 @@
     --primary-900: rgb(var(--c-accent-900));
     --primary-800: rgb(var(--c-accent-800));
     --primary-700: rgb(var(--c-accent-700));
+    --primary-ink: rgb(var(--c-accent-ink));
     --highlight: rgb(var(--c-highlight));
     --highlight-foreground: rgb(var(--c-on-highlight));
     --highlight-hover: rgb(var(--c-highlight-hover));
@@ -97,6 +99,7 @@
     --highlight-900: rgb(var(--c-highlight-900));
     --highlight-800: rgb(var(--c-highlight-800));
     --highlight-700: rgb(var(--c-highlight-700));
+    --highlight-ink: rgb(var(--c-highlight-ink));
     --support: rgb(var(--c-support));
     --support-foreground: rgb(var(--c-on-support));
     --support-hover: rgb(var(--c-support-hover));
@@ -108,6 +111,7 @@
     --support-900: rgb(var(--c-support-900));
     --support-800: rgb(var(--c-support-800));
     --support-700: rgb(var(--c-support-700));
+    --support-ink: rgb(var(--c-support-ink));
     --chart-1: rgb(var(--c-accent));
     --chart-2: rgb(var(--c-highlight));
     --chart-3: rgb(var(--c-support));
@@ -166,6 +170,7 @@
   --color-primary-900: var(--primary-900);
   --color-primary-800: var(--primary-800);
   --color-primary-700: var(--primary-700);
+  --color-primary-ink: var(--primary-ink);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-highlight-hover: var(--highlight-hover);
@@ -177,6 +182,7 @@
   --color-highlight-900: var(--highlight-900);
   --color-highlight-800: var(--highlight-800);
   --color-highlight-700: var(--highlight-700);
+  --color-highlight-ink: var(--highlight-ink);
   --color-support: var(--support);
   --color-support-foreground: var(--support-foreground);
   --color-support-hover: var(--support-hover);
@@ -188,6 +194,7 @@
   --color-support-900: var(--support-900);
   --color-support-800: var(--support-800);
   --color-support-700: var(--support-700);
+  --color-support-ink: var(--support-ink);
   --color-section-1: var(--section-1);
   --color-section-1-foreground: var(--section-1-foreground);
   --color-section-1-mark: var(--section-1-mark);

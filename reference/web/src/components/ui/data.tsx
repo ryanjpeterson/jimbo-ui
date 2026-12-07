@@ -85,7 +85,7 @@ export function DataTable<T>({ columns, rows, rowKey, rowTo, sort: given, onSort
           const body = (
             <>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-15 font-semibold text-foreground group-hover:text-primary">{primary.cell(r)}</p>
+                <p className="truncate text-15 font-semibold text-foreground group-hover:text-primary-ink">{primary.cell(r)}</p>
                 {rest.length > 0 && (
                   <p className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-sm">
                     {rest.map((c) => (
@@ -94,7 +94,7 @@ export function DataTable<T>({ columns, rows, rowKey, rowTo, sort: given, onSort
                   </p>
                 )}
               </div>
-              {rowTo && <Chevron className="text-subtle-foreground group-hover:text-primary" />}
+              {rowTo && <Chevron className="text-subtle-foreground group-hover:text-primary-ink" />}
             </>
           );
           const cls = "group flex min-h-[64px] items-center gap-3 px-4 py-3 transition-colors hover:bg-accent";
@@ -118,7 +118,7 @@ export function DataTable<T>({ columns, rows, rowKey, rowTo, sort: given, onSort
                         className={cn("-mx-2 inline-flex h-9 items-center gap-1 rounded-lg px-2 uppercase tracking-wider transition-colors hover:bg-accent hover:text-foreground", on && "text-foreground", c.numeric && "flex-row-reverse")}>
                         {c.label}
                         <ArrowUpIcon aria-hidden="true" strokeWidth={3}
-                          className={cn("size-3 transition-transform", on ? "text-primary" : "opacity-40", on && sort!.dir === "desc" && "rotate-180")} />
+                          className={cn("size-3 transition-transform", on ? "text-primary-ink" : "opacity-40", on && sort!.dir === "desc" && "rotate-180")} />
                       </button>
                     ) : c.label}
                   </TableHead>
@@ -133,10 +133,10 @@ export function DataTable<T>({ columns, rows, rowKey, rowTo, sort: given, onSort
                 className={cn("group", rowTo ? "cursor-pointer hover:bg-accent" : "hover:bg-transparent")}>
                 {columns.map((c) => (
                   <TableCell key={c.key} className={cn("h-14 px-4", c.numeric && "text-right tabular-nums", c === primary ? "text-15 font-semibold text-foreground" : "text-muted-foreground")}>
-                    {c === primary && rowTo ? <Link to={rowTo(r)} className="group-hover:text-primary">{c.cell(r)}</Link> : c.cell(r)}
+                    {c === primary && rowTo ? <Link to={rowTo(r)} className="group-hover:text-primary-ink">{c.cell(r)}</Link> : c.cell(r)}
                   </TableCell>
                 ))}
-                {rowTo && <TableCell className="pr-3"><Chevron className="text-subtle-foreground group-hover:text-primary" /></TableCell>}
+                {rowTo && <TableCell className="pr-3"><Chevron className="text-subtle-foreground group-hover:text-primary-ink" /></TableCell>}
               </TableRow>
             ))}
           </TableBody>

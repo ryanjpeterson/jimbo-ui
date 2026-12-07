@@ -49,7 +49,7 @@ function FieldFrame({ id, label, hint, error, optional, counter, className, chil
       </FieldLabel>
       {children}
       {error
-        ? <FieldError id={`${id}-msg`} className="flex items-start gap-1.5 font-semibold text-highlight">
+        ? <FieldError id={`${id}-msg`} className="flex items-start gap-1.5 font-semibold text-highlight-ink">
             <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" strokeWidth={2.5} />
             {error}
           </FieldError>
@@ -129,7 +129,7 @@ export function TextArea({ label, value, onChange, hint, error, optional, rows =
   return (
     <FieldFrame id={id} label={label} hint={hint} error={error} optional={optional} className={className}
       counter={left != null && left <= Math.max(20, maxLength! * 0.1) && (
-        <span className={cn("text-xs font-medium tabular-nums", left < 0 ? "text-highlight" : "text-subtle-foreground")} aria-live="polite">{left} left</span>
+        <span className={cn("text-xs font-medium tabular-nums", left < 0 ? "text-highlight-ink" : "text-subtle-foreground")} aria-live="polite">{left} left</span>
       )}>
       <Textarea ref={ref} id={id} value={value} onChange={(e) => onChange(e.target.value)} rows={rows} maxLength={maxLength} placeholder={placeholder}
         aria-invalid={error ? true : undefined} aria-describedby={error || hint ? `${id}-msg` : undefined}
@@ -231,15 +231,15 @@ export function FileDrop({ label, files, onChange, accept, multiple = false, max
           "has-[:focus-visible]:border-ring has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
           over ? "border-primary bg-primary-950" : "border-border bg-muted hover:border-subtle-foreground",
         )}>
-        <UploadIcon aria-hidden="true" className={cn("size-6.5", over ? "text-primary" : "text-subtle-foreground")} />
-        <span className="text-15 font-semibold"><span className="text-primary">Choose {multiple ? "files" : "a file"}</span><span className="hidden sm:inline"> or drop {multiple ? "them" : "it"} here</span></span>
+        <UploadIcon aria-hidden="true" className={cn("size-6.5", over ? "text-primary-ink" : "text-subtle-foreground")} />
+        <span className="text-15 font-semibold"><span className="text-primary-ink">Choose {multiple ? "files" : "a file"}</span><span className="hidden sm:inline"> or drop {multiple ? "them" : "it"} here</span></span>
         {hint && <span className="text-sm text-subtle-foreground">{hint}</span>}
         <input id={id} type="file" accept={accept} multiple={multiple} aria-labelledby={`${id}-label`} className="sr-only"
           onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       </label>
       {refused.length > 0 && (
         <ul className="space-y-1" aria-live="polite">
-          {refused.map((r) => <li key={r} className="text-sm font-semibold text-highlight">{r}</li>)}
+          {refused.map((r) => <li key={r} className="text-sm font-semibold text-highlight-ink">{r}</li>)}
         </ul>
       )}
       {files.length > 0 && (

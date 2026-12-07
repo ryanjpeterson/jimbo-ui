@@ -2,6 +2,13 @@
 
 ## Log
 
+### 2026-12-07 — Coloured text uses ink
+
+- **Decision:** each theme colour gets an ink — its own hue made lighter or darker until it reads at 4.5:1 on cards, fields and its washes — and coloured text uses it (C11); fills choose near-black, black or white by contrast, and hovers move away from their text.
+- **Why:** an audit of all 962 tones found coloured text under 3:1 on fields, chip text near 3:1 and badge text at 2.6:1; raising every brand colour to 4.5:1 would have changed every look.
+- **Alternatives:** raise the brand colours themselves; make chips and washes use body text.
+- **Consequences:** a breaking update (apps move their own coloured text to `-ink`); the contrast check covers fills and ink.
+
 ### 2026-12-07 — Neutral pages
 
 - **Decision:** every look's page is a light, mid or dark neutral at the background's lightness, with a faint tint of the accent (C10, `pageColour`); the theme's colours go on the nav, interactive elements, data, badges, coloured text, tinted cards and the backdrop.

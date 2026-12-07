@@ -303,7 +303,7 @@ export function Stepper({ steps, current, onStep }: { steps: string[]; current: 
           const circle = (
             <span className={cn(
               "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums transition-colors",
-              state === "done" && "bg-primary-950 text-primary",
+              state === "done" && "bg-primary-950 text-primary-ink",
               state === "current" && "bg-primary text-primary-foreground",
               state === "next" && "border border-border bg-muted text-subtle-foreground",
             )}>

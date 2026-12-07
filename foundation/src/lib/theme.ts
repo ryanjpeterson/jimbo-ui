@@ -629,6 +629,38 @@ function tuned(theme: FullTheme): FullTheme {
   return { ...theme, accent: sat(theme.accent, v), highlight: sat(theme.highlight, v), support: sat(theme.support, v), background: sat(theme.background, 1 + (v - 1) / 2) };
 }
 
+/** Dark text for fills: the near-black most fills take, or pure black where that falls short. */
+const ON_DARK: RGB = [20, 20, 22];
+/**
+ * The text colour for a fill: near-black or white, whichever reads better
+ * (pure black where near-black would fall under 4.5:1). Every fill gets
+ * at least 4.58:1 this way, whatever its colour.
+ */
+export function onColour(c: RGB): RGB {
+  const dark = contrast(ON_DARK, c), white = contrast(WHITE, c);
+  if (Math.max(dark, white) >= 4.5) return white >= dark ? WHITE : ON_DARK;
+  return contrast(BLACK, c) > white ? BLACK : WHITE;
+}
+
+/** A fill's hover: 20% away from its text colour, so text only gets clearer; a fill already at the end steps the other way as far as text stays at 4.5:1. */
+function hoverOf(c: RGB, on: RGB): RGB {
+  const away = on[0] < 128 ? WHITE : BLACK, toward = on[0] < 128 ? BLACK : WHITE;
+  const out = mix(c, away, 0.2);
+  if (deltaE(out, c) >= 6) return out;
+  return mix(c, toward, fadeTo(c, toward, on, 4.5, 0.2));
+}
+
+/** A colour as readable text: lightness stepped away from the page (hue and saturation kept) until it reaches 4.5:1 on every one of `on` (4.6 here, so rounding to whole channels never drops it under). */
+function inkOf(c: RGB, on: RGB[], lightPage: boolean): RGB {
+  const [h, s, l0] = rgbToHsl(c);
+  let out = c;
+  for (let l = l0, i = 0; i < 100 && on.some((b) => contrast(out, b) < 4.6); i++) {
+    l = Math.max(0, Math.min(1, lightPage ? l - 0.01 : l + 0.01));
+    out = hslToRgb([h, s, l]);
+  }
+  return out;
+}
+
 /** Every derived colour, as RGB, keyed by CSS variable name (without the --c- prefix). */
 export function deriveColors(input: Theme): Record<string, RGB> {
   const theme = tuned(fullTheme(input));
@@ -645,17 +677,20 @@ export function deriveColors(input: Theme): Record<string, RGB> {
   const surface2 = mix(bg, away, stepTo(bg, away, surface, T.card2, cardT + 0.03, 0.45));
   const border = mix(bg, away, stepTo(bg, away, surface, T.border, cardT + 0.06, 0.6));
   const text: RGB = light ? [17, 17, 19] : [250, 248, 244];
-  const onColor = (c: RGB): RGB => (luminance(c) > 0.35 ? [20, 20, 22] : [255, 255, 255]);
-  /** A brand colour's tokens: itself, hover, on-colour, shades, a lit fill and page washes. */
+  /** A brand colour's tokens: itself, hover, on-colour, ink, shades, a lit fill and page washes. */
   const family = (name: string, c: RGB): Record<string, RGB> => {
-    const on = onColor(c);
-    // The fill's far stop moves away from the on-colour, so text on it only gets clearer:
-    // dark text → a lighter top; white text → a darker bottom.
+    const on = onColour(c);
+    // The fill's far stop and the hover move away from the on-colour, so text on them only
+    // gets clearer: dark text → lighter; white text → darker.
     const darkText = on[0] < 128;
+    const wash900 = mix(bg, c, 0.28);
     return {
       [name]: c,
-      [`${name}-hover`]: mix(c, light ? BLACK : WHITE, 0.2),
+      [`${name}-hover`]: hoverOf(c, on),
       [`on-${name}`]: on,
+      // The colour as text: its own hue, lighter or darker only as far as it takes to read
+      // (4.5:1) on fields, its chip wash (950) and its tinted-card wash (900 at 90%) (C11).
+      [`${name}-ink`]: inkOf(c, [surface2, surface, mix(bg, c, 0.1), mix(bg, wash900, 0.9)], light),
       [`${name}-lighter`]: mix(c, WHITE, 0.5),
       [`${name}-light`]: mix(c, WHITE, 0.22),
       [`${name}-dark`]: mix(c, BLACK, 0.22),
@@ -2016,8 +2051,9 @@ export function toneOf(theme: Theme): PageTone {
   return l < 0.025 ? "dark" : l >= 0.7 ? "light" : "mid";
 }
 
+const ROLES = ["accent", "highlight", "support"] as const;
 /** The readability targets every template meets (scripts/contrast.mjs): the names of any it misses. */
-export const TEMPLATE_TARGETS = { text: 7, muted: 5.5, subtle: 4.5, hero: 1, border: 1.75, card: 1.19, accent: 3.5, highlight: 3.5, support: 4.5, button: 4.5, apart: 15 } as const;
+export const TEMPLATE_TARGETS = { text: 7, muted: 5.5, subtle: 4.5, hero: 1, border: 1.75, card: 1.19, accent: 3.5, highlight: 3.5, support: 4.5, button: 4.5, apart: 15, fills: 4.5, ink: 4.5 } as const;
 export function templateScores(theme: Theme): Record<keyof typeof TEMPLATE_TARGETS, number> {
   const c = themeHex(theme);
   return {
@@ -2028,6 +2064,10 @@ export function templateScores(theme: Theme): Record<keyof typeof TEMPLATE_TARGE
     border: contrast(c.border!, c.surface!), card: contrast(c.surface!, c.bg!),
     accent: contrast(c.accent!, c.bg!), highlight: contrast(c.highlight!, c.bg!), support: contrast(c.support!, c.surface!),
     button: contrast(c["on-accent"]!, c.accent!),
+    // Text on every brand fill and its hover (badges, date bands, buttons), and each colour's ink
+    // (coloured text) on fields, cards, its chip wash and its tinted-card wash (C11).
+    fills: Math.min(...ROLES.flatMap((r) => [contrast(c[`on-${r}`]!, c[r]!), contrast(c[`on-${r}`]!, c[`${r}-hover`]!)])),
+    ink: Math.min(...ROLES.flatMap((r) => [c.surface!, c["surface-2"]!, c[`${r}-950`]!].map((b) => contrast(c[`${r}-ink`]!, b)))),
     // Accent and highlight need 22 apart; the other pairs 15 (scaled so the one target covers both).
     // Closer than that and two roles read as one colour: an eyebrow looks like a link, a badge like a button.
     apart: Math.min(deltaE(c.accent!, c.highlight!) * (15 / 22), deltaE(c.accent!, c.support!), deltaE(c.highlight!, c.support!)),
@@ -2083,7 +2123,7 @@ export function atTone(theme: Theme, tone: PageTone, extra: string[] = []): Them
 function rolesOn(theme: Theme, own: string[], page: string, lightPage: boolean): Theme | null {
   const surface = themeHex({ accent: theme.accent, background: page }).surface!;
   // Text on the accent as deriveColors picks it: near-black on light fills, white on dark ones.
-  const onBest = (c: string) => contrast(c, luminance(c) > 0.35 ? "#141416" : "#FFFFFF");
+  const onBest = (c: string) => contrast(c, onColour(hexToRgb(c)));
   const read = (hex: string, ok: (c: string) => boolean): string | null => {
     for (let t = 0; t <= 0.6001; t += 0.05) {
       if (!lightPage && t > 0.15 && isWarm(hex)) return null;

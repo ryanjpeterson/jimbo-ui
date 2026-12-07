@@ -170,7 +170,7 @@ function FaviconUpload({ faviconUrl, onChange }: { faviconUrl: string | null; on
             </Button>
             {faviconUrl && <Button size="sm" variant="ghost" onClick={() => void remove()}>Use built-in</Button>}
           </div>
-          {error && <p className="mt-2 text-sm text-highlight">{error}</p>}
+          {error && <p className="mt-2 text-sm text-highlight-ink">{error}</p>}
         </div>
       </div>
     </section>

@@ -14,6 +14,7 @@
   --c-accent: 168 255 62;
   --c-accent-hover: 185 255 101;
   --c-on-accent: 20 20 22;
+  --c-accent-ink: 168 255 62;
   --c-accent-lighter: 212 255 159;
   --c-accent-light: 187 255 104;
   --c-accent-dark: 131 199 48;
@@ -26,13 +27,14 @@
   --c-accent-700: 93 138 38;
   --c-highlight: 255 61 110;
   --c-highlight-hover: 255 100 139;
-  --c-on-highlight: 255 255 255;
+  --c-on-highlight: 20 20 22;
+  --c-highlight-ink: 255 97 137;
   --c-highlight-lighter: 255 158 183;
   --c-highlight-light: 255 104 142;
   --c-highlight-dark: 199 48 86;
   --c-highlight-darker: 128 31 55;
-  --c-highlight-top: 255 61 110;
-  --c-highlight-bottom: 184 44 79;
+  --c-highlight-top: 255 119 154;
+  --c-highlight-bottom: 255 61 110;
   --c-highlight-950: 42 25 24;
   --c-highlight-900: 84 32 41;
   --c-highlight-800: 113 37 52;
@@ -40,6 +42,7 @@
   --c-support: 46 197 255;
   --c-support-hover: 88 209 255;
   --c-on-support: 20 20 22;
+  --c-support-ink: 46 197 255;
   --c-support-lighter: 151 226 255;
   --c-support-light: 92 210 255;
   --c-support-dark: 36 154 199;

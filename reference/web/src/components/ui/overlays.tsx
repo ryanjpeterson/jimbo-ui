@@ -108,12 +108,12 @@ export function Menu({ items, label = "More", trigger, align = "end" }: {
         {items.map((item, i) => item === "divider"
           ? <DropdownMenuSeparator key={i} />
           : "heading" in item
-          ? <DropdownMenuLabel key={i} className="eyebrow px-2.5 pt-3 pb-1 text-support">{item.heading}</DropdownMenuLabel>
+          ? <DropdownMenuLabel key={i} className="eyebrow px-2.5 pt-3 pb-1 text-support-ink">{item.heading}</DropdownMenuLabel>
           : (
             <DropdownMenuItem key={i} disabled={item.disabled} onSelect={item.onSelect}
               variant={item.danger ? "destructive" : "default"}
               aria-current={item.current ? "page" : undefined}
-              className={cn("min-h-11 gap-3 px-2.5 text-15 font-semibold", item.danger ? "text-highlight" : item.current && "text-primary")}>
+              className={cn("min-h-11 gap-3 px-2.5 text-15 font-semibold", item.danger ? "text-highlight-ink" : item.current && "text-primary-ink")}>
               {item.icon && <span aria-hidden="true" className="flex w-5 shrink-0 justify-center text-subtle-foreground">{item.icon}</span>}
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
               {item.hint && <span className="shrink-0 text-xs font-medium text-subtle-foreground">{item.hint}</span>}
