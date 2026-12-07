@@ -8,7 +8,7 @@ jimbo.ui (repo and plugin `jimbo-ui`) is Ryan's shared brand and UI system for h
 |-|-|
 | What | Shared brand and UI system for Ryan's web apps, as code to copy and a Claude Code plugin |
 | For | Just me (self), through Claude Code; apps' users see the result |
-| Status | Active: 0.18.3 on 2026-12-02, 37 releases |
+| Status | Active: 0.19.0 on 2026-12-07, 38 releases |
 | Runs at | Local only (plugin); showcase at http://localhost:4460 via Docker, and a private published page |
 | Built with | TypeScript, React 19, shadcn/ui (Radix), Tailwind 4, Vite 5, Node scripts, Playwright |
 | Leans on | GitHub (releases and each app's `jimbo-ui.json`), Google Fonts, Google Maps (MapView) |

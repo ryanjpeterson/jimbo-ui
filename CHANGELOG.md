@@ -34,6 +34,12 @@ the matching 0.x release.
 
 ## Unreleased
 
+
+
+## 0.19.0 — 2026-12-07
+
+Neutral pages: every look's page is light, mid or dark with a faint accent tint, the theme colours on the nav and controls; and TrackRow cover thumbs.
+
 **Update:** breaking
 
 ### Added

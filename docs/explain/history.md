@@ -16,6 +16,7 @@
 | 2026-12-02 | 0.18.2 (feature): section colours (C9), `SectionMark` and the Berlin look; an accent-filled top bar (S6); `FeatureCarousel`; `Part`, `Lede`, `Heatmap` and `CodeBlock` in the kit |
 | 2026-11-11 | 0.18.1 (feature): `ConditionGroup`; cards of rows lose their desktop padding (S9); hero content lines up with the page column (L14) |
 | 2026-11-11 | 0.18.0 (breaking): hero scrims (C8); the component layer rebuilt on shadcn/ui with one token mapping, a flat look (S8), React 19, and the rules made binding (J1–J6, the PR route); desktop grid columns (L13) |
+| 2026-12-07 | 0.19.0 (breaking): neutral pages (C10) — light, mid or dark with a faint accent tint, theme colours on the nav and controls; `TrackRow imageUrl` |
 
 ## Milestones
 

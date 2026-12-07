@@ -1952,7 +1952,8 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   `ConditionGroup` read-only and nested (chip `meta`, `rows`); `Heatmap`
   `steps` and `keyLabels`; `RankedList` groups its counts and keeps one
   column within its card on phones.
-- **Unreleased** — C10: the page is neutral. Every look's page is a light,
+- **0.19.0 (2026-12-07)** — `TrackRow imageUrl`: a cover thumb before the
+  title. C10: the page is neutral. Every look's page is a light,
   mid or dark neutral at the background's lightness with a faint accent tint
   (`pageColour`, applied in `fullTheme`); theme colours stay on the nav,
   interactive elements, data, badges, coloured text, tinted cards and the
