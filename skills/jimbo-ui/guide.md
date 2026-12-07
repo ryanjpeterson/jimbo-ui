@@ -2012,3 +2012,6 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   `.hero-card`); the contrast check gains `deep` and `band`. §5: body copy
   is sans or mono; wide faces retired (Unbounded, Syne, Space Mono, Libre
   Baskerville → Anton, Oswald, Geist Mono, Crimson Pro).
+- **Unreleased** — the page keeps its colour and text colour when a host
+  restyles `body` (the backdrop layer paints the page colour; `#root` sets
+  the text colour).

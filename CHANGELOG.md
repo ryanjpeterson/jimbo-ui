@@ -49,6 +49,7 @@ the matching 0.x release.
 - The contrast check gains `deep` (white, muted and the mark on the deep colour, and white on its hover ≥ 4.5:1) and `band` (the deep colour ≥ 1.5:1 against the page). Every look passes in every tone.
 - **Body copy is sans or mono (B6, §5).** Serif faces are headings only now, like decorative ones (`bodyFont`); a theme whose body font is a serif shows Inter, and the Type tab offers only Sans and Mono for body text.
 - **Wide faces retired.** Unbounded, Syne, Space Mono and Libre Baskerville are out, replaced by Anton, Oswald, Geist Mono and Crimson Pro (nine per group still); saved themes and the looks that used them move to the replacement (`RETIRED_FONTS`).
+- Embedded in a host that styles `body` itself (the artifact viewer, an embed), a page could turn white under light text, and text without a colour class turned black: jimbo's rules sit in a CSS layer, so the host's won. The backdrop layer now paints the page colour under its pattern, and `#root` carries the text colour, so the page keeps its tone wherever it's shown.
 - The showcase fades between looks in 0.3 s (was 1.2 s): half-way, the new look's text sat over the old look's page, unreadable for most of the fade.
 
 **Available:** `text-primary-ink`, `text-highlight-ink`, `text-support-ink`; `onColour`; `bg-deep` and its family, `.on-deep`, `.hero-card`, `Theme.deep`, `Theme.hero`, `Theme.buttons`, `HERO_STYLES`, `BUTTON_STYLES`, `deepColour`, `bodyFont`.

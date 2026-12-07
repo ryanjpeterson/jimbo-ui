@@ -385,6 +385,9 @@
     height: 100lvh;
     z-index: 0;
     pointer-events: none;
+    /* Its own page colour under the pattern, so the page keeps its tone even
+       where a host (an embed, an artifact viewer) restyles body. */
+    background-color: rgb(var(--c-bg));
     background-image: var(--bg-image,
       radial-gradient(circle at 10% 4%, rgb(var(--c-accent) / 0.2), transparent 36%),
       radial-gradient(circle at 98% 36%, rgb(var(--c-highlight) / 0.16), transparent 32%),
@@ -403,6 +406,9 @@
   @media (prefers-reduced-motion: reduce) {
     body::before { animation: none; }
   }
+  /* Text colour on #root as well as body: a host that restyles body (an
+     artifact viewer, an embed) can't turn unclassed text black. */
+  body, #root { color: rgb(var(--c-text)); }
   #root { position: relative; z-index: 0; }
   /* Full-width openers (Banner, HeroSection) fade into the page instead of
      ending on a hard edge: the layer behind them goes transparent towards the
