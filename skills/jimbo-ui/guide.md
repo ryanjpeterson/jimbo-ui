@@ -327,7 +327,18 @@ component and pattern rules (sections 8–9).
 | **Accent** (primary) | `#A8FF3E` | The dot in the header text, primary buttons, active tab/pill, focus rings, links on hover, "done" states, text selection, numbers that matter, the favicon mark |
 | **Highlight** (secondary, optional) | `#FF3D6E` | Dates (the month band on date tickets), map pins, count badges, warnings and errors, destructive hover, second place |
 | **Support** (third, optional) | `#2EC5FF` | Page eyebrows (`PageHeader`), avatar initials (`EntityRow`), third place in ranked lists, a stat or banner glow that isn't the main one, the page's bottom-left glow |
-| **Background** | `#141416` | The page. Surfaces, borders and every text colour are derived from it |
+| **Background** | `#141416` | How light the page is. The page itself is a neutral at that lightness with a faint tint of the accent (C10); surfaces, borders and every text colour are derived from it |
+
+**The page is neutral (C10).** Whatever the background colour, the page is
+drawn as a light, mid or dark neutral at exactly the background's luminance,
+tinted only faintly with the accent's hue (`pageColour`; a white, black or
+grey accent lends the tint to the first colourful one of highlight, support
+and background, and with none the page is plain grey). So a navy team look
+gets a cool slate page, not a navy one. The theme's colours live on the nav,
+the interactive elements (buttons, links, toggles, selected tabs, focus
+rings), data marks, badges, coloured text, tinted cards and the backdrop,
+which keeps drawing in full colour over the neutral page. Keeping the
+luminance keeps every contrast the background was checked for.
 
 **Two is enough.** A theme always sets the accent and background. Leave out
 the highlight or support and it's inferred, one of two ways (`Theme.infer`):
@@ -479,6 +490,10 @@ type size).
 ### Derivation
 
 `mix(a, b, t)` = a → b by t (0 = a, 1 = b), per RGB channel.
+`bg` = `pageColour(theme)`: HSL with the accent's hue (or the first colourful
+theme colour's), saturation at most 0.22 on dark pages (luminance < 0.025),
+0.1 on mid and 0.32 on light (≥ 0.7), lightness searched until its luminance
+equals the background's. `fullTheme` returns it as `background`.
 `light` = WCAG luminance of the background > 0.4.
 `away` = black on a light background, white on a dark one.
 `text` = `#111113` on light, `#FAF8F4` on dark.
@@ -1937,3 +1952,8 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   `ConditionGroup` read-only and nested (chip `meta`, `rows`); `Heatmap`
   `steps` and `keyLabels`; `RankedList` groups its counts and keeps one
   column within its card on phones.
+- **Unreleased** — C10: the page is neutral. Every look's page is a light,
+  mid or dark neutral at the background's lightness with a faint accent tint
+  (`pageColour`, applied in `fullTheme`); theme colours stay on the nav,
+  interactive elements, data, badges, coloured text, tinted cards and the
+  backdrop.

@@ -59,6 +59,7 @@ dark (made from its own colours where it wasn't written); templates in
 Everyday, Holidays, Countries, Provinces, Games, Brands and Sports categories
 (team, flag, game and company themes from real colours, via `scripts/template-from-colours.mjs`);
 backdrops in Abstract, Geo, Vintage and Texture groups; no brand colour white or grey;
+the page is a light, mid or dark neutral with a faint accent tint (theme colours on the nav, controls, data, badges and the backdrop);
 no logo — the brand is the app's name as header text (`HeaderTitle`), with a
 dot in the accent; the favicon is the only graphic (one motif shape in the
 accent on the page colour); a theme has up to four colours, often fewer —

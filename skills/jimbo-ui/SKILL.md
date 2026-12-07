@@ -94,8 +94,9 @@ The short form of the rulebook; the numbered rules are in
 - No logo: the brand is the app's name as header text (`HeaderTitle`, display
   face, text colour, a dot in the accent — "jimbo.ui").
 - Two to four source colours: **accent** (primary: buttons, active states,
-  the dot in the name) and **background** (everything else derives from it)
-  always; **highlight** (secondary: dates, pins, badges, errors) and
+  the dot in the name) and **background** (how light the page is; the page
+  itself is a neutral with a faint accent tint, C10, and everything else
+  derives from it) always; **highlight** (secondary: dates, pins, badges, errors) and
   **support** (third: page eyebrows, avatars, third place, glows) set or
   inferred. Light backgrounds flip text dark automatically. Spread the
   colours: a page shows more than the accent, and no brand colour is white or
