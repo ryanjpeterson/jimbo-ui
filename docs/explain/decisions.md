@@ -2,6 +2,13 @@
 
 ## Log
 
+### 2026-12-07 — Neutral pages
+
+- **Decision:** every look's page is a light, mid or dark neutral at the background's lightness, with a faint tint of the accent (C10, `pageColour`); the theme's colours go on the nav, interactive elements, data, badges, coloured text, tinted cards and the backdrop.
+- **Why:** coloured pages (navy, deep teal, wine) made every look loud and competed with the accent; a neutral page lets the accent mark what you can do.
+- **Alternatives:** pure greys for every look (loses each look's feel); keep coloured pages.
+- **Consequences:** a breaking update (apps regenerate `tokens.css`); contrast is unchanged, since the lightness is kept.
+
 ### 2026-11-11 — shadcn/ui, flat, and binding
 
 - **Decision:** the component layer is shadcn/ui primitives (copied into foundation with jimbo's edits) and a kit composed from them, themed through one token mapping onto shadcn's variable names; the look goes flat (no shadows or blur on components); the rules are binding, and apps amend jimbo.ui only by PR.

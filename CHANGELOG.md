@@ -34,14 +34,17 @@ the matching 0.x release.
 
 ## Unreleased
 
-**Update:** feature
+**Update:** breaking
 
 ### Added
 - `TrackRow imageUrl`: a cover thumb before the title, square and rounded like `EntityRow`'s, for lists of things that have a picture (tracks, episodes, items). `null` or a picture that fails to load shows the flat circle with the title's initials; left out, no thumb as before. The detail lines up under the title either way. Pairs with `useListLayout` / `LayoutSwitch` and `MediaGrid` / `MediaCard` for a list ⇄ tiles view of the same items. In the Style guide (Lists).
 
-**Available:** `TrackRow` `imageUrl`.
+### Changed
+- **The page is neutral (C10).** Every look's page is now a light, mid or dark neutral with a faint tint of the accent, at exactly the background's lightness (`pageColour`, applied in `fullTheme`, so `deriveColors`, `themeVars`, `backdropCss`, the favicon, the browser's theme colour and map styles all follow). A look with a coloured page (a navy team, a deep teal mid tone) gets a slate or charcoal page instead; its colours stay on the nav, buttons, links, toggles, selected tabs, focus rings, data marks, badges, coloured text, tinted cards and the backdrop. A white, black or grey accent lends the tint to the first colourful one of highlight, support and background. Every contrast check holds, since the lightness is kept. The Colours tab's Background now reads as how light the page is.
 
-**Apps must:** Nothing — copy the reference kit if you track it.
+**Available:** `TrackRow` `imageUrl`; `pageColour(theme)`.
+
+**Apps must:** Regenerate `src/styles/tokens.css` from `BRAND.defaultTheme` with `scripts/tokens.mjs`, so the page before any script runs is the new neutral one, not the old colour. Copy the reference kit if you track it.
 
 
 ## 0.18.3 — 2026-12-02
