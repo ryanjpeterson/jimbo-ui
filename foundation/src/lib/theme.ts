@@ -51,6 +51,21 @@ export interface Theme {
    */
   deep?: string;
   /**
+   * How heroes without a picture (`HeroSection`, `HeroCarousel`, `PageHeader`)
+   * are drawn (C12): `blur` (the default) a soft blur of the theme's colours;
+   * `plain` straight on the page; `card` a rounded card of the deep colour's
+   * darkest shade inside the page column; `band` a full-width band of the
+   * deep colour.
+   */
+  hero?: HeroStyle;
+  /**
+   * What the default button, the active tab and the dock are filled with
+   * (C12): `deep` (the default) the deep colour with white text; `accent`
+   * the bright accent with its best-reading text; `light` the deep colour on
+   * light pages and the accent on mid and dark ones.
+   */
+  buttons?: ButtonStyle;
+  /**
    * Optional type: a font for headings and one for body text (keys of `FONTS`;
    * defaults Archivo and Inter), each with a weight and letter spacing (em).
    */
@@ -80,20 +95,32 @@ export interface Theme {
   gridColumns?: number;
 }
 
+export type HeroStyle = "blur" | "plain" | "card" | "band";
+export const HERO_STYLES: { key: HeroStyle; label: string }[] = [
+  { key: "blur", label: "Blur" }, { key: "plain", label: "Plain" }, { key: "card", label: "Card" }, { key: "band", label: "Band" },
+];
+export type ButtonStyle = "deep" | "accent" | "light";
+export const BUTTON_STYLES: { key: ButtonStyle; label: string }[] = [
+  { key: "deep", label: "Deep" }, { key: "accent", label: "Accent" }, { key: "light", label: "Deep on light" },
+];
+
 /** The desktop grid column counts a theme or a grid can pick. */
 export const GRID_COLUMNS = [3, 4, 5, 6, 7, 8] as const;
 
 /** A theme as a server or cache returns it: anything may be missing or null. */
 export type SavedTheme = { [K in "accent" | "background" | "highlight" | "support" | "deep"]?: string | null }
-  & { fonts?: Theme["fonts"] | null; infer?: Theme["infer"] | null; vibrancy?: number | null; contrast?: number | null; backdrop?: Backdrop | null; motif?: MotifKey | null; gridColumns?: number | null };
+  & { fonts?: Theme["fonts"] | null; infer?: Theme["infer"] | null; hero?: HeroStyle | null; buttons?: ButtonStyle | null; vibrancy?: number | null; contrast?: number | null; backdrop?: Backdrop | null; motif?: MotifKey | null; gridColumns?: number | null };
 
 /**
  * The fonts a theme can use. `css` is the font stack; `google` the Google Fonts
  * family query that loads it (Archivo, Inter and JetBrains Mono are in
  * index.html); `weights` the range it has; `body: false` marks display faces
  * that are for headings only (blackletter, old print, poster faces — wrong for running text).
- * Nine per group; decorative faces are blackletter and old print, plus a few
- * modern poster faces (Bebas Neue, Unbounded, Syne) — no novelty.
+ * Serif faces are for headings only too: body copy is always sans or mono
+ * (`bodyFont`). Nine per group; decorative faces are blackletter and old
+ * print, plus a few condensed poster faces (Bebas Neue, Anton, Oswald) — no
+ * novelty, and no overly wide faces (Unbounded, Syne, Space Mono and Libre
+ * Baskerville were retired for that).
  */
 export type FontDef = { label: string; group: "Sans" | "Serif" | "Mono" | "Decorative"; css: string; google: string | null; weights: [number, number]; body?: false };
 export const FONTS: Record<string, FontDef> = {
@@ -113,13 +140,13 @@ export const FONTS: Record<string, FontDef> = {
   playfair:       { label: "Playfair", group: "Serif", css: "'Playfair Display', ui-serif, Georgia, serif", google: "family=Playfair+Display:wght@400..900", weights: [400, 900] },
   "eb-garamond":  { label: "EB Garamond", group: "Serif", css: "'EB Garamond', ui-serif, Georgia, serif", google: "family=EB+Garamond:wght@400..800", weights: [400, 800] },
   literata:       { label: "Literata", group: "Serif", css: "'Literata', ui-serif, Georgia, serif", google: "family=Literata:opsz,wght@7..72,300..900", weights: [300, 900] },
-  "libre-baskerville": { label: "Baskerville", group: "Serif", css: "'Libre Baskerville', ui-serif, Georgia, serif", google: "family=Libre+Baskerville:wght@400;700", weights: [400, 700] },
+  "crimson-pro":  { label: "Crimson Pro", group: "Serif", css: "'Crimson Pro', ui-serif, Georgia, serif", google: "family=Crimson+Pro:wght@200..900", weights: [300, 900] },
   "instrument-serif": { label: "Instrument Serif", group: "Serif", css: "'Instrument Serif', ui-serif, Georgia, serif", google: "family=Instrument+Serif", weights: [400, 400], body: false },
   lora:           { label: "Lora", group: "Serif", css: "'Lora', ui-serif, Georgia, serif", google: "family=Lora:wght@400..700", weights: [400, 700] },
   "dm-serif":     { label: "DM Serif", group: "Serif", css: "'DM Serif Display', ui-serif, Georgia, serif", google: "family=DM+Serif+Display", weights: [400, 400], body: false },
   "jetbrains-mono": { label: "JetBrains Mono", group: "Mono", css: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace", google: "family=JetBrains+Mono:wght@300..800", weights: [300, 800] },
   "ibm-plex-mono":{ label: "IBM Plex Mono", group: "Mono", css: "'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace", google: "family=IBM+Plex+Mono:wght@300;400;500;600;700", weights: [300, 700] },
-  "space-mono":   { label: "Space Mono", group: "Mono", css: "'Space Mono', ui-monospace, SFMono-Regular, monospace", google: "family=Space+Mono:wght@400;700", weights: [400, 700] },
+  "geist-mono":   { label: "Geist Mono", group: "Mono", css: "'Geist Mono', ui-monospace, SFMono-Regular, monospace", google: "family=Geist+Mono:wght@300..900", weights: [300, 900] },
   "fira-code":    { label: "Fira Code", group: "Mono", css: "'Fira Code', ui-monospace, SFMono-Regular, monospace", google: "family=Fira+Code:wght@300..700", weights: [300, 700] },
   "roboto-mono":  { label: "Roboto Mono", group: "Mono", css: "'Roboto Mono', ui-monospace, SFMono-Regular, monospace", google: "family=Roboto+Mono:wght@300..700", weights: [300, 700] },
   "source-code":  { label: "Source Code", group: "Mono", css: "'Source Code Pro', ui-monospace, SFMono-Regular, monospace", google: "family=Source+Code+Pro:wght@300..900", weights: [300, 900] },
@@ -133,8 +160,8 @@ export const FONTS: Record<string, FontDef> = {
   bebas:          { label: "Bebas Neue", group: "Decorative", css: "'Bebas Neue', ui-sans-serif, system-ui, sans-serif", google: "family=Bebas+Neue", weights: [400, 400], body: false },
   typewriter:     { label: "Typewriter", group: "Decorative", css: "'Special Elite', ui-monospace, monospace", google: "family=Special+Elite", weights: [400, 400], body: false },
   "old-print":    { label: "Old print", group: "Decorative", css: "'IM Fell English', ui-serif, Georgia, serif", google: "family=IM+Fell+English", weights: [400, 400], body: false },
-  unbounded:      { label: "Unbounded", group: "Decorative", css: "'Unbounded', ui-sans-serif, system-ui, sans-serif", google: "family=Unbounded:wght@300..900", weights: [300, 900], body: false },
-  syne:           { label: "Syne", group: "Decorative", css: "'Syne', ui-sans-serif, system-ui, sans-serif", google: "family=Syne:wght@400..800", weights: [400, 800], body: false },
+  anton:          { label: "Anton", group: "Decorative", css: "'Anton', ui-sans-serif, system-ui, sans-serif", google: "family=Anton", weights: [400, 400], body: false },
+  oswald:         { label: "Oswald", group: "Decorative", css: "'Oswald', ui-sans-serif, system-ui, sans-serif", google: "family=Oswald:wght@300..700", weights: [300, 700], body: false },
 };
 export const FONT_GROUPS = ["Sans", "Serif", "Mono", "Decorative"] as const;
 
@@ -142,13 +169,18 @@ export const FONT_GROUPS = ["Sans", "Serif", "Mono", "Decorative"] as const;
 export const RETIRED_FONTS: Record<string, FontKey> = {
   "ibm-plex-sans": "geist", "work-sans": "plus-jakarta", fraunces: "newsreader", marcellus: "literata", cormorant: "eb-garamond",
   rocker: "gothic", uncial: "old-print", carved: "instrument-serif",
+  // Too wide (2026-12-07).
+  unbounded: "anton", syne: "oswald", "space-mono": "geist-mono", "libre-baskerville": "crimson-pro",
 };
+
+/** Whether a font may set body copy: sans or mono, and not a display face (serif faces are headings only). */
+export const bodyFont = (f: FontDef): boolean => f.body !== false && f.group !== "Serif";
 
 /** A font key, with the older style names ("sans", "mono", "serif") turned into fonts. */
 export function fontFor(key: FontKey | undefined, part: "headings" | "body"): string {
-  const legacy: Record<string, [string, string]> = { sans: ["archivo", "inter"], mono: ["jetbrains-mono", "jetbrains-mono"], serif: ["newsreader", "source-serif"] };
+  const legacy: Record<string, [string, string]> = { sans: ["archivo", "inter"], mono: ["jetbrains-mono", "jetbrains-mono"], serif: ["newsreader", "inter"] };
   const k = key && legacy[key] ? legacy[key]![part === "headings" ? 0 : 1] : key && RETIRED_FONTS[key] ? RETIRED_FONTS[key] : key;
-  if (k && FONTS[k] && (part === "headings" || FONTS[k]!.body !== false)) return k;
+  if (k && FONTS[k] && (part === "headings" || bodyFont(FONTS[k]!))) return k;
   return part === "headings" ? "archivo" : "inter";
 }
 
@@ -584,6 +616,8 @@ export function fullTheme(theme: Theme): FullTheme {
   const highlight = theme.highlight || deriveHighlight(theme);
   return {
     accent: theme.accent, background: pageColour(theme), highlight, deep: deepColour(theme),
+    hero: HERO_STYLES.some((h) => h.key === theme.hero) ? theme.hero! : "blur",
+    buttons: BUTTON_STYLES.some((b) => b.key === theme.buttons) ? theme.buttons! : "deep",
     support: theme.support || deriveSupport({ ...theme, highlight }),
     fonts: {
       headings: fontFor(theme.fonts?.headings, "headings"), body: fontFor(theme.fonts?.body, "body"),
@@ -635,6 +669,8 @@ export function ownColours(theme: Theme): Theme {
     ...(theme.highlight ? { highlight: theme.highlight } : {}),
     ...(theme.support ? { support: theme.support } : {}),
     ...(theme.deep ? { deep: theme.deep } : {}),
+    ...(theme.hero && theme.hero !== "blur" && HERO_STYLES.some((h) => h.key === theme.hero) ? { hero: theme.hero } : {}),
+    ...(theme.buttons && theme.buttons !== "deep" && BUTTON_STYLES.some((b) => b.key === theme.buttons) ? { buttons: theme.buttons } : {}),
     ...(Object.keys(fonts).length ? { fonts } : {}),
     ...(theme.infer === "tonal" && (!theme.highlight || !theme.support) ? { infer: "tonal" as const } : {}),
     ...(theme.vibrancy !== undefined && theme.vibrancy !== 1 ? { vibrancy: theme.vibrancy } : {}),
@@ -697,20 +733,30 @@ function inkOf(c: RGB, on: RGB[], lightPage: boolean): RGB {
 }
 
 /**
- * The deep colour's tokens (C12): itself, its hover (darker, so white text only
- * gets clearer), white text on it, muted text on it (≥ 4.5:1), and a brand
- * colour for eyebrows and marks on it — the first of accent, highlight and
- * support that reaches 4.5:1 on it, stepped lighter until one does.
+ * The deep colour's tokens (C12): what buttons, the active tab and the dock
+ * are filled with (`fill`: the deep colour, or the accent where the theme's
+ * `buttons` asks), its hover (away from its text), its text, muted text on it
+ * (≥ 4.5:1), and a mark colour for eyebrows on it (the first brand colour that
+ * reads at 4.5:1 on it, else its text colour). Plus the `night` shade — the
+ * deep colour's hue at luminance 0.018 — for the card hero, with its own muted
+ * text and mark.
  */
-function deepFamily(deep: RGB, ...brand: RGB[]): Record<string, RGB> {
-  const mark = brand.find((c) => contrast(c, deep) >= 4.6)
-    ?? (() => { const [h, s, l0] = rgbToHsl(brand[0]!); let out = brand[0]!; for (let l = l0; l < 1 && contrast(out, deep) < 4.6; l += 0.01) out = hslToRgb([h, s, Math.min(1, l)]); return out; })();
+function deepFamily(fill: RGB, deep: RGB, ...brand: RGB[]): Record<string, RGB> {
+  const on = onColour(fill);
+  const markOn = (bg: RGB, text: RGB) => brand.find((c) => contrast(c, bg) >= 4.6) ?? text;
+  const [h, s] = rgbToHsl(deep);
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 30; i++) { const l = (lo + hi) / 2; if (luminance(hslToRgb([h, s, l])) < 0.018) lo = l; else hi = l; }
+  const night = hslToRgb([h, s, (lo + hi) / 2]);
   return {
-    deep,
-    "deep-hover": mix(deep, BLACK, 0.25),
-    "on-deep": WHITE,
-    "on-deep-muted": mix(WHITE, deep, fadeTo(WHITE, deep, deep, 4.6, 0.4)),
-    "deep-mark": mark,
+    deep: fill,
+    "deep-hover": hoverOf(fill, on),
+    "on-deep": on,
+    "on-deep-muted": mix(on, fill, fadeTo(on, fill, fill, 4.6, 0.4)),
+    "deep-mark": markOn(fill, on),
+    night,
+    "on-night-muted": mix(WHITE, night, fadeTo(WHITE, night, night, 4.6, 0.4)),
+    "night-mark": markOn(night, WHITE),
   };
 }
 
@@ -770,7 +816,7 @@ export function deriveColors(input: Theme): Record<string, RGB> {
     ...family("accent", hexToRgb(theme.accent)),
     ...family("highlight", hexToRgb(theme.highlight)),
     ...family("support", hexToRgb(theme.support)),
-    ...deepFamily(hexToRgb(theme.deep), hexToRgb(theme.accent), hexToRgb(theme.highlight), hexToRgb(theme.support)),
+    ...deepFamily(hexToRgb(theme.buttons === "accent" || (theme.buttons === "light" && !light) ? theme.accent : theme.deep), hexToRgb(theme.deep), hexToRgb(theme.accent), hexToRgb(theme.highlight), hexToRgb(theme.support)),
     ...sectionColours(SECTIONS, bg, text),
   };
 }
@@ -1936,6 +1982,7 @@ export function importTheme(text: string): { theme: Theme; name?: string } {
   const theme: Theme = {
     accent, background,
     highlight: hex(raw.highlight), support: hex(raw.support), deep: hex(raw.deep),
+    hero: HERO_STYLES.find((h) => h.key === raw.hero)?.key, buttons: BUTTON_STYLES.find((b) => b.key === raw.buttons)?.key,
     fonts: {
       headings: typeof f.headings === "string" ? fontFor(f.headings, "headings") : undefined,
       body: typeof f.body === "string" ? fontFor(f.body, "body") : undefined,
@@ -1991,15 +2038,26 @@ export function themeVars(theme: Theme): Record<string, string> {
   return vars;
 }
 
+/** Fired on window when the page's hero style changes (`applyTheme`); `heroStyleNow` reads it. */
+export const HERO_EVENT = "jimbo:hero";
+/** The hero style the page shows now: the last applied theme's, else `fallback`. */
+export function heroStyleNow(fallback: HeroStyle): HeroStyle {
+  const v = typeof document === "undefined" ? undefined : document.documentElement.dataset.hero;
+  return HERO_STYLES.some((h) => h.key === v) ? (v as HeroStyle) : fallback;
+}
+
 export function applyTheme(theme: Theme): void {
   ensureFullScreenViewport();
   const root = document.documentElement;
   const vars = themeVars(theme);
-  const f = fullTheme(theme).fonts;
+  const full = fullTheme(theme);
+  const f = { ...full.fonts, hero: full.hero };
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
   loadFonts([f.headings!, f.body!]);
   const scheme = luminance(theme.background) > 0.4 ? "light" : "dark";
   root.style.colorScheme = scheme;
+  // The hero style as the page shows it now (a look being edited, not only the saved one); heroes listen.
+  if (root.dataset.hero !== f.hero) { root.dataset.hero = f.hero; dispatchEvent(new Event(HERO_EVENT)); }
   const page = pageColour(theme);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", page);
   try {
@@ -2122,7 +2180,8 @@ export function templateScores(theme: Theme): Record<keyof typeof TEMPLATE_TARGE
     // (coloured text) on fields, cards, its chip wash and its tinted-card wash (C11).
     fills: Math.min(...ROLES.flatMap((r) => [contrast(c[`on-${r}`]!, c[r]!), contrast(c[`on-${r}`]!, c[`${r}-hover`]!)])),
     // The deep colour (C12): white, muted and the brand mark on it, and white on its hover; and how far it stands from the page.
-    deep: Math.min(contrast(c["on-deep"]!, c.deep!), contrast(c["on-deep"]!, c["deep-hover"]!), contrast(c["on-deep-muted"]!, c.deep!), contrast(c["deep-mark"]!, c.deep!)),
+    deep: Math.min(contrast(c["on-deep"]!, c.deep!), contrast(c["on-deep"]!, c["deep-hover"]!), contrast(c["on-deep-muted"]!, c.deep!), contrast(c["deep-mark"]!, c.deep!),
+      contrast(WHITE, hexToRgb(c.night!)), contrast(c["on-night-muted"]!, c.night!), contrast(c["night-mark"]!, c.night!)),
     band: contrast(c.deep!, c.bg!),
     ink: Math.min(...ROLES.flatMap((r) => [c.surface!, c["surface-2"]!, c[`${r}-950`]!].map((b) => contrast(c[`${r}-ink`]!, b)))),
     // Accent and highlight need 22 apart; the other pairs 15 (scaled so the one target covers both).

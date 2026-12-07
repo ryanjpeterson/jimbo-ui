@@ -21,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { api } from "@/lib/api";
-import { applyTheme, BACKDROP_BASES, BACKDROP_GROUPS, BACKDROP_MOTIONS, BACKDROPS, MOTIFS, motifMask, backdropCss, brandConfigLine, contrast, exportTheme, FONT_GROUPS, FONTS, fullTheme, GRID_COLUMNS, importTheme, loadFonts, ownColours, PAGE_TONES, themeHex, toneOf, tokensCss, type PageTone, type Theme, THEME_KEYS } from "@/lib/theme";
+import { applyTheme, bodyFont, BUTTON_STYLES, HERO_STYLES, BACKDROP_BASES, BACKDROP_GROUPS, BACKDROP_MOTIONS, BACKDROPS, MOTIFS, motifMask, backdropCss, brandConfigLine, contrast, exportTheme, FONT_GROUPS, FONTS, fullTheme, GRID_COLUMNS, importTheme, loadFonts, ownColours, PAGE_TONES, themeHex, toneOf, tokensCss, type PageTone, type Theme, THEME_KEYS } from "@/lib/theme";
 import { ALL_FAMILIES, FAMILY_SETS, familyAt, familyLook, sameTheme, type Template, type TemplateFamily, type TemplateStyle } from "@/lib/themes";
 import { BRAND } from "@/lib/brand.config";
 import { useBrand } from "@/lib/useBrand";
@@ -213,11 +213,11 @@ export function LooksPanel({ d }: { d: ThemeDraft }) {
 
   const current = FAMILY_SETS.find((s) => s.label === set)!;
   const group = current.groups.find((g) => g.label === subTab) ?? current.groups[0];
-  // A template sets the colours; the type, backdrop, motif and grid columns you've chosen stay — unless
+  // A template sets the colours; the type, backdrop, motif, grid columns, hero and buttons you've chosen stay — unless
   // the look comes with its own (a console's menu font, backdrop and motif), which it brings.
   const pick = (tpl: Template) => setDraft(ownColours({ ...tpl.theme,
     fonts: tpl.style?.fonts ?? draft.fonts, backdrop: tpl.style?.backdrop ?? draft.backdrop, motif: tpl.style?.motif ?? draft.motif,
-    gridColumns: draft.gridColumns }));
+    gridColumns: draft.gridColumns, hero: draft.hero, buttons: draft.buttons }));
   // Lower-case and without accents, so "quebec" finds Québec.
   const plain = (v: string) => v.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
   const words = plain(query.trim()).split(/\s+/).filter(Boolean);
@@ -321,6 +321,19 @@ export function ColoursPanel({ d }: { d: ThemeDraft }) {
             onChange={(v) => setDraft((d) => ownColours({ ...d, vibrancy: v }))} format={(v) => `${Math.round(v * 100)}%`} />
           <RangeField label="Contrast" min={0.8} max={1.6} step={0.05} value={shown.contrast!}
             onChange={(v) => setDraft((d) => ownColours({ ...d, contrast: v }))} format={(v) => `${Math.round(v * 100)}%`} />
+        </div>
+        {/* How the theme's colours are used (C12): the hero without a picture, and what buttons are filled with. */}
+        <div className="space-y-3 border-t border-border pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-muted-foreground">Hero</p>
+            <Tabs value={shown.hero} onChange={(v) => setDraft((d) => ownColours({ ...d, hero: v }))}
+              options={HERO_STYLES.map((h) => ({ value: h.key, label: h.label }))} />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-muted-foreground">Buttons</p>
+            <Tabs value={shown.buttons} onChange={(v) => setDraft((d) => ownColours({ ...d, buttons: v }))}
+              options={BUTTON_STYLES.map((b) => ({ value: b.key, label: b.label }))} />
+          </div>
         </div>
         {warnings.length > 0 && (
           <div className="rounded-xl bg-highlight-950 px-3 py-2 text-sm text-highlight-ink">
@@ -449,7 +462,7 @@ export function TypePanel({ d }: { d: ThemeDraft }) {
   const setFonts = (patch: NonNullable<Theme["fonts"]>) => setDraft((t) => ownColours({ ...t, fonts: { ...t.fonts, ...patch } }));
   return (
     <section className="space-y-3">
-      <Intro title="Type">A font for headings and one for body text, each with its own weight, spacing and size. Decorative faces are for headings only.</Intro>
+      <Intro title="Type">A font for headings and one for body text, each with its own weight, spacing and size. Serif and decorative faces are for headings only; body text is sans or mono.</Intro>
       <div className="rounded-xl border border-border bg-card space-y-5 p-4 sm:p-5">
         {(["headings", "body"] as const).map((part) => {
           const key = shown.fonts[part]!;
@@ -457,14 +470,14 @@ export function TypePanel({ d }: { d: ThemeDraft }) {
           const weightKey = part === "headings" ? "headingsWeight" : "bodyWeight";
           const trackKey = part === "headings" ? "headingsTracking" : "bodyTracking";
           const sizeKey = part === "headings" ? "headingsSize" : "bodySize";
-          const groups = FONT_GROUPS.filter((g) => part === "headings" || g !== "Decorative");
+          const groups = FONT_GROUPS.filter((g) => part === "headings" || (g !== "Decorative" && g !== "Serif"));
           const group = groups.find((g) => g === params.get(`${part}-fonts`)) ?? def.group;
           return (
             <div key={part} className="space-y-3">
               <p className="text-sm font-semibold text-muted-foreground">{part === "headings" ? "Headings" : "Body text"}</p>
               <PillTabs value={group} onChange={(g) => setUrlParams(setParams, { [`${part}-fonts`]: g })} options={groups.map((g) => ({ value: g, label: g }))} />
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6" role="radiogroup" aria-label={part === "headings" ? "Headings font" : "Body font"}>
-                {Object.entries(FONTS).filter(([, f]) => f.group === group && (part === "headings" || f.body !== false)).map(([k, f]) => {
+                {Object.entries(FONTS).filter(([, f]) => f.group === group && (part === "headings" || bodyFont(f))).map(([k, f]) => {
                   const active = key === k;
                   return (
                     <button key={k} type="button" role="radio" aria-checked={active} onClick={() => setFonts({ [part]: k })}

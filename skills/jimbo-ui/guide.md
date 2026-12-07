@@ -341,15 +341,20 @@ which keeps drawing in full colour over the neutral page. Keeping the
 luminance keeps every contrast the background was checked for.
 
 **The deep colour (C12).** Every look also has a deep colour, for the
-things you press and the hero band: the default button, the active tab, the
-dock's current tab, selected segments, the current step, and a solid band
-behind `HeroSection`, `HeroCarousel` and `PageHeader`, always with white
-text. It's the theme's `deep` if set; else its background, when that's a
+things you press: the default button, the active tab, the dock's current
+tab, selected segments and the current step, always with white text — and
+for the hero, when its style is card or band. It's the theme's `deep` if set; else its background, when that's a
 real colour (a team's navy, which the neutral page no longer shows); else
 its accent. Its hue is kept, and its luminance set for the page: 0.03 (a
 deep shade) on light pages, 0.15 (a rich one, at most 0.75 saturated) on
-dark ones, whichever stands further from the page. Inside the band
-(`.on-deep`) text is white, muted text soft white, eyebrows and coloured
+dark ones, whichever stands further from the page. Two choices on the Colours tab set how it's used (`Theme.hero`,
+`Theme.buttons`): **Hero** — `blur` (the default: the soft blur of the
+theme's colours), `plain` (straight on the page), `card` (a rounded card in
+the page column, in the deep colour's darkest shade, `night`, on every tone)
+or `band` (a full-width band of the deep colour); **Buttons** — `deep` (the
+default), `accent` (the bright accent with its best-reading text) or `light`
+(deep on light pages, accent on mid and dark). Picking a look keeps both.
+Inside a band or card (`.on-deep`) text is white, muted text soft white, eyebrows and coloured
 text the first brand colour that reads at 4.5:1 on it, and buttons invert.
 The bright accent is left for small marks: progress, switches, sliders,
 dots, focus rings. Calm and simple: a neutral page, white or near-black
@@ -900,15 +905,19 @@ Archivo 800 at −0.015em and Inter 400 at 0). They're set as `--font-display`,
 | Group | Fonts |
 | --- | --- |
 | Sans | **Archivo** (default headings), **Inter** (default body), Space Grotesk, DM Sans, Manrope, Geist, Plus Jakarta, **Avenir** (Avenir Next or Avenir on Apple devices, Nunito Sans elsewhere), Figtree |
-| Serif | Newsreader, Source Serif, Playfair, EB Garamond, Literata, Baskerville, Instrument Serif (headings only), Lora, DM Serif (headings only) |
-| Mono | JetBrains Mono, IBM Plex Mono, Space Mono, Fira Code, Roboto Mono, Source Code, DM Mono, Red Hat Mono, Inconsolata |
-| Decorative (headings only) | Old English, Old German, Gothic (blackletter), Pirate, Bebas Neue, Typewriter, Old print, Unbounded, Syne |
+| Serif (headings only) | Newsreader, Source Serif, Playfair, EB Garamond, Literata, Crimson Pro, Instrument Serif, Lora, DM Serif |
+| Mono | JetBrains Mono, IBM Plex Mono, Geist Mono, Fira Code, Roboto Mono, Source Code, DM Mono, Red Hat Mono, Inconsolata |
+| Decorative (headings only) | Old English, Old German, Gothic (blackletter), Pirate, Bebas Neue, Typewriter, Old print, Anton, Oswald |
 
-Nine per group. Decorative faces are for headings only — wrong for running
-text: blackletter and old print, plus a few modern poster faces (Bebas Neue,
-Unbounded, Syne). No novelty (no pixel, neon, script or rounded display
-faces). Fonts taken out (IBM Plex Sans, Work Sans, Fraunces, Marcellus,
-Cormorant, Rocker, Uncial, Carved caps) map to the nearest one left
+Nine per group. **Body copy is sans or mono** (`bodyFont`): serif and
+decorative faces are for headings only, and a body font set to one falls
+back to Inter. Decorative faces are blackletter and old print, plus a few
+condensed poster faces (Bebas Neue, Anton, Oswald). No novelty (no pixel,
+neon, script or rounded display faces) and **no overly wide faces**:
+Unbounded, Syne, Space Mono and Libre Baskerville were taken out for that
+(now Anton, Oswald, Geist Mono and Crimson Pro). Fonts taken out (those,
+and IBM Plex Sans, Work Sans, Fraunces, Marcellus, Cormorant, Rocker,
+Uncial, Carved caps) map to the nearest one left
 (`RETIRED_FONTS`), so a saved theme keeps a similar face.
 
 **Size.** Headings and body text each have a size (`headingsSize`,
@@ -1996,7 +2005,10 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   chip washes; text on fills picks near-black, black or white by contrast;
   hovers move away from their text; the contrast check gains `fills` and
   `ink`.
-- **Unreleased** — C12: the deep colour — buttons, the active tab, the dock
-  and a solid hero band, with white text (`deepColour`, `Theme.deep`,
-  `.on-deep`); L7 and C8 updated for band heroes; the contrast check gains
-  `deep` and `band`.
+- **Unreleased** — C12: the deep colour — buttons, the active tab and the
+  dock, with white text (`deepColour`, `Theme.deep`); hero and button
+  styles to choose on the Colours tab (`Theme.hero`: blur, plain, card,
+  band; `Theme.buttons`: deep, accent, deep on light; `.on-deep`,
+  `.hero-card`); the contrast check gains `deep` and `band`. §5: body copy
+  is sans or mono; wide faces retired (Unbounded, Syne, Space Mono, Libre
+  Baskerville → Anton, Oswald, Geist Mono, Crimson Pro).

@@ -17,7 +17,7 @@
  * jimbo-ui (J4).
  */
 
-import { Children, createContext, useCallback, useContext, useId, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { Children, createContext, useCallback, useContext, useId, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -35,7 +35,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { backdropCss, fullTheme, GRID_COLUMNS, loadFonts, themeHex, themeVars, type BackdropPattern, type Theme } from "@/lib/theme";
+import { backdropCss, fullTheme, GRID_COLUMNS, HERO_EVENT, heroStyleNow, loadFonts, themeHex, themeVars, type BackdropPattern, type Theme } from "@/lib/theme";
 import { useBrand } from "@/lib/useBrand";
 import { useUrlState } from "@/lib/useUrlState";
 import { BRAND } from "@/lib/brand.config";
@@ -285,13 +285,14 @@ function leadWith(theme: Theme, tone: HeroTone): Theme {
 }
 
 /**
- * HeroSection's full-width box: a solid band of the theme's deep colour (C12),
- * with everything in it reading on that colour (`.on-deep`: white text, muted
- * text, the brand mark colour for eyebrows, inverted buttons). `under` sits
- * along its bottom edge, the screen's full width. `pattern` and `tone` are
- * kept for older callers and no longer draw anything.
+ * HeroSection's full-width box, drawn as the theme's `hero` asks (C12):
+ * `blur` (the default) a soft blur of the theme's colours under the page
+ * colour; `plain` straight on the page; `card` a rounded card of the deep
+ * colour's darkest shade inside the page column; `band` a full-width band of
+ * the deep colour. In a card or band everything reads on it (`.on-deep`).
+ * `under` sits along its bottom edge, the screen's full width.
  */
-function HeroFrame({ pattern: _pattern, tone: _tone, size, align, pullUp, under, children, className, ...rest }: {
+function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, children, className, ...rest }: {
   pattern: BackdropPattern;
   tone?: HeroTone;
   size: "sm" | "md" | "lg";
@@ -301,13 +302,54 @@ function HeroFrame({ pattern: _pattern, tone: _tone, size, align, pullUp, under,
   children: ReactNode;
   className?: string;
 } & Omit<React.HTMLAttributes<HTMLDivElement>, "children" | "className">) {
+  const { theme } = useBrand();
+  // The page's current hero style: a look being edited shows before it's saved.
+  const style = useSyncExternalStore(
+    (on) => { addEventListener(HERO_EVENT, on); return () => removeEventListener(HERO_EVENT, on); },
+    () => heroStyleNow(fullTheme(theme).hero),
+    () => fullTheme(theme).hero);
+  const body = (card: boolean) => (
+    <div {...rest} className={cn("flex flex-col justify-end",
+      size === "sm" ? "min-h-[24dvh] gap-2 pt-10 pb-6 sm:min-h-[28dvh] sm:pt-14 sm:pb-8" : "gap-3 py-10 sm:py-14",
+      size === "lg" ? "min-h-[62dvh]" : size === "md" && "min-h-[34dvh]",
+      card && (size === "sm" ? "min-h-0 px-5 pt-8 pb-6 sm:min-h-0 sm:px-8 sm:pt-10" : "min-h-0 px-5 sm:px-8"),
+      align === "center" && "items-center text-center", className)}>
+      {children}
+    </div>
+  );
+  if (style === "card") {
+    return (
+      <FullBleed pad={false} className={cn("isolate", size === "sm" ? "mb-4 pt-2 sm:mb-6" : "mb-6 pt-2 sm:mb-8")}>
+        <div className={cn("on-deep hero-card overflow-hidden rounded-2xl", size === "lg" && "min-h-[56dvh] flex flex-col justify-end")}>{body(true)}</div>
+        {under}
+      </FullBleed>
+    );
+  }
+  if (style === "band" || style === "plain") {
+    return (
+      <FullBleed pad={false} className={cn("isolate", style === "band" && "on-deep", size === "sm" ? "mb-4 sm:mb-6" : "mb-6 sm:mb-8", pullUp && "-mt-6 sm:-mt-8")}>
+        {body(false)}
+        {under}
+      </FullBleed>
+    );
+  }
+  const look = backdropCss({ ...leadWith(theme, tone), backdrop: { pattern, base: "glow", intensity: 0.9, scale: 0.8 } });
+  // A wash of the leading colour, somewhere of its own per tone, so kinds of page read apart at a glance (L12).
+  const wash = `radial-gradient(55% 90% at ${WASH_AT[tone]}, ${washOf(themeHex(theme)[tone] ?? "#888888")}, transparent 72%)`;
   return (
-    <FullBleed pad={false} className={cn("on-deep isolate", size === "sm" ? "mb-4 sm:mb-6" : "mb-6 sm:mb-8", pullUp && "-mt-6 sm:-mt-8")}>
-      <div {...rest} className={cn("flex flex-col justify-end",
-        size === "sm" ? "min-h-[24dvh] gap-2 pt-10 pb-6 sm:min-h-[28dvh] sm:pt-14 sm:pb-8" : "gap-3 py-10 sm:py-14",
-        size === "lg" ? "min-h-[62dvh]" : size === "md" && "min-h-[34dvh]", align === "center" && "items-center text-center", className)}>
-        {children}
-      </div>
+    <FullBleed pad={false} className={cn("isolate", size === "sm" ? "mb-4 sm:mb-6" : "mb-2", pullUp && "-mt-6 sm:-mt-8")}>
+      {/* Always a blur: the layer is blurred and scaled up a little so its edges don't show, and it fades
+          out top and bottom (.fade-out, plus .fade-both when something sits above) into the page's backdrop. */}
+      {pattern !== "none" && (
+        <div aria-hidden="true" className={cn("fade-out pointer-events-none absolute inset-0 -z-10 overflow-hidden", !pullUp && "fade-both")}>
+          <div className="absolute -inset-16 blur-3xl saturate-150"
+            style={{ backgroundImage: `${wash}, ${look.image}`, backgroundSize: `100% 100%, ${look.size}`,
+              backgroundPosition: `0 0, ${look.position}`, backgroundRepeat: `no-repeat, ${look.repeat}` }} />
+          {/* The page colour over the blur, as much as this theme needs for its text to read on it (C8). */}
+          <div className="hero-scrim-blur absolute inset-0" />
+        </div>
+      )}
+      {body(false)}
       {under}
     </FullBleed>
   );

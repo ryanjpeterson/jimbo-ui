@@ -439,6 +439,26 @@
     --border: rgb(var(--c-on-deep) / 0.28);
     --ring: rgb(var(--c-deep-mark));
   }
+  /* The card hero (theme hero "card"): the same, on the deep colour's darkest
+     shade (night), whichever fill the theme's buttons use. */
+  .on-deep.hero-card {
+    background-color: rgb(var(--c-night));
+    color: #fff;
+    --foreground: #fff;
+    --muted-foreground: rgb(var(--c-on-night-muted));
+    --subtle-foreground: rgb(var(--c-on-night-muted));
+    --primary-ink: rgb(var(--c-night-mark));
+    --highlight-ink: rgb(var(--c-night-mark));
+    --support-ink: rgb(var(--c-night-mark));
+    --deep: #fff;
+    --deep-foreground: rgb(var(--c-night));
+    --deep-hover: rgb(255 255 255 / 0.85);
+    --secondary: rgb(255 255 255 / 0.14);
+    --secondary-foreground: #fff;
+    --muted: rgb(255 255 255 / 0.14);
+    --border: rgb(255 255 255 / 0.28);
+    --ring: rgb(var(--c-night-mark));
+  }
   /* Part of the page in another theme (ThemeScope): the theme's variables are
      set on the element, which repaints its own page colour and backdrop. */
   .theme-scope {

@@ -60,7 +60,7 @@ Everyday, Holidays, Countries, Provinces, Games, Brands and Sports categories
 (team, flag, game and company themes from real colours, via `scripts/template-from-colours.mjs`);
 backdrops in Abstract, Geo, Vintage and Texture groups; no brand colour white or grey;
 the page is a light, mid or dark neutral with a faint accent tint (theme colours on the nav, controls, data, badges and the backdrop);
-buttons, the active tab, the dock and heroes in a deep colour with white text (a solid hero band), the bright accent for small marks; coloured text in each colour's ink (4.5:1);
+buttons, the active tab and the dock in a deep colour with white text, heroes in a style the theme picks (blur, plain, card, band), the bright accent for small marks; body copy sans or mono, no overly wide faces; coloured text in each colour's ink (4.5:1);
 no logo — the brand is the app's name as header text (`HeaderTitle`), with a
 dot in the accent; the favicon is the only graphic (one motif shape in the
 accent on the page colour); a theme has up to four colours, often fewer —

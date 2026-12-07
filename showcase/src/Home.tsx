@@ -15,7 +15,7 @@ import { MapView } from "@/components/MapView";
 import { cn } from "@/lib/cn";
 import { StyleGuidePanel } from "@/routes/config/StyleGuidePanel";
 import { api } from "@/lib/api";
-import { applyTheme, BACKDROPS, FONTS, fullTheme, loadFonts, MOTIFS, type PageTone, type Theme } from "@/lib/theme";
+import { applyTheme, BACKDROPS, bodyFont, FONTS, fullTheme, loadFonts, MOTIFS, type PageTone, type Theme } from "@/lib/theme";
 import { ALL_FAMILIES, familyLook } from "@/lib/themes";
 import type { Brand } from "@/lib/useBrand";
 import { UpdatesDemo } from "./pages";
@@ -35,7 +35,7 @@ function randomLooks(n: number): Look[] {
     [families[k], families[j]] = [families[j]!, families[k]!];
   }
   const fonts = Object.keys(FONTS);
-  const bodyFonts = fonts.filter((k) => FONTS[k]!.group !== "Decorative");
+  const bodyFonts = fonts.filter((k) => bodyFont(FONTS[k]!));
   const patterns = BACKDROPS.filter((b) => b.key !== "none");
   return families.slice(0, n).map((f) => {
     const tone = pick(TONES), headings = pick(fonts), body = pick(bodyFonts), backdrop = pick(patterns), base = pick(BASES), motif = pick(MOTIFS);
@@ -153,9 +153,12 @@ function LookStepper() {
   }, [playing]);
   useEffect(() => { if (playing && left <= 0) goRef.current(1, false); }, [playing, left]);
 
+  // The saved look's hero and button choices (Colours tab) carry into every look it steps through.
+  const saved = useRef<Theme | null>(null);
   const go = (step: number, byHand = true) => {
     const n = i === null ? (step > 0 ? 0 : LOOKS.length - 1) : (i + step + LOOKS.length) % LOOKS.length;
-    const { theme } = LOOKS[n]!;
+    if (i === null) saved.current = qc.getQueryData<Brand>(["brand"])?.theme ?? null;
+    const theme: Theme = { ...LOOKS[n]!.theme, hero: saved.current?.hero, buttons: saved.current?.buttons };
     setI(n);
     setLeft(LOOK_SECONDS);
     if (byHand) setPlaying(false);
@@ -168,7 +171,7 @@ function LookStepper() {
   goRef.current = go;
   const useIt = async () => {
     if (i === null) return;
-    await api.setTheme(LOOKS[i]!.theme);
+    await api.setTheme({ ...LOOKS[i]!.theme, hero: saved.current?.hero, buttons: saved.current?.buttons });
     await qc.invalidateQueries({ queryKey: ["brand"] });
     setApplied(true);
     setPlaying(false);
