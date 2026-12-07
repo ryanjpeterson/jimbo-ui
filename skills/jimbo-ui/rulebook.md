@@ -27,6 +27,7 @@ How to use it:
 - **B4** Buttons are verbs; an ellipsis (*Add…*) means a sheet or choice follows. *§2*
 - **B5** Things are named the way the person names them, never by internal names. *§2*
 - **B6** **Body copy is sans or mono.** Serif and decorative faces are for headings only (`bodyFont`; a body font set to one falls back to Inter), and no overly wide face is offered. *§5*
+- **B7** **Headings in the display face use its own line height** (`leading-display`, from `FONTS[…].leading`), never a fixed `leading-[1.05]` or `leading-tight`: each face sits differently in its line box, and a clamped or truncated heading clips any descender outside it. *§5*
 
 ## C · Colour and contrast
 

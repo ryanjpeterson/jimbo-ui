@@ -321,6 +321,10 @@
     --font-display-weight: 800;
     --font-body-weight: 400;
     --font-display-tracking: -0.015em;
+    /* Headings' line height, per face (FONTS[…].leading): the least that keeps
+       ascenders and descenders inside the line box, so a clamped or truncated
+       heading never clips its y or g. Use it with leading-display. */
+    --font-display-leading: 1.09;
     --font-body-tracking: 0em;
     /* Type size: every text size is its usual size × --fs, which is the body
        size, or the headings size on .font-display (theme: fonts.bodySize / headingsSize). */
@@ -511,6 +515,13 @@
   ::selection { background: var(--primary); color: var(--primary-foreground); }
 }
 
+/* Line height for headings in the display face (set per font by the theme). */
+@utility leading-display {
+  /* --tw-leading too, as Tailwind's own leading-* do, so a responsive text size (sm:text-6xl) keeps it. */
+  --tw-leading: var(--font-display-leading);
+  line-height: var(--font-display-leading);
+}
+
 /* Headings: Archivo at a heavy weight with slightly tight tracking, on top of
    the font family Tailwind's own `font-display` sets. A utility (not a base
    rule) so `@apply font-display` in .h-page and .h-section brings the weight,
@@ -575,10 +586,10 @@
     @apply text-11 font-semibold uppercase tracking-[0.12em] text-subtle-foreground;
   }
   .h-page {
-    @apply font-display text-30 leading-[1.05] text-foreground sm:text-4xl;
+    @apply font-display text-30 leading-display text-foreground sm:text-4xl;
   }
   .h-section {
-    @apply font-display text-xl leading-tight text-foreground sm:text-22;
+    @apply font-display text-xl leading-display text-foreground sm:text-22;
   }
   .meta {
     @apply text-sm text-muted-foreground;

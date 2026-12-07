@@ -361,7 +361,7 @@ function HeroText({ eyebrow, title, children, actions, align }: {
   return (
     <>
       {eyebrow && <p className="eyebrow text-support-ink">{eyebrow}</p>}
-      <h1 className="line-clamp-3 break-words font-display text-40 leading-[1.02] text-foreground sm:text-6xl">{title}</h1>
+      <h1 className="line-clamp-3 break-words font-display text-40 leading-display text-foreground sm:text-6xl">{title}</h1>
       {children && <div className={cn("max-w-xl text-17 text-muted-foreground", align === "center" && "mx-auto")}>{children}</div>}
       {actions && <div className="controls mt-2">{actions}</div>}
     </>
@@ -682,7 +682,7 @@ function FeatureSlideView({ slide: s }: { slide: FeatureSlide }) {
             {s.stats.slice(0, 4).map((st) => (
               <div key={st.label} className="min-w-0">
                 <dt className="eyebrow truncate text-subtle-foreground">{st.label}</dt>
-                <dd className="mt-1 truncate whitespace-nowrap font-display text-2xl leading-tight text-foreground">{st.value}</dd>
+                <dd className="mt-1 truncate whitespace-nowrap font-display text-2xl leading-display text-foreground">{st.value}</dd>
               </div>
             ))}
           </dl>
@@ -695,7 +695,7 @@ function FeatureSlideView({ slide: s }: { slide: FeatureSlide }) {
 
 /** The title links too, for a tap; the button is the link keyboards and screen readers get. */
 function FeatureTitle({ slide: s }: { slide: FeatureSlide }) {
-  const h = <h2 className="line-clamp-3 break-words font-display text-40 leading-[1.02] text-foreground transition-colors group-hover/title:text-primary-ink sm:text-5xl">{s.title}</h2>;
+  const h = <h2 className="line-clamp-3 break-words font-display text-40 leading-display text-foreground transition-colors group-hover/title:text-primary-ink sm:text-5xl">{s.title}</h2>;
   return s.to ? <Link to={s.to} tabIndex={-1} aria-hidden="true" className="group/title">{h}</Link> : h;
 }
 
@@ -729,7 +729,7 @@ function FeatureCardsView({ slide: s, button }: { slide: FeatureSlide; button: R
           const body = (
             <>
               <p className={cn("eyebrow truncate", ct.text)}>{c.label}</p>
-              <p className="mt-1.5 line-clamp-2 break-words font-display text-xl leading-tight text-foreground sm:truncate sm:text-28">{c.value}</p>
+              <p className="mt-1.5 line-clamp-2 break-words font-display text-xl leading-display text-foreground sm:truncate sm:text-28">{c.value}</p>
               {c.sub && <p className="mt-0.5 truncate text-sm text-muted-foreground">{c.sub}</p>}
             </>
           );
@@ -785,7 +785,7 @@ export function PageHeader({ eyebrow, title, count, actions, back, lede, updated
 }) {
   const heading = (big: boolean) => (
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <h1 className={cn("min-w-0 line-clamp-2 break-words", big ? "font-display text-4xl leading-[1.05] text-foreground sm:text-5xl" : "h-page")}>
+      <h1 className={cn("min-w-0 line-clamp-2 break-words", big ? "font-display text-4xl leading-display text-foreground sm:text-5xl" : "h-page")}>
         {title}
         {count != null && count > 0 && (
           <span className={cn("ml-2 align-middle text-base font-body font-medium", big ? "text-muted-foreground" : "text-subtle-foreground")}>{count.toLocaleString()}</span>
@@ -1015,7 +1015,7 @@ export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, ba
         </div>
         <div className="min-w-0 flex-1">
           {eyebrow && <p className="eyebrow mb-1.5 text-muted-foreground">{eyebrow}</p>}
-          <h1 className="line-clamp-3 font-display text-28 leading-[1.05] text-foreground break-words sm:text-6xl">{title}</h1>
+          <h1 className="line-clamp-3 font-display text-28 leading-display text-foreground break-words sm:text-6xl">{title}</h1>
           {children && <div className="mt-2 line-clamp-3 space-y-0.5 break-words text-15 text-muted-foreground sm:mt-3 sm:text-lg">{children}</div>}
         </div>
       </div>
@@ -1095,7 +1095,7 @@ export function Part({ id, eyebrow, title, lede, tone = "support", action, first
             <span aria-hidden="true" className={cn(DOT[tone], "h-2 w-2 shrink-0")} />
             <span className="min-w-0 truncate">{eyebrow}</span>
           </p>
-          <h2 id={hid} className="line-clamp-2 break-words font-display text-3xl leading-tight text-foreground sm:text-4xl">{title}</h2>
+          <h2 id={hid} className="line-clamp-2 break-words font-display text-3xl leading-display text-foreground sm:text-4xl">{title}</h2>
         </div>
         {action && <div className="controls ml-auto max-w-full shrink-0 justify-end">{action}</div>}
       </div>
@@ -1223,7 +1223,7 @@ export function DateBlock({ date, showYear = false, approximate = false }: { dat
   return (
     <div className="flex w-[52px] shrink-0 flex-col items-center overflow-hidden rounded-xl border border-border bg-muted leading-none sm:w-14">
       <span className="bg-highlight text-highlight-foreground w-full py-[3px] text-center text-10 font-bold tracking-wider">{p.month}</span>
-      <span className="pt-1 font-display text-24 leading-[1.05] text-foreground sm:text-26">{approximate ? "~" : p.day}</span>
+      <span className="pt-1 font-display text-24 leading-display text-foreground sm:text-26">{approximate ? "~" : p.day}</span>
       <span className="pb-1.5 text-10.5 font-medium text-subtle-foreground">{showYear ? p.year : p.weekday}</span>
     </div>
   );
@@ -1683,7 +1683,7 @@ export function StatTile({ label, value, sub, accent = "muted", trend, to }: {
         {accent !== "muted" && <span aria-hidden="true" className={cn(DOT[accent], "h-2 w-2 shrink-0")} />}
         <span className="min-w-0 truncate">{label}</span>
       </p>
-      <p className={cn("truncate font-display text-32 leading-tight sm:text-4xl", col)}>
+      <p className={cn("truncate font-display text-32 leading-display sm:text-4xl", col)}>
         {typeof value === "number" ? value.toLocaleString() : value}
       </p>
       {trend && trend.length > 1 && <Sparkline values={trend} tone={accent === "muted" ? "accent" : accent} className="mt-3" />}

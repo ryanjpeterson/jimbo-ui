@@ -98,6 +98,8 @@ The short form of the rulebook; the numbered rules are in
   bar its fill (deep on light pages by default, or a deep gradient, C13) —
   all chosen on the Colours tab, never hard-coded; the bright accent is for small marks.
   Body copy is sans or mono; serif and decorative faces are headings only.
+  Display-face headings use `leading-display` (each face's own line height),
+  never a fixed leading.
 - No logo: the brand is the app's name as header text (`HeaderTitle`, display
   face, text colour, a dot in the accent — "jimbo.ui").
 - Two to four source colours: **accent** (primary: buttons, active states,

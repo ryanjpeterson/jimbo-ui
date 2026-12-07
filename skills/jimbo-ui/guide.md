@@ -905,7 +905,12 @@ with a weight and letter spacing (`Theme.fonts: { headings, body,
 headingsWeight, bodyWeight, headingsTracking, bodyTracking }`; defaults
 Archivo 800 at −0.015em and Inter 400 at 0). They're set as `--font-display`,
 `--font-body` and their `-weight` / `-tracking`, which `font-display`,
-`.h-page`, `.h-section` and the body read, so every page follows. The fonts
+`.h-page`, `.h-section` and the body read, so every page follows. Each
+font also carries its heading line height (`FONTS[…].leading`, set as
+`--font-display-leading`, used through `leading-display`): the least that
+keeps its ascenders and descenders inside the line box, measured from the
+face (1.0 for Bebas Neue up to 1.35 for Literata), so a clamped or
+truncated heading never cuts off its y or g (B7). The fonts
 (`FONTS` in `theme.ts`, by `group`):
 
 | Group | Fonts |
@@ -944,7 +949,7 @@ and body fonts.
 
 | Class | Size | Font | Use |
 | --- | --- | --- | --- |
-| `.h-page` | 30 → 36 px, line-height 1.05 | Archivo 800, tracking −0.015em | One per page, in `PageHeader` |
+| `.h-page` | 30 → 36 px, the face's line height (`leading-display`) | Archivo 800, tracking −0.015em | One per page, in `PageHeader` |
 | `.h-section` | 20 → 22 px | Archivo 800 | Section titles |
 | body | 15 px | Inter | Default text; row titles semibold |
 | `.meta` | 14 px | Inter, text-muted | Second lines, helper text |
@@ -2030,3 +2035,6 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
 - **Unreleased** — C13: the top bar takes the theme's fill (`Theme.nav`:
   auto — deep on light pages —, page, deep, gradient); the contrast check
   gains `bar`.
+- **Unreleased** — B7: headings take their face's own line height
+  (`FONTS[…].leading`, `--font-display-leading`, `leading-display`), so no
+  font's descenders clip.

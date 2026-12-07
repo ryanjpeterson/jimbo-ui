@@ -140,46 +140,48 @@ export type SavedTheme = { [K in "accent" | "background" | "highlight" | "suppor
  * novelty, and no overly wide faces (Unbounded, Syne, Space Mono and Libre
  * Baskerville were retired for that).
  */
-export type FontDef = { label: string; group: "Sans" | "Serif" | "Mono" | "Decorative"; css: string; google: string | null; weights: [number, number]; body?: false };
+export type FontDef = { label: string; group: "Sans" | "Serif" | "Mono" | "Decorative"; css: string; google: string | null; weights: [number, number];
+  /** Line height for headings in this face: the least that keeps every ascender and descender inside the line box (measured, +0.02), so clamped and truncated headings never clip. */
+  leading: number; body?: false };
 export const FONTS: Record<string, FontDef> = {
-  archivo:        { label: "Archivo", group: "Sans", css: "'Archivo', ui-sans-serif, system-ui, sans-serif", google: null, weights: [500, 900] },
-  inter:          { label: "Inter", group: "Sans", css: "'Inter', ui-sans-serif, system-ui, sans-serif", google: null, weights: [400, 700] },
-  "space-grotesk":{ label: "Space Grotesk", group: "Sans", css: "'Space Grotesk', ui-sans-serif, system-ui, sans-serif", google: "family=Space+Grotesk:wght@300..700", weights: [300, 700] },
-  "dm-sans":      { label: "DM Sans", group: "Sans", css: "'DM Sans', ui-sans-serif, system-ui, sans-serif", google: "family=DM+Sans:opsz,wght@9..40,300..900", weights: [300, 900] },
-  manrope:        { label: "Manrope", group: "Sans", css: "'Manrope', ui-sans-serif, system-ui, sans-serif", google: "family=Manrope:wght@300..800", weights: [300, 800] },
-  geist:          { label: "Geist", group: "Sans", css: "'Geist', ui-sans-serif, system-ui, sans-serif", google: "family=Geist:wght@300..900", weights: [300, 900] },
-  "plus-jakarta": { label: "Plus Jakarta", group: "Sans", css: "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif", google: "family=Plus+Jakarta+Sans:wght@300..800", weights: [300, 800] },
+  archivo:        { label: "Archivo", group: "Sans", css: "'Archivo', ui-sans-serif, system-ui, sans-serif", google: null, weights: [500, 900], leading: 1.09 },
+  inter:          { label: "Inter", group: "Sans", css: "'Inter', ui-sans-serif, system-ui, sans-serif", google: null, weights: [400, 700], leading: 1.19 },
+  "space-grotesk":{ label: "Space Grotesk", group: "Sans", css: "'Space Grotesk', ui-sans-serif, system-ui, sans-serif", google: "family=Space+Grotesk:wght@300..700", weights: [300, 700], leading: 1.12 },
+  "dm-sans":      { label: "DM Sans", group: "Sans", css: "'DM Sans', ui-sans-serif, system-ui, sans-serif", google: "family=DM+Sans:opsz,wght@9..40,300..900", weights: [300, 900], leading: 1.13 },
+  manrope:        { label: "Manrope", group: "Sans", css: "'Manrope', ui-sans-serif, system-ui, sans-serif", google: "family=Manrope:wght@300..800", weights: [300, 800], leading: 1.3 },
+  geist:          { label: "Geist", group: "Sans", css: "'Geist', ui-sans-serif, system-ui, sans-serif", google: "family=Geist:wght@300..900", weights: [300, 900], leading: 1.07 },
+  "plus-jakarta": { label: "Plus Jakarta", group: "Sans", css: "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif", google: "family=Plus+Jakarta+Sans:wght@300..800", weights: [300, 800], leading: 1.29 },
   // Avenir Next / Avenir where the device has them (Apple), Nunito Sans (the nearest Google font) elsewhere.
-  avenir:         { label: "Avenir", group: "Sans", css: "'Avenir Next', 'Avenir', 'Nunito Sans', ui-sans-serif, system-ui, sans-serif", google: "family=Nunito+Sans:wght@300..900", weights: [300, 900] },
-  "fira-sans":    { label: "Fira Sans", group: "Sans", css: "'Fira Sans', ui-sans-serif, system-ui, sans-serif", google: "family=Fira+Sans:wght@300;400;500;600;700;800", weights: [300, 800] },
-  figtree:        { label: "Figtree", group: "Sans", css: "'Figtree', ui-sans-serif, system-ui, sans-serif", google: "family=Figtree:wght@300..900", weights: [300, 900] },
-  newsreader:     { label: "Newsreader", group: "Serif", css: "'Newsreader', ui-serif, Georgia, serif", google: "family=Newsreader:opsz,wght@6..72,300..800", weights: [300, 800] },
-  "source-serif": { label: "Source Serif", group: "Serif", css: "'Source Serif 4', ui-serif, Georgia, serif", google: "family=Source+Serif+4:opsz,wght@8..60,300..900", weights: [300, 900] },
-  playfair:       { label: "Playfair", group: "Serif", css: "'Playfair Display', ui-serif, Georgia, serif", google: "family=Playfair+Display:wght@400..900", weights: [400, 900] },
-  "eb-garamond":  { label: "EB Garamond", group: "Serif", css: "'EB Garamond', ui-serif, Georgia, serif", google: "family=EB+Garamond:wght@400..800", weights: [400, 800] },
-  literata:       { label: "Literata", group: "Serif", css: "'Literata', ui-serif, Georgia, serif", google: "family=Literata:opsz,wght@7..72,300..900", weights: [300, 900] },
-  "crimson-pro":  { label: "Crimson Pro", group: "Serif", css: "'Crimson Pro', ui-serif, Georgia, serif", google: "family=Crimson+Pro:wght@200..900", weights: [300, 900] },
-  "instrument-serif": { label: "Instrument Serif", group: "Serif", css: "'Instrument Serif', ui-serif, Georgia, serif", google: "family=Instrument+Serif", weights: [400, 400], body: false },
-  lora:           { label: "Lora", group: "Serif", css: "'Lora', ui-serif, Georgia, serif", google: "family=Lora:wght@400..700", weights: [400, 700] },
-  "dm-serif":     { label: "DM Serif", group: "Serif", css: "'DM Serif Display', ui-serif, Georgia, serif", google: "family=DM+Serif+Display", weights: [400, 400], body: false },
-  "jetbrains-mono": { label: "JetBrains Mono", group: "Mono", css: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace", google: "family=JetBrains+Mono:wght@300..800", weights: [300, 800] },
-  "ibm-plex-mono":{ label: "IBM Plex Mono", group: "Mono", css: "'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace", google: "family=IBM+Plex+Mono:wght@300;400;500;600;700", weights: [300, 700] },
-  "geist-mono":   { label: "Geist Mono", group: "Mono", css: "'Geist Mono', ui-monospace, SFMono-Regular, monospace", google: "family=Geist+Mono:wght@300..900", weights: [300, 900] },
-  "fira-code":    { label: "Fira Code", group: "Mono", css: "'Fira Code', ui-monospace, SFMono-Regular, monospace", google: "family=Fira+Code:wght@300..700", weights: [300, 700] },
-  "roboto-mono":  { label: "Roboto Mono", group: "Mono", css: "'Roboto Mono', ui-monospace, SFMono-Regular, monospace", google: "family=Roboto+Mono:wght@300..700", weights: [300, 700] },
-  "source-code":  { label: "Source Code", group: "Mono", css: "'Source Code Pro', ui-monospace, SFMono-Regular, monospace", google: "family=Source+Code+Pro:wght@300..900", weights: [300, 900] },
-  "dm-mono":      { label: "DM Mono", group: "Mono", css: "'DM Mono', ui-monospace, SFMono-Regular, monospace", google: "family=DM+Mono:wght@300;400;500", weights: [300, 500] },
-  "red-hat-mono": { label: "Red Hat Mono", group: "Mono", css: "'Red Hat Mono', ui-monospace, SFMono-Regular, monospace", google: "family=Red+Hat+Mono:wght@300..700", weights: [300, 700] },
-  inconsolata:    { label: "Inconsolata", group: "Mono", css: "'Inconsolata', ui-monospace, SFMono-Regular, monospace", google: "family=Inconsolata:wght@300..900", weights: [300, 900] },
-  "old-english":  { label: "Old English", group: "Decorative", css: "'UnifrakturCook', serif", google: "family=UnifrakturCook:wght@700", weights: [700, 700], body: false },
-  "old-german":   { label: "Old German", group: "Decorative", css: "'UnifrakturMaguntia', serif", google: "family=UnifrakturMaguntia", weights: [400, 400], body: false },
-  gothic:         { label: "Gothic", group: "Decorative", css: "'Grenze Gotisch', serif", google: "family=Grenze+Gotisch:wght@300..900", weights: [300, 900], body: false },
-  pirate:         { label: "Pirate", group: "Decorative", css: "'Pirata One', serif", google: "family=Pirata+One", weights: [400, 400], body: false },
-  bebas:          { label: "Bebas Neue", group: "Decorative", css: "'Bebas Neue', ui-sans-serif, system-ui, sans-serif", google: "family=Bebas+Neue", weights: [400, 400], body: false },
-  typewriter:     { label: "Typewriter", group: "Decorative", css: "'Special Elite', ui-monospace, monospace", google: "family=Special+Elite", weights: [400, 400], body: false },
-  "old-print":    { label: "Old print", group: "Decorative", css: "'IM Fell English', ui-serif, Georgia, serif", google: "family=IM+Fell+English", weights: [400, 400], body: false },
-  anton:          { label: "Anton", group: "Decorative", css: "'Anton', ui-sans-serif, system-ui, sans-serif", google: "family=Anton", weights: [400, 400], body: false },
-  oswald:         { label: "Oswald", group: "Decorative", css: "'Oswald', ui-sans-serif, system-ui, sans-serif", google: "family=Oswald:wght@300..700", weights: [300, 700], body: false },
+  avenir:         { label: "Avenir", group: "Sans", css: "'Avenir Next', 'Avenir', 'Nunito Sans', ui-sans-serif, system-ui, sans-serif", google: "family=Nunito+Sans:wght@300..900", weights: [300, 900], leading: 1.14 },
+  "fira-sans":    { label: "Fira Sans", group: "Sans", css: "'Fira Sans', ui-sans-serif, system-ui, sans-serif", google: "family=Fira+Sans:wght@300;400;500;600;700;800", weights: [300, 800], leading: 1.15 },
+  figtree:        { label: "Figtree", group: "Sans", css: "'Figtree', ui-sans-serif, system-ui, sans-serif", google: "family=Figtree:wght@300..900", weights: [300, 900], leading: 1.15 },
+  newsreader:     { label: "Newsreader", group: "Serif", css: "'Newsreader', ui-serif, Georgia, serif", google: "family=Newsreader:opsz,wght@6..72,300..800", weights: [300, 800], leading: 1.04 },
+  "source-serif": { label: "Source Serif", group: "Serif", css: "'Source Serif 4', ui-serif, Georgia, serif", google: "family=Source+Serif+4:opsz,wght@8..60,300..900", weights: [300, 900], leading: 1.21 },
+  playfair:       { label: "Playfair", group: "Serif", css: "'Playfair Display', ui-serif, Georgia, serif", google: "family=Playfair+Display:wght@400..900", weights: [400, 900], leading: 1.23 },
+  "eb-garamond":  { label: "EB Garamond", group: "Serif", css: "'EB Garamond', ui-serif, Georgia, serif", google: "family=EB+Garamond:wght@400..800", weights: [400, 800], leading: 1.31 },
+  literata:       { label: "Literata", group: "Serif", css: "'Literata', ui-serif, Georgia, serif", google: "family=Literata:opsz,wght@7..72,300..900", weights: [300, 900], leading: 1.35 },
+  "crimson-pro":  { label: "Crimson Pro", group: "Serif", css: "'Crimson Pro', ui-serif, Georgia, serif", google: "family=Crimson+Pro:wght@200..900", weights: [300, 900], leading: 1.16 },
+  "instrument-serif": { label: "Instrument Serif", group: "Serif", css: "'Instrument Serif', ui-serif, Georgia, serif", google: "family=Instrument+Serif", weights: [400, 400], leading: 1.14, body: false },
+  lora:           { label: "Lora", group: "Serif", css: "'Lora', ui-serif, Georgia, serif", google: "family=Lora:wght@400..700", weights: [400, 700], leading: 1.31 },
+  "dm-serif":     { label: "DM Serif", group: "Serif", css: "'DM Serif Display', ui-serif, Georgia, serif", google: "family=DM+Serif+Display", weights: [400, 400], leading: 1.2, body: false },
+  "jetbrains-mono": { label: "JetBrains Mono", group: "Mono", css: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace", google: "family=JetBrains+Mono:wght@300..800", weights: [300, 800], leading: 1.11 },
+  "ibm-plex-mono":{ label: "IBM Plex Mono", group: "Mono", css: "'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace", google: "family=IBM+Plex+Mono:wght@300;400;500;600;700", weights: [300, 700], leading: 1.2 },
+  "geist-mono":   { label: "Geist Mono", group: "Mono", css: "'Geist Mono', ui-monospace, SFMono-Regular, monospace", google: "family=Geist+Mono:wght@300..900", weights: [300, 900], leading: 1.07 },
+  "fira-code":    { label: "Fira Code", group: "Mono", css: "'Fira Code', ui-monospace, SFMono-Regular, monospace", google: "family=Fira+Code:wght@300..700", weights: [300, 700], leading: 1.14 },
+  "roboto-mono":  { label: "Roboto Mono", group: "Mono", css: "'Roboto Mono', ui-monospace, SFMono-Regular, monospace", google: "family=Roboto+Mono:wght@300..700", weights: [300, 700], leading: 1.23 },
+  "source-code":  { label: "Source Code", group: "Mono", css: "'Source Code Pro', ui-monospace, SFMono-Regular, monospace", google: "family=Source+Code+Pro:wght@300..900", weights: [300, 900], leading: 1.15 },
+  "dm-mono":      { label: "DM Mono", group: "Mono", css: "'DM Mono', ui-monospace, SFMono-Regular, monospace", google: "family=DM+Mono:wght@300;400;500", weights: [300, 500], leading: 1.17 },
+  "red-hat-mono": { label: "Red Hat Mono", group: "Mono", css: "'Red Hat Mono', ui-monospace, SFMono-Regular, monospace", google: "family=Red+Hat+Mono:wght@300..700", weights: [300, 700], leading: 1.18 },
+  inconsolata:    { label: "Inconsolata", group: "Mono", css: "'Inconsolata', ui-monospace, SFMono-Regular, monospace", google: "family=Inconsolata:wght@300..900", weights: [300, 900], leading: 1.06 },
+  "old-english":  { label: "Old English", group: "Decorative", css: "'UnifrakturCook', serif", google: "family=UnifrakturCook:wght@700", weights: [700, 700], leading: 1.16, body: false },
+  "old-german":   { label: "Old German", group: "Decorative", css: "'UnifrakturMaguntia', serif", google: "family=UnifrakturMaguntia", weights: [400, 400], leading: 1.04, body: false },
+  gothic:         { label: "Gothic", group: "Decorative", css: "'Grenze Gotisch', serif", google: "family=Grenze+Gotisch:wght@300..900", weights: [300, 900], leading: 1.14, body: false },
+  pirate:         { label: "Pirate", group: "Decorative", css: "'Pirata One', serif", google: "family=Pirata+One", weights: [400, 400], leading: 1.12, body: false },
+  bebas:          { label: "Bebas Neue", group: "Decorative", css: "'Bebas Neue', ui-sans-serif, system-ui, sans-serif", google: "family=Bebas+Neue", weights: [400, 400], leading: 1, body: false },
+  typewriter:     { label: "Typewriter", group: "Decorative", css: "'Special Elite', ui-monospace, monospace", google: "family=Special+Elite", weights: [400, 400], leading: 1.03, body: false },
+  "old-print":    { label: "Old print", group: "Decorative", css: "'IM Fell English', ui-serif, Georgia, serif", google: "family=IM+Fell+English", weights: [400, 400], leading: 1.14, body: false },
+  anton:          { label: "Anton", group: "Decorative", css: "'Anton', ui-sans-serif, system-ui, sans-serif", google: "family=Anton", weights: [400, 400], leading: 1.13, body: false },
+  oswald:         { label: "Oswald", group: "Decorative", css: "'Oswald', ui-sans-serif, system-ui, sans-serif", google: "family=Oswald:wght@300..700", weights: [300, 700], leading: 1.32, body: false },
 };
 export const FONT_GROUPS = ["Sans", "Serif", "Mono", "Decorative"] as const;
 
@@ -1977,6 +1979,7 @@ export function tokensCss(theme: Theme): string {
   if (f.headingsWeight !== 800) lines.push(`  --font-display-weight: ${f.headingsWeight};`);
   if (f.bodyWeight !== 400) lines.push(`  --font-body-weight: ${f.bodyWeight};`);
   if (f.headingsTracking !== -0.015) lines.push(`  --font-display-tracking: ${f.headingsTracking}em;`);
+  if (f.headings !== "archivo") lines.push(`  --font-display-leading: ${FONTS[f.headings!]!.leading};`);
   if (f.bodyTracking !== 0) lines.push(`  --font-body-tracking: ${f.bodyTracking}em;`);
   if (f.headingsSize !== 1) lines.push(`  --font-display-size: ${f.headingsSize};`);
   if (f.bodySize !== 1) lines.push(`  --font-body-size: ${f.bodySize};`);
@@ -2067,6 +2070,7 @@ export function themeVars(theme: Theme): Record<string, string> {
   vars["--font-display-weight"] = String(f.headingsWeight);
   vars["--font-body-weight"] = String(f.bodyWeight);
   vars["--font-display-tracking"] = `${f.headingsTracking}em`;
+  vars["--font-display-leading"] = String(FONTS[f.headings!]!.leading);
   vars["--font-body-tracking"] = `${f.bodyTracking}em`;
   vars["--font-display-size"] = String(f.headingsSize);
   vars["--font-body-size"] = String(f.bodySize);

@@ -97,7 +97,7 @@ export function JimboUpdates({ releases, current = JIMBO_UI.version, uses = JIMB
             {u.newer.length === 1 ? "1 release" : `${u.newer.length} releases`} behind · {u.breaking ? "needs code changes" : "drop-in"}
           </span>
         </div>
-        <p className="font-display text-2xl leading-tight">jimbo-ui {u.latest} is out</p>
+        <p className="font-display text-2xl leading-display">jimbo-ui {u.latest} is out</p>
         <p className="text-sm text-muted-foreground">
           This app is on {current}. Updating is a change to the app's code: ask for it in the app's Claude session with
           {" "}<q className="text-foreground">{UPDATE_REQUEST}</q>
