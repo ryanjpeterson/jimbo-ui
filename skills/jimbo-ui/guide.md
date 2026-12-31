@@ -1150,7 +1150,13 @@ and body fonts.
   (`max-w-[40%]`) so it can't squeeze the name away. Where the whole text is the
   point (a job's current item or a failure's reason in a `JobTile`), it
   wraps (`break-words`) instead of being cut.
-- **Touch targets ≥ 44 px** (`h-control` on phones), rows ≥ 76 px (`py-3.5`), each divided from the next by an etched line.
+- **Touch targets ≥ 44 px** (`h-control` on phones), rows ≥ 64 px on phones and 76 px from `sm`, each divided from the next by an etched line.
+- **Phones are compact (L15).** The first screen belongs to the page's own
+  content. Headers have no minimum height below `sm`, `Lede` is one line that
+  opens on a tap (plain text only; one holding links stays whole), cards pad
+  12 px and sit 8 px apart, and `StatTile`, `LinkCard` and `MediaCard` step
+  their type down one size. Ways into other pages go in a `CardGrid`: two
+  across, eyebrow and title only. From `sm` up everything is as it was.
 - **One control height.** Buttons, fields, selects, `Tabs`, `ViewSwitch`,
   `PillTabs` and `RangeField` tracks are all `h-control` — 44 px on phones,
   40 px from `sm` (`--control-h`); `h-control-sm` (36/32 px) is the
@@ -1301,9 +1307,10 @@ them as they are (J2, J3).
 | `EntityRow` | A named thing with an avatar (a person, a place); `avatarText` puts a short code or number in the placeholder avatar instead of initials. A picture that fails to load falls back to the placeholder (`useImageOrFallback`), never a broken image — as in `MediaCard`, `EventRow` and `Hero` |
 | `TrackRow` | One item of a numbered list (a track in a playlist, a step, a ranked entry): its position, an optional cover thumb (`imageUrl`; `null` or a failed picture shows the initials circle) or `mark` (a `SectionMark`, a status dot), the title (a link with `to`) and a subtitle, short trailing `facts` (under the subtitle on phones), and a `detail` that opens and closes in place below the row with a ghost button (`showLabel` / `hideLabel`, `aria-expanded`) — why it's here, its notes. For a row that only links, `EntityRow` or `EventRow` |
 | `DateBlock` | A tear-off calendar ticket (52 px wide, 12 px radius, `surface-2`): the month on a solid highlight band, the day big below, then the year or weekday |
-| `MediaCard` + `MediaGrid` | Image-led grid card (`aspect="portrait"` for posters), always in a `MediaGrid`, whose `size` sets the card size: `sm` (three across on phones, up to six wide, smaller type: covers, a big collection to scan), `md` (two, up to four; the default) or `lg` (one, up to three: a few things to feature). The desktop count follows the app-wide setting or `columns` (L13) |
+| `MediaCard` + `MediaGrid` | Image-led grid card (`aspect="portrait"` for posters), always in a `MediaGrid`, whose `size` sets the card size: `sm` (three across on phones, up to six wide, smaller type: covers, a big collection to scan), `md` (two, up to four; the default) or `lg` (one, up to three: a few things to feature). The desktop count follows the app-wide setting or `columns` (L13); `phone={3}` puts three across on phones at any size (covers people know at a glance) |
 | `ScrollingLine` | One line that never wraps: an ellipsis, and the rest scrolls into view while its card (the nearest `group`) is hovered or focused. `MediaCard`'s title and sub line; any card's line that has to stay one line |
 | `LinkCard` | A card that navigates (eyebrow / title / sub); `accent` for the one to notice |
+| `CardGrid` | `LinkCard`s side by side (L15): small tiles two across on phones, eyebrow and title only; whole again from `sm`, `count` 2 or 3 from `lg`. For sections or charts side by side, `Columns` |
 | `StatTile` / `StatGrid` | Headline numbers (`accent="accent"` / `"highlight"` / `"support"`: the number in that colour, an 8 px dot by the label and a soft pool of it in the corner); `trend` adds a `Sparkline` of recent values under the number; `to` makes the whole tile one link (N4) |
 | `Sparkline` | A small trend with no axes: a 2 px line in the subtle text colour, the latest point as a dot in the tone |
 | `TrendChart` | Change over time: one to three lines over the same labels, one y-axis. One series gets a 10% wash; tap, drag, hover or arrow-key to move the crosshair, and the readout above shows the values there (latest by default) and names each series |
@@ -1311,7 +1318,7 @@ them as they are (J2, J3).
 | `ThemeDots` | The motif: the theme's three colours as flat 8 px shapes side by side (4 px apart) — circles, or the theme's `motif` shape. In empty states and brand moments — never above a page title |
 | `RankedList` | Top-N lists with counts (grouped: 1,234) |
 | `Timeline` | Milestones in order along a vertical line, in `groups` (a year, a month, a phase; `label` optional). Each milestone is a card beside the line: a `when` line (the date and what kind of milestone it is), title (two lines), `body` (three), `meta` (one), an optional `badge`. Its 10 px dot sits on the line, outside the card (S3, S4), in a `tone` — `accent`, `highlight`, `support` or `muted`, one per kind — which the `when` line names too, so colour is never the only cue. With `to` the whole card is the one tap target (K7); `action` puts one small button under the card, outside its link |
-| `Part` + `Lede` | A part of a long page, bigger than a `Section`: a rule above (none with `first`), an eyebrow with an 8 px dot in its `tone`, a big heading, at most one `action`, an optional `lede`, then its sections. `Lede` is the muted reading-width line on its own; `UpdatedLine` and `timeAgo` the freshness line |
+| `Part` + `Lede` | A part of a long page, bigger than a `Section`: a rule above (none with `first`), an eyebrow with an 8 px dot in its `tone`, a big heading, at most one `action`, an optional `lede`, then its sections. `Lede` is the muted reading-width line on its own (on phones one line, a tap opens the rest); `UpdatedLine` and `timeAgo` the freshness line |
 | `Heatmap` | A calendar heatmap: a square per day, a column per week (Monday at the top), five solid steps of the accent's shades by percentile. `days` ({ date, value }, oldest first), `unit`, `to(date)` for days with something; `trim` (default) leaves off the earliest weeks on narrow screens, off wraps them onto more blocks (L3); `steps` fixes the three thresholds when they're decided elsewhere (a server's levels), `keyLabels` names each of the five shades in the key; each day carries `data-level` |
 | `CodeBlock` | Text to copy as it is (a command, a config line) in monospace, wrapped, on the field surface, with Copy beside it ("Copied" for two seconds); `prominent` makes Copy primary, `onCopy(ok)` lets the page toast |
 | `SearchField`, `SelectField` | Search and single-choice filters (select on phones) |
@@ -2046,3 +2053,6 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   self-changing content and quiets live regions, text never inherits a
   host's colour (`tests/host.spec.ts`). Deep and bar marks step the accent
   instead of falling back to white.
+- **Unreleased** — L15: phones are compact (`CardGrid`, `MediaGrid phone`,
+  a one-line `Lede`, shorter headers, 64 px rows below `sm`, smaller tiles
+  and gaps). L5 spells out eyebrows, toggles and ranked rows.

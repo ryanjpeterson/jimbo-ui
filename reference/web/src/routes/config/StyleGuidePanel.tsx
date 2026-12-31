@@ -19,7 +19,7 @@ import { HeaderTitle } from "@/components/HeaderTitle";
 import { ColorPicker } from "@/components/ColorPicker";
 import {
   Autocomplete, Chevron, Columns, ColumnsPicker, FloatingBar, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, FeatureCarousel,
-  LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager, PillTabs, RankedList, SearchField, Section, SelectField, ShareSliders, Sheet, Sparkline, StatGrid, StatTile,
+  CardGrid, LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager, PillTabs, RankedList, SearchField, Section, SelectField, ShareSliders, Sheet, Sparkline, StatGrid, StatTile,
   Tabs, ThemeDots, Timeline, TrackRow, TrendChart, useGridColumns, useListLayout, ViewSwitch, SectionMark, SECTION_MARK, CodeBlock, Heatmap, Lede, Part, type SectionId as SectionColour, type Tone,
 } from "@/components/ui/kit";
 import { ConditionGroup, DateField, FileDrop, TextArea, TextField, type ConditionKind } from "@/components/ui/forms";
@@ -410,6 +410,13 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
         </Section>
         <LinkCard to="/jimbo-ui?tab=style" eyebrow="LinkCard" title="A card that goes somewhere" sub="Eyebrow, title, sub line" accent />
         <LinkCard size="sm" to="/jimbo-ui?tab=style" eyebrow="size=sm" title="A quick way in" sub="Tighter, for a row of them" />
+        <Section title="CardGrid" plain>
+          <CardGrid>
+            {["Bookings", "Members", "Rooms", "Reports"].map((t, i) => (
+              <LinkCard key={t} size="sm" to="/jimbo-ui?tab=style" eyebrow={`${(i + 1) * 12} items`} title={t} sub="Two across on phones, without this line" accent={i === 0} />
+            ))}
+          </CardGrid>
+        </Section>
         <Section title="Section" count={3}>
           <p className="p-4 text-sm text-muted-foreground">A titled card for a block of related content.</p>
         </Section>
