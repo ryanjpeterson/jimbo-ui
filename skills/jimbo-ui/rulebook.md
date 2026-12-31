@@ -69,6 +69,8 @@ How to use it:
 - **K7** A row has one tap target, plus at most one 44 px icon button or `Menu`. *§8*
 - **K8** Several choices from a short fixed set are a `ToggleGrid`; one of 2–4 views is `Tabs`; many options on phones a `SelectField`. *§9*
 - **K9** No native colour inputs; no browser alerts except as a last-resort error. *§12*
+- **K10** **Two actions show, the rest go under ⋯.** A page header, section or hero shows at most two labelled controls: the main action, and the one other thing people change most. Everything else (sort, view, columns, rename, related pages, delete) is in one ⋯ `Menu` at the end of the row, grouped under `{ heading }`s once it holds more than one kind of thing, with `current` ticking the choice that is on and `danger` items last after a `"divider"`. Icon buttons (a +, the ⋯) don't count toward the two. A filter bar (`.control-grid`) is content, not actions, and stays in view. *§6*
+- **K11** **Actions that drop below their heading start at the left**, under its first letter, never pushed to the right edge. The kit's headers do this. *§6*
 
 ## L · Layout
 

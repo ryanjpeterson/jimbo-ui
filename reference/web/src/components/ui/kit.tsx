@@ -794,7 +794,7 @@ export function PageHeader({ eyebrow, title, count, actions, back, lede, updated
           <span className={cn("ml-2 align-middle text-base font-body font-medium", big ? "text-muted-foreground" : "text-subtle-foreground")}>{count.toLocaleString()}</span>
         )}
       </h1>
-      {actions && <div className="controls max-w-full shrink-0 justify-end">{actions}</div>}
+      {actions && <div className="controls max-w-full shrink-0">{actions}</div>}
     </div>
   );
   if (plain) {
@@ -1072,7 +1072,7 @@ export function Section({ title, count, action, children, flush = false, plain =
               {count != null && <span className="ml-2 text-sm font-body font-medium text-subtle-foreground">{count.toLocaleString()}</span>}
             </h2>
           )}
-          {action && <div className="controls ml-auto max-w-full shrink-0 justify-end">{action}</div>}
+          {action && <div className="controls max-w-full shrink-0">{action}</div>}
         </div>
       )}
       {plain ? children : <Card className={cn("flex-1 gap-0 py-0", flush ? "overflow-hidden" : "p-3 sm:p-5")}>{children}</Card>}
@@ -1113,7 +1113,7 @@ export function Part({ id, eyebrow, title, lede, tone = "support", action, first
           </p>
           <h2 id={hid} title={fullTitle(title)} className="line-clamp-2 break-words font-display text-3xl leading-display text-foreground sm:text-4xl">{title}</h2>
         </div>
-        {action && <div className="controls ml-auto max-w-full shrink-0 justify-end">{action}</div>}
+        {action && <div className="controls max-w-full shrink-0">{action}</div>}
       </div>
       {lede && <Lede className="-mt-3">{lede}</Lede>}
       {children}

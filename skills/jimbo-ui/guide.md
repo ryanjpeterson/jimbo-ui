@@ -1182,8 +1182,23 @@ and body fonts.
   `DropdownButton`: the field's surface and border, its current value (or
   a muted label and the value), and a down arrow that turns while open.
   Never a plain or ghost button, never a bare "Or…". A choice that applies
-  at once can be a `SelectField`. The ⋯ `MoreButton` stays for a row's own
-  actions.
+  at once can be a `SelectField`. The ⋯ `MoreButton` is for a thing's own
+  actions: a row's, or a page's or section's spare options (K10).
+- **Two actions show, the rest go under ⋯ (K10).** A header with a row of
+  buttons and selects reads as a toolbar and wraps to three lines on a
+  phone. Keep the main action and the one other control people change most;
+  put the rest in a single ⋯ `Menu`, last in the row. Group it with
+  `{ heading: "Order" }`, `{ heading: "View" }`, `{ heading: "This list" }`
+  as soon as it mixes kinds of thing. Choices that were a select or tabs
+  become items with `current` on the one in use, so the menu shows the
+  state as well as changing it. Say what's on somewhere in the page too
+  ("Newest first" in the lede or the count) when it changes what's shown.
+  Delete goes last, after a `"divider"`, as `danger`. A + and the ⋯ are
+  icon buttons and don't count. Filter bars are content and stay in view.
+- **Actions that wrap start at the left (K11).** When a phone is too narrow
+  for a heading and its actions side by side, the actions drop below and
+  line up with the heading's first letter. `PageHeader`, `Section` and
+  `Part` do this; on one line they stay at the right edge.
 
 ### Layers (z-index)
 
@@ -2056,3 +2071,6 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
 - **Unreleased** — L15: phones are compact (`CardGrid`, `MediaGrid phone`,
   a one-line `Lede`, shorter headers, 64 px rows below `sm`, smaller tiles
   and gaps). L5 spells out eyebrows, toggles and ranked rows.
+- **Unreleased** — K10: at most two labelled actions in a header, the rest
+  under one ⋯ `Menu` in sections. K11: actions that drop below their
+  heading start at the left (`PageHeader`, `Section`, `Part`).
