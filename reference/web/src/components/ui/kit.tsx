@@ -313,8 +313,8 @@ function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, child
     () => fullTheme(theme).hero);
   const body = (card: boolean) => (
     <div {...rest} className={cn("flex flex-col justify-end",
-      size === "sm" ? "min-h-[24dvh] gap-2 pt-10 pb-6 sm:min-h-[28dvh] sm:pt-14 sm:pb-8" : "gap-3 py-10 sm:py-14",
-      size === "lg" ? "min-h-[62dvh]" : size === "md" && "min-h-[34dvh]",
+      size === "sm" ? "gap-1 pt-9 pb-3 sm:min-h-[28dvh] sm:gap-2 sm:pt-14 sm:pb-8" : "gap-3 pt-9 pb-4 sm:py-14",
+      size === "lg" ? "min-h-[62dvh]" : size === "md" && "sm:min-h-[34dvh]",
       card && (size === "sm" ? "min-h-0 px-5 pt-8 pb-6 sm:min-h-0 sm:px-8 sm:pt-10" : "min-h-0 px-5 sm:px-8"),
       align === "center" && "items-center text-center", className)}>
       {children}
@@ -330,7 +330,7 @@ function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, child
   }
   if (style === "band" || style === "plain") {
     return (
-      <FullBleed pad={false} className={cn("isolate", style === "band" && "on-deep", size === "sm" ? "mb-4 sm:mb-6" : "mb-6 sm:mb-8", pullUp && "-mt-6 sm:-mt-8")}>
+      <FullBleed pad={false} className={cn("isolate", style === "band" && "on-deep", size === "sm" ? "mb-1 sm:mb-6" : "mb-6 sm:mb-8", pullUp && "-mt-6 sm:-mt-8")}>
         {body(false)}
         {under}
       </FullBleed>
@@ -340,7 +340,7 @@ function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, child
   // A wash of the leading colour, somewhere of its own per tone, so kinds of page read apart at a glance (L12).
   const wash = `radial-gradient(55% 90% at ${WASH_AT[tone]}, ${washOf(themeHex(theme)[tone] ?? "#888888")}, transparent 72%)`;
   return (
-    <FullBleed pad={false} className={cn("isolate", size === "sm" ? "mb-4 sm:mb-6" : "mb-2", pullUp && "-mt-6 sm:-mt-8")}>
+    <FullBleed pad={false} className={cn("isolate", size === "sm" ? "mb-1 sm:mb-6" : "mb-2", pullUp && "-mt-6 sm:-mt-8")}>
       {/* Always a blur: the layer is blurred and scaled up a little so its edges don't show, and it fades
           out top and bottom (.fade-out, plus .fade-both when something sits above) into the page's backdrop. */}
       {pattern !== "none" && (
@@ -363,7 +363,7 @@ function HeroText({ eyebrow, title, children, actions, align }: {
 }) {
   return (
     <>
-      {eyebrow && <p className="eyebrow text-support-ink">{eyebrow}</p>}
+      {eyebrow && <p className="eyebrow truncate text-support-ink">{eyebrow}</p>}
       <h1 title={fullTitle(title)} className="line-clamp-3 break-words font-display text-40 leading-display text-foreground sm:text-6xl">{title}</h1>
       {children && <div className={cn("max-w-xl text-17 text-muted-foreground", align === "center" && "mx-auto")}>{children}</div>}
       {actions && <div className="controls mt-2">{actions}</div>}
@@ -788,7 +788,7 @@ export function PageHeader({ eyebrow, title, count, actions, back, lede, updated
 }) {
   const heading = (big: boolean) => (
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <h1 title={fullTitle(title)} className={cn("min-w-0 line-clamp-2 break-words", big ? "font-display text-4xl leading-display text-foreground sm:text-5xl" : "h-page")}>
+      <h1 title={fullTitle(title)} className={cn("min-w-0 line-clamp-2 break-words", big ? "font-display text-3xl leading-display text-foreground sm:text-5xl" : "h-page")}>
         {title}
         {count != null && count > 0 && (
           <span className={cn("ml-2 align-middle text-base font-body font-medium", big ? "text-muted-foreground" : "text-subtle-foreground")}>{count.toLocaleString()}</span>
@@ -801,7 +801,7 @@ export function PageHeader({ eyebrow, title, count, actions, back, lede, updated
     return (
       <header className={cn("mb-5 sm:mb-6", className)}>
         {back && <div className="mb-2"><BackButton to={back.to} label={back.label} /></div>}
-        {eyebrow && <p className="eyebrow mb-1 text-support-ink">{eyebrow}</p>}
+        {eyebrow && <p className="eyebrow truncate mb-1 text-support-ink">{eyebrow}</p>}
         {heading(false)}
         {lede && <Lede className="mt-2">{lede}</Lede>}
         {updated && <UpdatedLine at={updated.at} note={updated.note} className="mt-1" />}
@@ -811,7 +811,7 @@ export function PageHeader({ eyebrow, title, count, actions, back, lede, updated
   return (
     <HeroFrame pattern={pattern} tone={tone} size="sm" align="left" pullUp={pullUp} className={className}>
       {back && <div className="mb-auto"><BackButton to={back.to} label={back.label} /></div>}
-      {eyebrow && <p className="eyebrow text-support-ink">{eyebrow}</p>}
+      {eyebrow && <p className="eyebrow truncate text-support-ink">{eyebrow}</p>}
       {heading(true)}
       {lede && <Lede>{lede}</Lede>}
       {updated && <UpdatedLine at={updated.at} note={updated.note} />}
@@ -822,10 +822,23 @@ export function PageHeader({ eyebrow, title, count, actions, back, lede, updated
 /**
  * What a page or part is for, in a sentence or two: one reading width, muted.
  * `PageHeader lede` and `Part lede` use it; on its own it goes straight
- * under a header that has none. `className` is layout only (J3).
+ * under a header that has none. On phones it's one line ending in an ellipsis;
+ * a tap opens the rest. `className` is layout only (J3).
  */
 export function Lede({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("max-w-3xl px-0.5 text-15 leading-relaxed text-muted-foreground", className)}>{children}</p>;
+  // On a phone one line of it, the rest a tap away: the page's own content comes first there.
+  const [open, setOpen] = useState(false);
+  const text = "max-w-3xl px-0.5 text-15 leading-relaxed text-muted-foreground";
+  if (typeof children !== "string") return <p className={cn(text, className)}>{children}</p>; // it may hold links: never inside a button
+  return (
+    <>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
+        className={cn("relative block w-full min-w-0 px-0.5 text-left text-sm text-muted-foreground after:absolute after:-inset-y-3 after:inset-x-0 sm:hidden", className)}>
+        <span className={cn("block", !open && "truncate")}>{children}</span>
+      </button>
+      <p className={cn(text, "hidden sm:block", className)}>{children}</p>
+    </>
+  );
 }
 
 /** "just now", "12 min ago", "3 h ago", "2 days ago", then the date. */
@@ -845,7 +858,7 @@ export function timeAgo(at: Date | number, now = Date.now()): string {
 export function UpdatedLine({ at, note, className }: { at: Date | number; note?: ReactNode; className?: string }) {
   const d = typeof at === "number" ? new Date(at) : at;
   return (
-    <p className={cn("meta", className)} title={d.toLocaleString()}>
+    <p className={cn("meta truncate sm:whitespace-normal", className)} title={d.toLocaleString()}>
       Updated {timeAgo(d)}{note && <> · {note}</>}
     </p>
   );
@@ -1017,7 +1030,7 @@ export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, ba
           )}
         </div>
         <div className="min-w-0 flex-1">
-          {eyebrow && <p className="eyebrow mb-1.5 text-muted-foreground">{eyebrow}</p>}
+          {eyebrow && <p className="eyebrow truncate mb-1.5 text-muted-foreground">{eyebrow}</p>}
           <h1 title={fullTitle(title)} className="line-clamp-3 font-display text-28 leading-display text-foreground break-words sm:text-6xl">{title}</h1>
           {children && <div className="mt-2 line-clamp-3 space-y-0.5 break-words text-15 text-muted-foreground sm:mt-3 sm:text-lg">{children}</div>}
         </div>
@@ -1048,7 +1061,7 @@ export function Section({ title, count, action, children, flush = false, plain =
 }) {
   return (
     // A column, so in a grid row (which stretches every cell to the tallest) the card takes the spare height.
-    <section className={cn("flex min-w-0 flex-col gap-3", fill && "flex-1", className)}>
+    <section className={cn("flex min-w-0 flex-col gap-2 sm:gap-3", fill && "flex-1", className)}>
       {(title || action) && (
         // One control high whether or not it has actions, so sections side by side start their cards level.
         <div className="flex min-h-control flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0.5">
@@ -1062,7 +1075,7 @@ export function Section({ title, count, action, children, flush = false, plain =
           {action && <div className="controls ml-auto max-w-full shrink-0 justify-end">{action}</div>}
         </div>
       )}
-      {plain ? children : <Card className={cn("flex-1 gap-0 py-0", flush ? "overflow-hidden" : "p-4 sm:p-5")}>{children}</Card>}
+      {plain ? children : <Card className={cn("flex-1 gap-0 py-0", flush ? "overflow-hidden" : "p-3 sm:p-5")}>{children}</Card>}
     </section>
   );
 }
@@ -1232,7 +1245,7 @@ export function DateBlock({ date, showYear = false, approximate = false }: { dat
   );
 }
 
-const rowBase = "group flex items-center gap-3 px-4 py-3.5 min-h-[76px] transition-colors hover:bg-accent active:bg-accent sm:gap-4";
+const rowBase = "group flex items-center gap-3 px-3 py-2 min-h-16 transition-colors hover:bg-accent active:bg-accent sm:min-h-[76px] sm:gap-4 sm:px-4 sm:py-3.5";
 
 /** A dated item as a row: date block, optional thumb, title, sub lines, status dot, chevron. */
 export function EventRow({ to, onOpen, date, title, subtitle, meta, imageUrl, status, showYear = true, approximate, selected, onSelect }: {
@@ -1534,7 +1547,7 @@ function gridColumnsStyle(columns?: number | null): CSSProperties | undefined {
 
 const MEDIA_COLS: Record<MediaSize, string> = {
   sm: cn("grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 md:grid-cols-5", DESKTOP_COLS[6]),
-  md: cn("grid-cols-2 gap-3 sm:grid-cols-3", DESKTOP_COLS[4]),
+  md: cn("grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3", DESKTOP_COLS[4]),
   lg: cn("grid-cols-1 gap-3 sm:grid-cols-2", DESKTOP_COLS[3]),
 };
 
@@ -1545,8 +1558,10 @@ const MEDIA_COLS: Record<MediaSize, string> = {
  * things to feature). Cards inside take the size: smaller type and padding
  * at `sm`. Never a sideways scroll strip.
  */
-export function MediaGrid({ size = "md", columns, children, className }: {
+export function MediaGrid({ size = "md", phone, columns, children, className }: {
   size?: MediaSize;
+  /** Three across on phones whatever the size: covers people know at a glance. */
+  phone?: 3;
   /** Columns on desktop (from `lg`), from `useGridColumns`; left out, the theme's `gridColumns`, else the size's own. */
   columns?: number | null;
   children: ReactNode;
@@ -1555,7 +1570,7 @@ export function MediaGrid({ size = "md", columns, children, className }: {
   return (
     <MediaSizeContext.Provider value={size}>
       {/* Every row as tall as the tallest and every card filling its cell: one size of card. */}
-      <div className={cn("grid auto-rows-fr [&>*]:h-full", MEDIA_COLS[size], className)} style={gridColumnsStyle(columns)}>{children}</div>
+      <div className={cn("grid auto-rows-fr [&>*]:h-full", MEDIA_COLS[size], phone === 3 && "max-sm:grid-cols-3", className)} style={gridColumnsStyle(columns)}>{children}</div>
     </MediaSizeContext.Provider>
   );
 }
@@ -1627,9 +1642,9 @@ export function MediaCard({ to, name, imageUrl, sub, meta, aspect = "video", con
         )}
         {badge && <div className="absolute left-2 top-2">{badge}</div>}
       </div>
-      <div className={cn("flex flex-1 flex-col gap-0.5", small ? "p-2 sm:p-2.5" : "p-3")}>
-        <ScrollingLine className={cn("font-semibold leading-snug text-foreground group-hover:text-primary-ink", small ? "text-sm" : "text-15")}>{name}</ScrollingLine>
-        {sub && <ScrollingLine className={cn("text-muted-foreground", small ? "text-xs" : "text-sm")}>{sub}</ScrollingLine>}
+      <div className={cn("flex flex-1 flex-col gap-0.5", small ? "p-2 sm:p-2.5" : "p-2 sm:p-3")}>
+        <ScrollingLine className={cn("font-semibold leading-snug text-foreground group-hover:text-primary-ink", small ? "text-sm" : "text-sm sm:text-15")}>{name}</ScrollingLine>
+        {sub && <ScrollingLine className={cn("text-muted-foreground", small ? "text-xs" : "text-xs sm:text-sm")}>{sub}</ScrollingLine>}
         {meta && <p className={cn("mt-auto truncate pt-1 font-medium text-subtle-foreground", small ? "text-11" : "text-xs")}>{meta}</p>}
       </div>
     </Link>
@@ -1638,6 +1653,20 @@ export function MediaCard({ to, name, imageUrl, sub, meta, aspect = "video", con
 
 /** Tappable summary card: eyebrow, title, sub line, chevron. */
 const DOT = { accent: "dot-primary", highlight: "dot-highlight", support: "dot-support" } as const;
+const CardGridContext = createContext(false);
+
+/**
+ * `LinkCard`s side by side: on phones small tiles two across (eyebrow and title only), so a page's ways in take
+ * two short rows instead of a screen; `count` (2 or 3) wider, whole again. For sections or charts, use `Columns`.
+ */
+export function CardGrid({ count = 2, children, className }: { count?: 2 | 3; children: ReactNode; className?: string }) {
+  return (
+    <CardGridContext.Provider value={true}>
+      <div className={cn("grid auto-rows-fr grid-cols-2 gap-2 sm:gap-4", count === 3 && "lg:grid-cols-3", className)}>{children}</div>
+    </CardGridContext.Provider>
+  );
+}
+
 export function LinkCard({ to, eyebrow, title, sub, accent = false, size = "md" }: {
   to?: string;
   /** "sm": tighter padding and type, for a row of quick ways in. */
@@ -1648,17 +1677,19 @@ export function LinkCard({ to, eyebrow, title, sub, accent = false, size = "md" 
   /** Primary border — for the one card on a page that should stand out. */
   accent?: boolean;
 }) {
+  // In a CardGrid, a phone shows the eyebrow and the title only: a tile to tap, not a card to read.
+  const tile = useContext(CardGridContext);
   const body = (
     <>
       <div className="min-w-0 flex-1">
-        <p className={cn("eyebrow", size === "md" && "mb-1")}>{eyebrow}</p>
-        <p className={cn("truncate font-semibold text-foreground group-hover:text-primary-ink", size === "md" ? "text-base sm:text-lg" : "text-15")}>{title}</p>
-        {sub && <p className="mt-0.5 truncate text-sm text-muted-foreground">{sub}</p>}
+        <p className={cn("eyebrow truncate", size === "md" && "sm:mb-1")}>{eyebrow}</p>
+        <p className={cn("truncate font-semibold text-foreground group-hover:text-primary-ink", size === "md" ? "text-15 sm:text-lg" : "text-sm sm:text-15")}>{title}</p>
+        {sub && <p className={cn("mt-0.5 truncate text-sm text-muted-foreground", tile && "max-sm:hidden")}>{sub}</p>}
       </div>
-      {to && <Chevron className="text-subtle-foreground group-hover:text-primary-ink" />}
+      {to && <Chevron className={cn("text-subtle-foreground group-hover:text-primary-ink", tile && "max-sm:hidden")} />}
     </>
   );
-  const cls = cn("group flex-row items-center gap-3 py-0", size === "md" ? "min-h-[84px] p-4 sm:p-5" : "min-h-[64px] px-4 py-3", accent && "border-primary");
+  const cls = cn("group flex-row items-center gap-3 py-0", size === "md" ? "min-h-16 px-3 py-2.5 sm:min-h-[84px] sm:p-5" : "min-h-14 px-3 py-2 sm:min-h-16 sm:px-4 sm:py-3", accent && "border-primary");
   return to
     ? <Card asChild className={cn(cls, "transition-colors hover:border-primary")}><Link to={to}>{body}</Link></Card>
     : <Card className={cls}>{body}</Card>;
@@ -1679,18 +1710,18 @@ export function StatTile({ label, value, sub, accent = "muted", trend, to }: {
   to?: string;
 }) {
   const col = { accent: "text-primary-ink", highlight: "text-highlight-ink", support: "text-support-ink", muted: "text-foreground" }[accent];
-  const cls = "relative block gap-0 overflow-hidden p-4 sm:p-5";
+  const cls = "relative block gap-0 overflow-hidden p-3 sm:p-5";
   const body = (
     <>
       <p className="eyebrow mb-1 flex min-w-0 items-center gap-1.5">
         {accent !== "muted" && <span aria-hidden="true" className={cn(DOT[accent], "h-2 w-2 shrink-0")} />}
         <span className="min-w-0 truncate">{label}</span>
       </p>
-      <p className={cn("truncate font-display text-32 leading-display sm:text-4xl", col)}>
+      <p className={cn("truncate font-display text-2xl leading-display sm:text-4xl", col)}>
         {typeof value === "number" ? value.toLocaleString() : value}
       </p>
       {trend && trend.length > 1 && <Sparkline values={trend} tone={accent === "muted" ? "accent" : accent} className="mt-3" />}
-      {sub && <p className="mt-1.5 line-clamp-2 text-sm text-subtle-foreground">{sub}</p>}
+      {sub && <p className="mt-0.5 line-clamp-1 text-xs sm:mt-1.5 sm:line-clamp-2 sm:text-sm text-subtle-foreground">{sub}</p>}
     </>
   );
   return to
@@ -1699,7 +1730,7 @@ export function StatTile({ label, value, sub, accent = "muted", trend, to }: {
 }
 
 export function StatGrid({ children }: { children: ReactNode }) {
-  return <div className="grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-4">{children}</div>;
+  return <div className="grid auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">{children}</div>;
 }
 
 /**
@@ -1709,7 +1740,7 @@ export function StatGrid({ children }: { children: ReactNode }) {
  * stopping short with the backdrop showing under it.
  */
 export function Page({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("flex flex-1 flex-col gap-6", className)}>{children}</div>;
+  return <div className={cn("flex flex-1 flex-col gap-5 sm:gap-6", className)}>{children}</div>;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2001,7 +2032,7 @@ export function RankedList({ items, unit = "item" }: { items: RankedItem[]; unit
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 sm:divide-x sm:divide-border">
       {[items.slice(0, Math.ceil(items.length / 2)), items.slice(Math.ceil(items.length / 2))].map((col, ci) => (
-        <div key={ci} className={cn("divide-etched", ci === 1 && "border-t border-border sm:border-t-0")}>
+        <div key={ci} className={cn("min-w-0 divide-etched", ci === 1 && "border-t border-border sm:border-t-0")}>
           {col.map((item, i) => {
             const rank = ci * Math.ceil(items.length / 2) + i + 1;
             return (
@@ -2467,14 +2498,17 @@ export function PillTabs<T extends string>({ value, onChange, options, scroll = 
   scroll?: boolean;
 }) {
   const row = useRef<HTMLDivElement>(null);
+  const opened = useRef(false);
   // Keep the chosen tab in view when it changes (or opens from a link).
   useEffect(() => {
     if (!scroll) return;
     const box = row.current, tab = box?.querySelector<HTMLElement>("[aria-pressed=true]");
     if (!box || !tab) return;
+    const behavior = opened.current ? "smooth" : "auto"; // straight there on opening, a glide after that
+    opened.current = true;
     const [left, right] = [tab.offsetLeft - box.offsetLeft, tab.offsetLeft - box.offsetLeft + tab.offsetWidth];
-    if (left < box.scrollLeft) box.scrollTo({ left: left - 16, behavior: "smooth" });
-    else if (right > box.scrollLeft + box.clientWidth) box.scrollTo({ left: right - box.clientWidth + 16, behavior: "smooth" });
+    if (left < box.scrollLeft) box.scrollTo({ left: left - 16, behavior });
+    else if (right > box.scrollLeft + box.clientWidth) box.scrollTo({ left: right - box.clientWidth + 16, behavior });
   }, [scroll, value]);
   return (
     <div ref={row} className={scroll
@@ -2561,9 +2595,9 @@ export function ToggleGrid<T extends string | number>({ options, selected, onTog
         const on = selected.includes(o.value);
         return (
           <ToggleGroupItem key={String(o.value)} value={String(o.value)} aria-label={o.ariaLabel}
-            className="h-auto min-h-11 flex-col border border-border bg-muted px-1 py-1.5 text-15 font-semibold leading-tight text-muted-foreground active:scale-95">
-            <span>{o.label}</span>
-            {o.sub && <span className={cn("text-11 font-medium", on ? "text-primary-foreground/80" : "text-subtle-foreground")}>{o.sub}</span>}
+            className="h-auto min-h-11 min-w-0 max-w-full flex-col gap-0.5 overflow-hidden border border-border bg-muted px-2 py-1.5 text-15 font-semibold leading-tight text-muted-foreground active:scale-95">
+            <span className="max-w-full truncate">{o.label}</span>
+            {o.sub && <span className={cn("max-w-full truncate text-11 font-medium", on ? "text-primary-foreground/80" : "text-subtle-foreground")}>{o.sub}</span>}
           </ToggleGroupItem>
         );
       })}

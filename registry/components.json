@@ -856,9 +856,24 @@
         "PosterGrid"
       ],
       "variants": {
-        "size": "sm | md | lg"
+        "size": "sm | md | lg",
+        "phone": "3"
       },
       "source": "reference/web/src/components/ui/kit.tsx#MediaGrid"
+    },
+    {
+      "id": "card-grid",
+      "name": "CardGrid",
+      "purpose": "Lays out LinkCards side by side, as small tiles two across on phones.",
+      "tier": "kit",
+      "aliases": [
+        "LinkGrid",
+        "QuickLinks"
+      ],
+      "variants": {
+        "count": "2 | 3"
+      },
+      "source": "reference/web/src/components/ui/kit.tsx#CardGrid"
     },
     {
       "id": "link-card",
