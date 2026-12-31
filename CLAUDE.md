@@ -147,8 +147,9 @@ Follow "change and release the guidelines" in `skills/jimbo-ui/SKILL.md`. In sho
 - Apps that use jimbo.ui each have a `jimbo-ui.json` at their repo root.
   Updating an app happens in that app's own session, not here.
 
-This repo's feature list and user guide are its note in the Obsidian vault: `/Volumes/jimbos-sloppydrive/obsidian/vaults/jimbo/Plugins and standards/jimbo-ui.md`
-(on the Mac mini's drive). When a change adds, removes or changes a feature, how something is used, or how it's deployed, update that note
-in the same piece of work and set its `reviewed` date. Keep its headings (Features, User guide, Upkeep, Related) and write it
+This repo's docs and roadmap live in the Obsidian vault, `/Volumes/jimbos-sloppydrive/obsidian/vaults/jimbo` (on the Mac mini's drive):
+the note `Plugins and standards/jimbo-ui.md` (Features, User guide, Upkeep, Roadmap, Key decisions, Related) and the detail in `Reference/jimbo-ui/`.
+When a change affects a feature, how something is used, how it's deployed, the roadmap or a key decision, update the note in the same
+piece of work and set its `reviewed` date; put the full reasoning, architecture and integrations in the reference docs. Write the note
 for the person using it, not as a changelog. If the drive isn't mounted, say the note still needs updating; never create the path.
-`docs/explain/` and `jimbo-explain.json` are the older docs, kept for reference: don't update them unless asked.
+`docs/explain/` and `jimbo-explain.json` are old copies: don't update them, and don't delete them unless asked.
