@@ -152,4 +152,3 @@ the note `Plugins and standards/jimbo-ui.md` (Features, User guide, Upkeep, Road
 When a change affects a feature, how something is used, how it's deployed, the roadmap or a key decision, update the note in the same
 piece of work and set its `reviewed` date; put the full reasoning, architecture and integrations in the reference docs. Write the note
 for the person using it, not as a changelog. If the drive isn't mounted, say the note still needs updating; never create the path.
-`jimbo-explain.json` is left over from the retired jimbo-explain: don't update it, and don't recreate `docs/explain/`.
