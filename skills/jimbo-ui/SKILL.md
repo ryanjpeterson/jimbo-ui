@@ -569,7 +569,7 @@ section 14 has the detail.
      and guide section 8, and a `registry/components.json` entry (with its
      `shadcn` base).
    - **CHANGELOG** under Unreleased: the change, its **Update** type and
-     **Apps must**; guide change log, README and docs/explain kept in step.
+     **Apps must**; guide change log, README and Obsidian vault note kept in step.
 3. **Check:** the stay-generic scan prints nothing; typecheck, contrast,
    `versions.mjs`, `claude plugin validate --strict .`, `test:screens`.
 4. **Open the PR** to `ryanjpeterson/jimbo-ui` (ask before pushing). Its

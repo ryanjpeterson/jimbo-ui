@@ -1706,7 +1706,7 @@ a variant of it (section 13), never a second one.
   section 8, and a `registry/components.json` entry with its `shadcn` base.
 - **The record:** a `CHANGELOG.md` entry under Unreleased with its
   **Update** type (breaking, feature or fix) and **Apps must**; this
-  guide's change log, the README and `docs/explain` in step.
+  guide's change log, the README and the Obsidian vault note in step.
 - **The checks:** typecheck, contrast, `versions.mjs`,
   `claude plugin validate --strict .`, the stay-generic scan, and
   `test:screens` (screenshots at 375 px in a light, mid and dark look go
