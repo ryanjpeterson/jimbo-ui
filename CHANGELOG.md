@@ -46,7 +46,7 @@ the matching 0.x release.
 
 ### Changed
 - `Page` and `Part` space titled sections 32 / 40 px apart (were 20 / 24, hardly more than under a heading). `PageHeader` has no minimum height and no margin of its own; item heroes use the same title size as other pages (30 / 48 px).
-- `StatTile`: only `accent="accent"` colours the number; `highlight` and `support` colour the dot. `StatGrid` fills its row with two or three stats. `Tabs` are as wide as their labels from `sm`. Rows are 15 px at every width.
+- `StatTile`: only `accent="accent"` colours the number; `highlight` and `support` colour the dot. `StatGrid` fills its row with two, three or five stats. `Tabs` are as wide as their labels from `sm`. Rows are 15 px at every width.
 
 ### Fixed
 - `ToggleGrid` buttons with a second line were held to one control's height, cutting the first line's descenders.

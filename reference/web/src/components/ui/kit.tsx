@@ -1748,7 +1748,7 @@ export function StatTile({ label, value, sub, accent = "muted", trend, to }: {
 
 /** Stats in a row, as many across as there are (up to four): three fill the row on a wide screen, and on a phone an odd last one takes the whole line, so there's never a hole. */
 export function StatGrid({ children }: { children: ReactNode }) {
-  return <div className="grid auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2 sm:has-[>:nth-child(3):last-child]:grid-cols-3 sm:has-[>:nth-child(2):last-child]:grid-cols-2">{children}</div>;
+  return <div className="grid auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2 sm:has-[>:nth-child(3):last-child]:grid-cols-3 sm:has-[>:nth-child(5):last-child]:grid-cols-5 sm:has-[>:nth-child(2):last-child]:grid-cols-2">{children}</div>;
 }
 
 /**
