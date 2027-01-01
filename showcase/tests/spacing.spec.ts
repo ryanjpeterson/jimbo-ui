@@ -32,3 +32,34 @@ test("a toggle's two lines both fit", async ({ page }) => {
     .filter((b) => b.children.length > 1 && b.scrollHeight > b.clientHeight + 1).map((b) => b.textContent));
   expect(cut).toEqual([]);
 });
+
+// S7: the current tab and dock item say where you are, in a neutral fill, so the page's button stays the only bright control.
+test("the current tab and dock item are not the button's colour", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto("/#/?section=controls");
+  await page.reload();
+  const fills = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    const colour = (v: string) => { probe.style.background = `var(${v})`; return getComputedStyle(probe).backgroundColor; };
+    const now = [...document.querySelectorAll<HTMLElement>("[data-slot=tabs-trigger][data-state=active], nav[aria-label=Main] [aria-current=page]")];
+    return { want: colour("--border"), button: colour("--deep"), got: [...new Set(now.map((e) => getComputedStyle(e).backgroundColor))] };
+  });
+  expect(fills.got).toEqual([fills.want]);
+  expect(fills.want).not.toBe(fills.button);
+});
+
+test("a pressed tab has no focus ring, one reached by keyboard does", async ({ page }) => {
+  await page.goto("/#/?section=controls");
+  await page.reload();
+  const tabs = page.locator("[data-slot=tabs-list]").first().locator("[data-slot=tabs-trigger]");
+  // The ring's width: the widest spread among the layered shadows.
+  const ring = (i: number) => tabs.nth(i).evaluate(async (e) => {
+    await Promise.all(e.getAnimations().map((a) => a.finished));
+    return Math.max(0, ...[...getComputedStyle(e).boxShadow.matchAll(/0px 0px 0px ([\d.]+)px/g)].map((m) => +m[1]!));
+  });
+  await tabs.nth(1).click();
+  expect(await ring(1)).toBe(0);
+  await page.keyboard.press("ArrowLeft");
+  await expect(tabs.nth(0)).toBeFocused();
+  expect(await ring(0)).toBe(3);
+});

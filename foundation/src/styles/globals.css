@@ -25,7 +25,7 @@
      highlight       --highlight (+ foreground, shades), --chart-2
      support         --support (+ foreground, shades), --chart-3
      deep            --deep (+ --deep-hover, --deep-foreground, --deep-muted-foreground,
-                     --deep-mark): buttons, active tab, dock, hero band (C12)
+                     --deep-mark): buttons, current step, hero band (C12)
      border          --border, --input
      section-1…8     --section-n (+ --section-n-foreground, --section-n-mark):
                      the app's fixed section colours (BRAND.sections), not

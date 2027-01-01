@@ -134,7 +134,7 @@ function TemplateGrid({ label, families, tone, draft, pick }: { label?: string; 
 type ColourKey = (typeof THEME_KEYS)[number];
 
 const FIELDS: { key: ColourKey; label: string; short?: string; hint: string; swatches: string[] }[] = [
-  { key: "accent", label: "Accent", hint: "Buttons, active tabs, “done” states, big numbers, the dot in the name",
+  { key: "accent", label: "Accent", hint: "Buttons, the current tab’s underline, “done” states, big numbers, the dot in the name",
     swatches: ["#A8FF3E", "#2EF2FF", "#F5FF2E", "#FF8A3D", "#B48CFF", "#3DFFC5", "#F2F2F2", "#1F7A4D"] },
   { key: "highlight", label: "Highlight", hint: "Dates, badges, map pins, warnings. Leave it out and it's inferred from the accent.",
     swatches: ["#FF3D6E", "#FF2ED1", "#FF5A1F", "#FF3D3D", "#FF7A59", "#FF5FA2", "#1E4FD7", "#FFC23D"] },
@@ -399,7 +399,7 @@ export function BackdropPanel({ d }: { d: ThemeDraft }) {
               const active = shown.backdrop.motion === m.key;
               return (
                 <button key={m.key} type="button" role="radio" aria-checked={active} title={m.hint} onClick={() => setBackdrop({ motion: m.key })}
-                  className={`h-11 rounded-control border text-sm font-semibold transition-colors ${active ? "bg-deep text-deep-foreground border-transparent" : "border border-border bg-card text-muted-foreground hover:text-foreground"}`}>
+                  className={`h-11 rounded-control border text-sm font-semibold transition-colors ${active ? "border-transparent bg-border text-foreground" : "border border-border bg-card text-muted-foreground hover:text-foreground"}`}>
                   {m.label}
                 </button>
               );

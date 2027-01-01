@@ -2483,7 +2483,7 @@ export function SelectField<T extends string>({ value, onChange, options, label,
 
 /**
  * Two to four tabs for views of one thing (Upcoming / Past): shadcn `Tabs`,
- * the chosen one a solid primary fill (S7). Full width on phones;
+ * the chosen one a solid neutral fill (S7: it says where you are, so it never competes with the page's button). Full width on phones;
  * `size="sm"` is a compact inline switch for a section's action slot.
  */
 export function Tabs<T extends string>({ value, onChange, options, size = "md" }: {
@@ -2541,8 +2541,8 @@ export function PillTabs<T extends string>({ value, onChange, options, scroll = 
         const active = o.value === value;
         return (
           <Button key={o.value} type="button" aria-pressed={active} onClick={() => onChange(o.value)}
-            variant={active ? "default" : "secondary"}
-            className={cn("shrink-0 px-4 text-sm", active ? o.activeClass : "bg-card text-muted-foreground hover:text-foreground")}>
+            variant="secondary"
+            className={cn("shrink-0 px-4 text-sm", active ? cn("border-transparent bg-border hover:border-transparent hover:bg-border", o.activeClass) : "bg-card text-muted-foreground hover:text-foreground")}>
             {o.label}
           </Button>
         );
@@ -2867,7 +2867,7 @@ export function ViewSwitch({ options, current, floating = false }: {
         <Link key={o.to} to={o.to} replace aria-current={o.to === current ? "page" : undefined}
           className={cn(
             "flex h-full items-center rounded-lg px-4 text-sm font-semibold transition-colors",
-            o.to === current ? "bg-deep text-deep-foreground" : "text-muted-foreground hover:text-foreground",
+            o.to === current ? "bg-border text-foreground" : "text-muted-foreground hover:text-foreground",
           )}>
           {o.label}
         </Link>

@@ -324,7 +324,7 @@ component and pattern rules (sections 8–9).
 
 | Colour | Default (Volt) | Used for |
 | --- | --- | --- |
-| **Accent** (primary) | `#A8FF3E` | The dot in the header text, primary buttons, active tab/pill, focus rings, links on hover, "done" states, text selection, numbers that matter, the favicon mark |
+| **Accent** (primary) | `#A8FF3E` | The dot in the header text, primary buttons, the current top-bar link's underline, focus rings, links on hover, "done" states, text selection, numbers that matter, the favicon mark |
 | **Highlight** (secondary, optional) | `#FF3D6E` | Dates (the month band on date tickets), map pins, count badges, warnings and errors, destructive hover, second place |
 | **Support** (third, optional) | `#2EC5FF` | Page eyebrows (`PageHeader`), avatar initials (`EntityRow`), third place in ranked lists, a stat or banner glow that isn't the main one, the page's bottom-left glow |
 | **Background** | `#141416` | How light the page is. The page itself is a neutral at that lightness with a faint tint of the accent (C10); surfaces, borders and every text colour are derived from it |
@@ -335,14 +335,12 @@ tinted only faintly with the accent's hue (`pageColour`; a white, black or
 grey accent lends the tint to the first colourful one of highlight, support
 and background, and with none the page is plain grey). So a navy team look
 gets a cool slate page, not a navy one. The theme's colours live on the nav,
-the interactive elements (buttons, links, toggles, selected tabs, focus
-rings), data marks, badges, coloured text, tinted cards and the backdrop,
+the interactive elements (buttons, links, toggles, focus rings), data marks, badges, coloured text, tinted cards and the backdrop,
 which keeps drawing in full colour over the neutral page. Keeping the
 luminance keeps every contrast the background was checked for.
 
 **The deep colour (C12).** Every look also has a deep colour, for the
-things you press: the default button, the active tab, the dock's current
-tab, selected segments and the current step, always with white text — and
+things you press: the default button and the current step, always with white text — and
 for the hero, when its style is card or band. It's the theme's `deep` if set; else its background, when that's a
 real colour (a team's navy, which the neutral page no longer shows); else
 its accent. Its hue is kept, and its luminance set for the page: 0.03 (a
@@ -428,10 +426,12 @@ and people. Don't make the highlight or support white or grey — that's the
 text colour, and the page goes flat.
 
 **Depth from layers, flat colour.** Each brand colour comes with lighter and darker
-shades (section 3). Coloured shapes — buttons, active tabs and pills, date
+shades (section 3). Coloured shapes — buttons, picked toggles, date
 bands, avatars, swatches, dots — are **one solid colour**: no outline, no
 tinted fill with a coloured border, no gloss, gradients or glows. A selected
-pill, tab, switch or tick is the solid fill with `border-transparent`.
+toggle, switch or tick is the solid fill with `border-transparent`; the current
+tab is a solid neutral one (`bg-border`, S7), so the page's button stays the
+only bright thing.
 Surfaces are **flat** (S8): depth comes from the surface steps (page,
 card, muted) and their hairline borders over the backdrop — no shadows,
 gradients, glows or blur on components. **Anything that would let the
@@ -641,7 +641,7 @@ sets these variables, and classes use only these names (C1).
 | `--primary`, `--primary-foreground` | accent, on-accent | The theme's accent: primary buttons, active states, the dot in the name |
 | `--primary-hover`, `-lighter`, `-light`, `-dark`, `-darker`, `-950`…`-700` | the accent's shades | Depth and washes |
 | `--primary-ink`, `--highlight-ink`, `--support-ink` | each colour's ink | Coloured text: `text-primary-ink` (C11) |
-| `--deep`, `--deep-hover`, `--deep-foreground`, `--deep-muted-foreground`, `--deep-mark` | the deep colour | Buttons, active tab, dock, hero band (C12) |
+| `--deep`, `--deep-hover`, `--deep-foreground`, `--deep-muted-foreground`, `--deep-mark` | the deep colour | Buttons, current step, hero band (C12) |
 | `--highlight`, `--support` (+ `-foreground`, shades) | highlight, support | jimbo's other two brand colours (no shadcn slot) |
 | `--border`, `--input` | border | Hairlines, field borders |
 | `--ring` | accent | Focus rings |
@@ -1124,7 +1124,7 @@ and body fonts.
 - **Tab dock (phones):** floats 12 px above the bottom safe area, `max-w-md`,
   a 5-column grid in an 18 px-radius slab: solid `bg-card`, a hairline
   `border-border`, no shadow or blur. Each tab is 56 px tall with a 14 px-radius active tab, icon above a
-  10.5 px label; active = a solid primary fill, filled icon, bold label. Presses scale
+  10.5 px label; active = a solid neutral fill (`bg-border`), filled icon, bold label. Presses scale
   to 0.92. Tapping the active tab scrolls to the top. A gradient fade from
   `bg` sits behind it so content dissolves under the dock.
 - **Things pinned to the bottom** (save bar, select-mode action bar, upload
@@ -1245,14 +1245,14 @@ and body fonts.
 | `.scroll-area` / `.scroll-area-x` | A box that scrolls inside the page, down or sideways: the scrollbar always shows (every scrollbar under `<body>` is themed: `muted` lane, `subtle-foreground` thumb, `muted-foreground` on hover, `primary` while dragged), its room is kept (`scrollbar-gutter: stable`), and scrolling stops at its end. Cap its height (`max-h-*`) |
 | `.divide-etched` | Hairlines between stacked items, on the parent like `divide-y`. It also reaches one level down, so rows grouped in wrappers (a month's label and rows) are divided too. Lists, ranked lists |
 | `.fade-out` (`.fade-both`) | **How a full-width opener ends.** A banner, a hero, a photo or gradient header never stops on a hard edge, a border, or a fade to solid `bg` — the page behind has its backdrop (pattern and glow), so any of those shows as a line. Put the opener's background (blurred photo, scrim, gradient, pattern) in its own layer behind the content and mask that layer out to transparent: `.fade-out` fades the bottom 45%; add `.fade-both` to fade the top too when something sits above it. Mask the background, never the text. `Banner`, `Hero` and `HeroSection` do this |
-| Selected (S7) | A solid brand fill with its `-foreground` text and `border-transparent`: active tabs and toggles (`data-[state=on]`, `data-[state=active]`), select ticks, the date band, count badges |
+| Selected (S7) | A solid brand fill with its `-foreground` text and `border-transparent`: picked toggles (`data-[state=on]`), select ticks, the date band, count badges. Where you are (`Tabs`, `PillTabs`, `ViewSwitch`, the dock) is neutral instead: `bg-border`, `text-foreground` |
 | `Input` / `Textarea` / `SelectTrigger` | `h-control`, `rounded-lg`, `bg-muted`, `border-input`, 15 px text, `px-4`; focus = `ring` border + 3 px `ring/50` ring |
 | `Button` | `rounded-lg` (10 px), `h-control` (44 px on phones, 40 px desktop), `px-5`, 15 px semibold, `active:scale-95`; `size="sm"` `h-control-sm` (36/32 px), `icon` / `icon-sm` squares. Variants: `default` (solid primary, `primary-hover` on hover), `secondary` (`bg-secondary`, border, border lightens on hover), `ghost` (muted text, `bg-accent` on hover), `destructive` (solid fixed red, for confirming only). No `outline` or `link` variants, and no `lg` (K2). `loading` disables it and shows a spinner |
 | `Badge` (`components/ui/badge`) | `rounded-md`, never a pill (S2): `default` (primary), `secondary` (muted with a border), `highlight`, `support`, `destructive`. The kit's `Badge` is the status chip in a fixed `Tone` built on it |
 | `.controls` | A row of controls, every one `h-control`, wrapping on phones. `PageHeader actions` and `Section action` use it |
 | `.control-grid` | Options in equal columns (≥ 9 rem each), every cell one control high and full width |
 | Top bar | `bg-background`, `border-b border-border`, solid |
-| Floating bars and the dock | `bg-card`, `border-border`, solid, no shadow; the dock is a 18 px-radius slab and its active tab a solid primary fill |
+| Floating bars and the dock | `bg-card`, `border-border`, solid, no shadow; the dock is a 18 px-radius slab and its active tab a solid neutral fill |
 | Sheet | shadcn `Drawer` on phones (bottom sheet, grab handle, drag down to close, up to 92 dvh, top corners 18 px) and `Dialog` from `sm` (centred, 18 px radius, `max-w-lg` / `max-w-xl`), both portalled to `<body>` on `bg-background` |
 | Radii scale | One radius, `--radius` 10 px: `rounded-sm` 6 · `rounded-md` 8 (badges) · `rounded-lg` 10 (`rounded-control`: buttons, fields, tabs) · `rounded-xl` 14 (cards) · `rounded-2xl` 18 (sheets, the dock) · full only for circles (avatars, dots, switches' thumbs) |
 
@@ -2062,8 +2062,11 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
   chip washes; text on fills picks near-black, black or white by contrast;
   hovers move away from their text; the contrast check gains `fills` and
   `ink`.
-- **Unreleased** — C12: the deep colour — buttons, the active tab and the
-  dock, with white text (`deepColour`, `Theme.deep`); hero and button
+- **Unreleased** — S7: where you are is quiet: the current tab, view and dock
+  item are a neutral fill (`bg-border`), not the button colour; the contrast
+  check gains `here`.
+- **Unreleased** — C12: the deep colour — buttons and the current step,
+  with white text (`deepColour`, `Theme.deep`); hero and button
   styles to choose on the Colours tab (`Theme.hero`: blur, plain, card,
   band; `Theme.buttons`: deep, accent, deep on light; `.on-deep`,
   `.hero-card`); the contrast check gains `deep` and `band`. §5: body copy

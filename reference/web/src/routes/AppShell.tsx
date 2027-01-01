@@ -149,7 +149,7 @@ export function AppShell({ tabs, actions, onRefresh, width = "column", bar = "th
                 }}
                 className={cn(
                   "relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-xl transition-[background-color,color,transform] duration-200 active:scale-[0.92]",
-                  active ? "bg-deep text-deep-foreground" : "text-muted-foreground active:bg-accent",
+                  active ? "bg-border text-foreground" : "text-muted-foreground active:bg-accent",
                 )}>
                 <DockIcon active={active}>{t.icon}</DockIcon>
                 <span className={cn("text-11 tracking-wide", active ? "font-bold" : "font-semibold")}>{t.label}</span>

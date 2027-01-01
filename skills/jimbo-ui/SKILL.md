@@ -92,8 +92,9 @@ The short form of the rulebook; the numbered rules are in
   `rgb()`, arbitrary colour values, inline `style` colours or Tailwind
   palette colours; never `text-white` on a fill. Coloured text uses the
   colour's ink (`text-primary-ink`, `text-highlight-ink`, `text-support-ink`,
-  C11); the plain colour is for fills, borders and dots. Buttons, the active
-  tab and the dock use the deep colour with white text (`bg-deep`, C12) and
+  C11); the plain colour is for fills, borders and dots. Buttons use
+  the deep colour with white text (`bg-deep`, C12), the current tab and dock
+  item a neutral fill (`bg-border`, S7), and
   heroes take the theme's hero style (blur, plain, card, band) and the top
   bar its fill (deep on light pages by default, or a deep gradient, C13) —
   all chosen on the Colours tab, never hard-coded; the bright accent is for small marks.
@@ -130,8 +131,8 @@ The short form of the rulebook; the numbered rules are in
   that a line).
 - **Flat and modern** (S1, S6, S8): coloured shapes are one solid colour
   (`bg-primary`, `Badge`, `.dot-*`) — no outline, no tint-plus-border, no
-  gloss, gradients or glows; a selected tab or toggle is the solid fill
-  with `border-transparent`. Surfaces are flat: one solid fill
+  gloss, gradients or glows; a picked toggle is the solid fill with
+  `border-transparent`, the current tab a solid neutral one. Surfaces are flat: one solid fill
   (`bg-background`, `bg-card`, `bg-muted`), a 1 px hairline `border`, **no
   shadows and no blur** on any component (no `shadow-*`, no
   `backdrop-blur-*`, no see-through `bg-card/90`). Overlays (menus,
