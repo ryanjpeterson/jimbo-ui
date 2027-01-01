@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { ColorPicker } from "@/components/ColorPicker";
 import {
-  Autocomplete, Chevron, Columns, ColumnsPicker, FloatingBar, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, FeatureCarousel,
+  Autocomplete, Chevron, Columns, ColumnsPicker, FloatingBar, LinkChips, ToggleGrid, Badge, BarChart, DateBlock, KeyValue, LayoutSwitch, SwitchRow, EmptyState, EntityRow, EventRow, FeatureCarousel, Flow,
   CardGrid, LinkCard, List, ListGroupLabel, Loading, MediaCard, MediaGrid, Page, PageHeader, Pager, PillTabs, RankedList, SearchField, Section, SelectField, ShareSliders, Sheet, Sparkline, StatGrid, StatTile,
   Tabs, ThemeDots, Timeline, TrackRow, TrendChart, useGridColumns, useListLayout, ViewSwitch, SectionMark, SECTION_MARK, CodeBlock, Heatmap, Lede, Part, type SectionId as SectionColour, type Tone,
 } from "@/components/ui/kit";
@@ -90,11 +90,11 @@ function Block({ title, note, section, children }: { title: string; note?: strin
   if (useContext(Showing) !== section) return null;
   return (
     <section className="space-y-3">
-      <div className="px-0.5">
+      <div>
         <h2 className="h-section">{title}</h2>
         {note && <p className="meta mt-1">{note}</p>}
       </div>
-      {children}
+      <Flow>{children}</Flow>
     </section>
   );
 }
@@ -457,6 +457,17 @@ export function StyleGuidePanel({ more = [] }: { more?: { value: string; label: 
             { id: "z", when: "Jan 2025 · Note", title: "No link: a plain card", tone: "muted" },
           ] },
         ]} />
+      </Block>
+
+      <Block section="lists" title="Spacing" note="Page's rhythm, and Flow's inside a page (L16): related blocks close together, a titled section twice as far from what's above it as from its own content, everything on one left edge. In a row of stats only the lead number is coloured (L17).">
+        <Flow>
+          <StatGrid><StatTile label="Entries" value={312} accent="accent" /><StatTile label="Days" value={88} accent="highlight" /><StatTile label="Places" value={24} accent="support" /></StatGrid>
+          <Section title="Coming up" lede="A line about the section goes in its lede."><p className="meta">A card of content.</p></Section>
+          <Columns>
+            <Section title="By month"><p className="meta">Side by side, one size.</p></Section>
+            <Section title="By place" action={<Button variant="secondary">See all</Button>}><p className="meta">With an action.</p></Section>
+          </Columns>
+        </Flow>
       </Block>
 
       <Block section="lists" title="Part and Lede" note="A part of a long page, bigger than a Section: a rule above (none on the first), an eyebrow with a dot in its tone, a big heading, one action, a lede, then its sections. Lede on its own goes under a header that has none.">

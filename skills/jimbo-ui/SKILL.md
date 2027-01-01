@@ -173,6 +173,10 @@ The short form of the rulebook; the numbered rules are in
   for cards. **Anything that scrolls shows its scrollbar at all times**
   (themed in `globals.css`; `.scroll-area`, `.scroll-area-x`,
   `List maxHeight`) — never hide one. Jobs running now are `JobTile`s.
+- **Spacing and hierarchy** (L16–L18): `Page`, `Part` and `Flow` set the gaps
+  between sections, never margins; at least twice the space above a heading as
+  under it; one size per heading level, one bright button and one coloured
+  number per view; headers in one order (title, line, tabs).
 - Phone first at 375 px; floating solid tab dock (≤ 5 tabs); things pinned
   to the bottom sit above it; touch targets ≥ 44 px; no horizontal scroll
   strips; nothing hover-only.

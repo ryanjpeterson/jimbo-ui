@@ -1073,7 +1073,7 @@ and body fonts.
   `--dock-space` (6.5 rem + the bottom safe area on phones) so nothing hides
   under the dock.
 - **Pages fill the screen.** `AppShell`'s main is a column at least the
-  screen's height, and every page is a `Page` (the sections, `gap-6` apart,
+  screen's height, and every page is a `Page` (the sections, on the L16 rhythm,
   taking all of it). A page low on content doesn't stop halfway with the
   backdrop under it: its last `Section fill` (or `EmptyState fill`)
   stretches down to the dock. Use it on the one block that's meant to grow
@@ -1157,6 +1157,23 @@ and body fonts.
   12 px and sit 8 px apart, and `StatTile`, `LinkCard` and `MediaCard` step
   their type down one size. Ways into other pages go in a `CardGrid`: two
   across, eyebrow and title only. From `sm` up everything is as it was.
+- **Space shows what belongs together (L16).** `Page` sets the rhythm and
+  `Part` and `Flow` (a tab's panel, a shared block) repeat it: blocks 20 /
+  24 px apart, a titled `Section` 32 / 40 px from what's above it, a `Part`
+  further, with 8–12 px between a heading and its content. Never add
+  `mt-*`, `space-y-*` or a `gap` of your own between sections, and never
+  pull a line up with a negative margin: a section's line is its `lede`, a
+  page's is the header's. Titles, intros, cards and buttons share one left
+  edge. A box inside a box is a sign the outer one should be `plain`.
+- **One thing leads (L17).** A page has one place to look first. Each
+  heading level is one size everywhere, item pages included. One bright
+  button per view; everything else is `secondary`. In a `StatGrid` the lead
+  number takes `accent="accent"`, and `highlight` / `support` colour only
+  the dot. Options people rarely change (a mix, a filter's fine print) are
+  one line with an *Adjust* button until they're wanted.
+- **A header reads the same everywhere (L18).** Back, eyebrow, title and
+  actions, `lede`, `updated`, then `tabs` (the section's pages, `PillTabs
+  scroll`). It has no minimum height: the content starts right after it.
 - **One control height.** Buttons, fields, selects, `Tabs`, `ViewSwitch`,
   `PillTabs` and `RangeField` tracks are all `h-control` — 44 px on phones,
   40 px from `sm` (`--control-h`); `h-control-sm` (36/32 px) is the
@@ -1326,7 +1343,7 @@ them as they are (J2, J3).
 | `ScrollingLine` | One line that never wraps: an ellipsis, and the rest scrolls into view while its card (the nearest `group`) is hovered or focused. `MediaCard`'s title and sub line; any card's line that has to stay one line |
 | `LinkCard` | A card that navigates (eyebrow / title / sub); `accent` for the one to notice |
 | `CardGrid` | `LinkCard`s side by side (L15): small tiles two across on phones, eyebrow and title only; whole again from `sm`, `count` 2 or 3 from `lg`. For sections or charts side by side, `Columns` |
-| `StatTile` / `StatGrid` | Headline numbers (`accent="accent"` / `"highlight"` / `"support"`: the number in that colour, an 8 px dot by the label and a soft pool of it in the corner); `trend` adds a `Sparkline` of recent values under the number; `to` makes the whole tile one link (N4) |
+| `StatTile` / `StatGrid` | Headline numbers (`accent="accent"`: the lead number, in the accent; `"highlight"` / `"support"`: a dot only, L17; the 8 px dot sits by the label and a soft pool of it in the corner); `trend` adds a `Sparkline` of recent values under the number; `to` makes the whole tile one link (N4) |
 | `Sparkline` | A small trend with no axes: a 2 px line in the subtle text colour, the latest point as a dot in the tone |
 | `TrendChart` | Change over time: one to three lines over the same labels, one y-axis. One series gets a 10% wash; tap, drag, hover or arrow-key to move the crosshair, and the readout above shows the values there (latest by default) and names each series |
 | `BarChart` | Comparing a few amounts in one tone: `horizontal` rows (label, bar, value at the tip; `to` links each) or `vertical` columns over a short run (tap a column to read it; the largest shows until you do). Vertical columns with a `to` go there on a click or Enter; on touch the first tap reads and a second tap goes, and the readout gets an *Open* link |
@@ -1344,7 +1361,7 @@ them as they are (J2, J3).
 | `ImageViewer` | Full-screen image (tap or Escape to close) |
 | `Badge` / `Tone` / `TONES` | A status as a chip, in one of the fixed tones; `dot` puts a status dot before the label (`live` pulses it) |
 | `EmptyState` | No data — `ThemeDots` above, say what's missing and offer the next step; `fill` takes the rest of the page |
-| `Page` | Every page's frame: its sections `gap-6` apart, filling the screen's height so a short page's `Section fill` reaches the dock |
+| `Page` / `Flow` | Every page's frame, and the same rhythm for a stack inside one: blocks 20 / 24 px apart, titled sections 32 / 40, parts further (L16), filling the screen's height so a short page's `Section fill` reaches the dock |
 | `Loading` | Skeleton shaped like a page (never a bare spinner) |
 | `Pending` / `useSettled` | A result being replaced after a control changed: dims it, says what's happening, offers Cancel that reverts the control |
 | `ViewSwitch` | Two or three views of one page as links (List ⇄ Map) |
@@ -2074,3 +2091,6 @@ Versions and what apps must do for each are in the repo's `CHANGELOG.md`.
 - **Unreleased** — K10: at most two labelled actions in a header, the rest
   under one ⋯ `Menu` in sections. K11: actions that drop below their
   heading start at the left (`PageHeader`, `Section`, `Part`).
+- **Unreleased** — L16–L18: one page rhythm (`Page`, `Part`, `Flow`), one
+  size per heading level with one thing leading, and one order for every
+  header (`PageHeader tabs`, no minimum height). `Section lede`.

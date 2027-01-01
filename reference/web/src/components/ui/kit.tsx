@@ -313,7 +313,7 @@ function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, child
     () => fullTheme(theme).hero);
   const body = (card: boolean) => (
     <div {...rest} className={cn("flex flex-col justify-end",
-      size === "sm" ? "gap-1 pt-9 pb-3 sm:min-h-[28dvh] sm:gap-2 sm:pt-14 sm:pb-8" : "gap-3 pt-9 pb-4 sm:py-14",
+      size === "sm" ? "gap-1 pt-9 pb-0 sm:gap-2 sm:pt-16 sm:pb-0" : "gap-3 pt-9 pb-4 sm:py-14",
       size === "lg" ? "min-h-[62dvh]" : size === "md" && "sm:min-h-[34dvh]",
       card && (size === "sm" ? "min-h-0 px-5 pt-8 pb-6 sm:min-h-0 sm:px-8 sm:pt-10" : "min-h-0 px-5 sm:px-8"),
       align === "center" && "items-center text-center", className)}>
@@ -322,7 +322,7 @@ function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, child
   );
   if (style === "card") {
     return (
-      <FullBleed pad={false} className={cn("isolate", size === "sm" ? "mb-4 pt-2 sm:mb-6" : "mb-6 pt-2 sm:mb-8")}>
+      <FullBleed pad={false} className={cn("isolate", size === "sm" ? "mb-0 pt-2" : "mb-6 pt-2 sm:mb-8")}>
         <div className={cn("on-deep hero-card overflow-hidden rounded-2xl", size === "lg" && "min-h-[56dvh] flex flex-col justify-end")}>{body(true)}</div>
         {under}
       </FullBleed>
@@ -330,7 +330,7 @@ function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, child
   }
   if (style === "band" || style === "plain") {
     return (
-      <FullBleed pad={false} className={cn("isolate", style === "band" && "on-deep", size === "sm" ? "mb-1 sm:mb-6" : "mb-6 sm:mb-8", pullUp && "-mt-6 sm:-mt-8")}>
+      <FullBleed pad={false} className={cn("isolate", style === "band" && "on-deep", size === "sm" ? "mb-0" : "mb-6 sm:mb-8", pullUp && "-mt-6 sm:-mt-8")}>
         {body(false)}
         {under}
       </FullBleed>
@@ -340,7 +340,7 @@ function HeroFrame({ pattern, tone = "accent", size, align, pullUp, under, child
   // A wash of the leading colour, somewhere of its own per tone, so kinds of page read apart at a glance (L12).
   const wash = `radial-gradient(55% 90% at ${WASH_AT[tone]}, ${washOf(themeHex(theme)[tone] ?? "#888888")}, transparent 72%)`;
   return (
-    <FullBleed pad={false} className={cn("isolate", size === "sm" ? "mb-1 sm:mb-6" : "mb-2", pullUp && "-mt-6 sm:-mt-8")}>
+    <FullBleed pad={false} className={cn("isolate", size === "sm" ? "mb-0" : "mb-2", pullUp && "-mt-6 sm:-mt-8")}>
       {/* Always a blur: the layer is blurred and scaled up a little so its edges don't show, and it fades
           out top and bottom (.fade-out, plus .fade-both when something sits above) into the page's backdrop. */}
       {pattern !== "none" && (
@@ -764,7 +764,7 @@ function FeatureCardsView({ slide: s, button }: { slide: FeatureSlide; button: R
  * the page is for, and `updated` a freshness line ("Updated 12 min ago") for data worked out ahead of
  * time. `plain` is the old in-column header, for demos and headers inside a card; never at the top of a page.
  */
-export function PageHeader({ eyebrow, title, count, actions, back, lede, updated, pattern = "ripples", tone, pullUp = true, plain = false, className }: {
+export function PageHeader({ eyebrow, title, count, actions, back, lede, updated, tabs, pattern = "ripples", tone, pullUp = true, plain = false, className }: {
   eyebrow?: ReactNode;
   title: ReactNode;
   count?: number;
@@ -776,6 +776,8 @@ export function PageHeader({ eyebrow, title, count, actions, back, lede, updated
   lede?: ReactNode;
   /** When the data shown was last worked out (a Date, or ms since the epoch), with an optional note after it. */
   updated?: { at: Date | number; note?: ReactNode };
+  /** The section's pages (`PillTabs scroll`), last in the header: title, what it's for, then where else to go. */
+  tabs?: ReactNode;
   /** The backdrop the hero's blur is made from. */
   pattern?: BackdropPattern;
   /** The brand colour that leads the blur. `pattern` and `tone` together tell kinds of page apart (L12). */
@@ -810,11 +812,12 @@ export function PageHeader({ eyebrow, title, count, actions, back, lede, updated
   }
   return (
     <HeroFrame pattern={pattern} tone={tone} size="sm" align="left" pullUp={pullUp} className={className}>
-      {back && <div className="mb-auto"><BackButton to={back.to} label={back.label} /></div>}
+      {back && <div className="mb-3 sm:mb-5"><BackButton to={back.to} label={back.label} /></div>}
       {eyebrow && <p className="eyebrow truncate text-support-ink">{eyebrow}</p>}
       {heading(true)}
-      {lede && <Lede>{lede}</Lede>}
+      {lede && <Lede className="mt-2 sm:mt-1">{lede}</Lede>}
       {updated && <UpdatedLine at={updated.at} note={updated.note} />}
+      {tabs && <div className="mt-3 min-w-0">{tabs}</div>}
     </HeroFrame>
   );
 }
@@ -828,12 +831,12 @@ export function PageHeader({ eyebrow, title, count, actions, back, lede, updated
 export function Lede({ children, className }: { children: ReactNode; className?: string }) {
   // On a phone one line of it, the rest a tap away: the page's own content comes first there.
   const [open, setOpen] = useState(false);
-  const text = "max-w-3xl px-0.5 text-15 leading-relaxed text-muted-foreground";
+  const text = "max-w-3xl text-15 leading-relaxed text-muted-foreground";
   if (typeof children !== "string") return <p className={cn(text, className)}>{children}</p>; // it may hold links: never inside a button
   return (
     <>
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-        className={cn("relative block w-full min-w-0 px-0.5 text-left text-sm text-muted-foreground after:absolute after:-inset-y-3 after:inset-x-0 sm:hidden", className)}>
+        className={cn("relative block w-full min-w-0 text-left text-sm text-muted-foreground after:absolute after:-inset-y-3 after:inset-x-0 sm:hidden", className)}>
         <span className={cn("block", !open && "truncate")}>{children}</span>
       </button>
       <p className={cn(text, "hidden sm:block", className)}>{children}</p>
@@ -858,7 +861,7 @@ export function timeAgo(at: Date | number, now = Date.now()): string {
 export function UpdatedLine({ at, note, className }: { at: Date | number; note?: ReactNode; className?: string }) {
   const d = typeof at === "number" ? new Date(at) : at;
   return (
-    <p className={cn("meta truncate sm:whitespace-normal", className)} title={d.toLocaleString()}>
+    <p className={cn("truncate text-xs text-subtle-foreground sm:whitespace-normal", className)} title={d.toLocaleString()}>
       Updated {timeAgo(d)}{note && <> · {note}</>}
     </p>
   );
@@ -928,7 +931,7 @@ export function Banner({ backdrop, glow = "accent", back, badge, children, pullU
 
   return (
     // Breaks out of the page column to the full screen width and up against the app bar.
-    <section className={cn("relative isolate mb-6 ml-[calc(50%-50vw)] w-screen overflow-hidden sm:mb-8", pullUp && "-mt-6 sm:-mt-8")}>
+    <section className={cn("relative isolate ml-[calc(50%-50vw)] w-screen overflow-hidden", pullUp && "-mt-6 sm:-mt-8")}>
       {/* Backdrop: the image itself, blurred and scaled up so it fills the whole
           banner edge to edge (scaling hides the soft edges blur leaves behind),
           under the page colour — as much as the theme needs for text to read on any picture (C8). The whole layer fades out at the bottom (.fade-out), so
@@ -1010,7 +1013,7 @@ export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, ba
   return (
     <Banner backdrop={shown.src} glow={accent} back={back} badge={badge} pullUp={pullUp}>
       {viewing && shown.src && <ImageViewer src={shown.src} alt={imageAlt ?? title} onClose={() => setViewing(false)} />}
-      <div className="flex items-end gap-4 pb-6 pt-6 sm:gap-8 sm:pb-8 sm:pt-10">
+      <div className="flex items-end gap-4 pb-4 pt-5 sm:gap-8 sm:pb-6 sm:pt-6">
         <div className={thumbCls}>
           {shown.src ? (
             <button type="button" onClick={() => setViewing(true)} aria-label="View full size"
@@ -1031,11 +1034,11 @@ export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, ba
         </div>
         <div className="min-w-0 flex-1">
           {eyebrow && <p className="eyebrow truncate mb-1.5 text-muted-foreground">{eyebrow}</p>}
-          <h1 title={fullTitle(title)} className="line-clamp-3 font-display text-28 leading-display text-foreground break-words sm:text-6xl">{title}</h1>
+          <h1 title={fullTitle(title)} className="line-clamp-3 font-display text-3xl leading-display text-foreground break-words sm:text-5xl">{title}</h1>
           {children && <div className="mt-2 line-clamp-3 space-y-0.5 break-words text-15 text-muted-foreground sm:mt-3 sm:text-lg">{children}</div>}
         </div>
       </div>
-      {actions && <div className="controls pb-6 sm:pb-8">{actions}</div>}
+      {actions && <div className="controls">{actions}</div>}
     </Banner>
   );
 }
@@ -1045,13 +1048,25 @@ export function Hero({ imageUrl, imageAlt, eyebrow, title, children, actions, ba
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Titled block. `flush` drops the inner padding for edge-to-edge lists; `plain` drops the card (for a grid of tiles under a title).
+ * The page's rhythm (L16): related blocks 20 / 24 px apart (phone / wide), a titled section 32 / 40 from what's
+ * above it, a `Part` further still. Space above a heading is always at least twice the space under it, so it
+ * belongs to what follows. Set by the parent, never by margins on the sections.
+ */
+const FLOW = cn("flex flex-col gap-5 sm:gap-6",
+  "[&>[data-slot=section]:not(:first-child)]:mt-3 sm:[&>[data-slot=section]:not(:first-child)]:mt-4",
+  "[&>:not(:first-child):has(>[data-slot=section]:first-child)]:mt-3 sm:[&>:not(:first-child):has(>[data-slot=section]:first-child)]:mt-4",
+  "[&>[data-slot=part]:not(:first-child)]:mt-4 sm:[&>[data-slot=part]:not(:first-child)]:mt-6");
+
+/**
+ * Titled block. `lede` is a line under the title. `flush` drops the inner padding for edge-to-edge lists; `plain` drops the card (for a grid of tiles under a title).
  * Side by side in a grid (`Columns`) its card stretches to the row's tallest, content at the top: one size per row.
  */
-export function Section({ title, count, action, children, flush = false, plain = false, fill = false, className }: {
+export function Section({ title, count, action, lede, children, flush = false, plain = false, fill = false, className }: {
   title?: ReactNode;
   count?: number;
   action?: ReactNode;
+  /** What the section is for or how to read it: one muted line under the title. */
+  lede?: ReactNode;
   children: ReactNode;
   flush?: boolean;
   plain?: boolean;
@@ -1061,10 +1076,10 @@ export function Section({ title, count, action, children, flush = false, plain =
 }) {
   return (
     // A column, so in a grid row (which stretches every cell to the tallest) the card takes the spare height.
-    <section className={cn("flex min-w-0 flex-col gap-2 sm:gap-3", fill && "flex-1", className)}>
+    <section data-slot={title ? "section" : undefined} className={cn("flex min-w-0 flex-col gap-2 sm:gap-3", fill && "flex-1", className)}>
       {(title || action) && (
         // One control high whether or not it has actions, so sections side by side start their cards level.
-        <div className="flex min-h-control flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0.5">
+        <div className="flex min-h-control flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {title && (
             // Shrinks (and trims) before the actions wrap: they only drop below once the title would be under 8 rem.
             <h2 title={fullTitle(title)} className="h-section min-w-[8rem] flex-1 basis-0 truncate">
@@ -1075,6 +1090,7 @@ export function Section({ title, count, action, children, flush = false, plain =
           {action && <div className="controls max-w-full shrink-0">{action}</div>}
         </div>
       )}
+      {lede && <p className="meta -mt-2 mb-1 max-w-3xl break-words sm:-mt-3">{lede}</p>}
       {plain ? children : <Card className={cn("flex-1 gap-0 py-0", flush ? "overflow-hidden" : "p-3 sm:p-5")}>{children}</Card>}
     </section>
   );
@@ -1104,18 +1120,18 @@ export function Part({ id, eyebrow, title, lede, tone = "support", action, first
   const hid = id ?? `part-${auto}`;
   const text = { accent: "text-primary-ink", highlight: "text-highlight-ink", support: "text-support-ink" }[tone];
   return (
-    <section aria-labelledby={hid} className={cn("min-w-0 space-y-6", !first && "border-t border-border pt-6")}>
+    <section data-slot="part" aria-labelledby={hid} className={cn(FLOW, "min-w-0", !first && "border-t border-border pt-8 sm:pt-10")}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <p className={cn("eyebrow flex min-w-0 items-center gap-2", text)}>
             <span aria-hidden="true" className={cn(DOT[tone], "h-2 w-2 shrink-0")} />
             <span className="min-w-0 truncate">{eyebrow}</span>
           </p>
-          <h2 id={hid} title={fullTitle(title)} className="line-clamp-2 break-words font-display text-3xl leading-display text-foreground sm:text-4xl">{title}</h2>
+          <h2 id={hid} title={fullTitle(title)} className="line-clamp-2 break-words font-display text-2xl leading-display text-foreground sm:text-4xl">{title}</h2>
         </div>
         {action && <div className="controls max-w-full shrink-0">{action}</div>}
       </div>
-      {lede && <Lede className="-mt-3">{lede}</Lede>}
+      {lede && <Lede className="-mt-2 sm:-mt-3">{lede}</Lede>}
       {children}
     </section>
   );
@@ -1133,7 +1149,7 @@ export function Columns({ count = 2, from = "lg", children, className }: { count
     lg: { 2: "lg:grid-cols-2", 3: "lg:grid-cols-3" },
   }[from][count];
   // One column on phones, minmax(0, 1fr), so a card's trimmed line can't widen it past the screen.
-  return <div className={cn("grid grid-cols-1 items-stretch gap-6", cols, className)}>{children}</div>;
+  return <div className={cn("grid grid-cols-1 items-stretch gap-6 has-[>[data-slot=section]]:gap-y-8 sm:has-[>[data-slot=section]]:gap-y-10", cols, className)}>{children}</div>;
 }
 
 export type ListLayout = "rows" | "tiles";
@@ -1279,7 +1295,7 @@ export function EventRow({ to, onOpen, date, title, subtitle, meta, imageUrl, st
         </span>
         <DateBlock date={date} showYear={showYear} approximate={approximate} />
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-15 font-semibold leading-snug text-foreground sm:text-base">{title}</p>
+          <p className="line-clamp-2 text-15 font-semibold leading-snug text-foreground">{title}</p>
           {subtitle && <p className="mt-0.5 truncate text-sm text-muted-foreground">{subtitle}</p>}
           {meta && <p className="mt-0.5 truncate text-xs text-subtle-foreground">{meta}</p>}
         </div>
@@ -1295,7 +1311,7 @@ export function EventRow({ to, onOpen, date, title, subtitle, meta, imageUrl, st
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 text-15 font-semibold leading-snug text-foreground group-hover:text-primary-ink sm:text-base">{title}</p>
+        <p className="line-clamp-2 text-15 font-semibold leading-snug text-foreground group-hover:text-primary-ink">{title}</p>
         {subtitle && <p className="mt-0.5 truncate text-sm text-muted-foreground">{subtitle}</p>}
         {meta && <p className="mt-0.5 truncate text-xs text-subtle-foreground">{meta}</p>}
       </div>
@@ -1456,7 +1472,7 @@ export function EntityRow({ to, name, imageUrl, sub, meta, round = false, avatar
         <div aria-hidden="true" className="dot-support flex h-12 w-12 shrink-0 items-center justify-center font-display text-base text-support-foreground">{avatarText ?? initials(name)}</div>
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-15 font-semibold text-foreground group-hover:text-primary-ink sm:text-base">{name}</p>
+        <p className="truncate text-15 font-semibold text-foreground group-hover:text-primary-ink ">{name}</p>
         {sub && <p className="mt-0.5 truncate text-sm text-muted-foreground">{sub}</p>}
       </div>
       {meta && <span className="max-w-[40%] shrink-0 truncate text-sm font-medium text-subtle-foreground">{meta}</span>}
@@ -1507,8 +1523,8 @@ export function TrackRow({ position, mark, imageUrl, title, to, subtitle, facts,
         {mark}
         <div className="min-w-0 flex-1">
           {to
-            ? <Link to={to} className="block truncate text-15 font-semibold text-foreground transition-colors hover:text-primary-ink sm:text-base">{title}</Link>
-            : <p className="truncate text-15 font-semibold text-foreground sm:text-base">{title}</p>}
+            ? <Link to={to} className="block truncate text-15 font-semibold text-foreground transition-colors hover:text-primary-ink">{title}</Link>
+            : <p className="truncate text-15 font-semibold text-foreground">{title}</p>}
           {subtitle && <p className="mt-0.5 truncate text-sm text-muted-foreground">{subtitle}</p>}
           {facts && <p className="mt-0.5 truncate text-sm font-semibold tabular-nums text-muted-foreground sm:hidden">{facts}</p>}
         </div>
@@ -1709,7 +1725,8 @@ export function StatTile({ label, value, sub, accent = "muted", trend, to }: {
   /** Where the stat goes: the whole tile is the one link, no arrow text (N4). */
   to?: string;
 }) {
-  const col = { accent: "text-primary-ink", highlight: "text-highlight-ink", support: "text-support-ink", muted: "text-foreground" }[accent];
+  // Only the lead number is coloured; the others keep their dot, so a row has one place to look first (L17).
+  const col = accent === "accent" ? "text-primary-ink" : "text-foreground";
   const cls = "relative block gap-0 overflow-hidden p-3 sm:p-5";
   const body = (
     <>
@@ -1729,8 +1746,9 @@ export function StatTile({ label, value, sub, accent = "muted", trend, to }: {
     : <Card className={cls}>{body}</Card>;
 }
 
+/** Stats in a row, as many across as there are (up to four): three fill the row on a wide screen, and on a phone an odd last one takes the whole line, so there's never a hole. */
 export function StatGrid({ children }: { children: ReactNode }) {
-  return <div className="grid auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">{children}</div>;
+  return <div className="grid auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2 sm:has-[>:nth-child(3):last-child]:grid-cols-3 sm:has-[>:nth-child(2):last-child]:grid-cols-2">{children}</div>;
 }
 
 /**
@@ -1740,7 +1758,12 @@ export function StatGrid({ children }: { children: ReactNode }) {
  * stopping short with the backdrop showing under it.
  */
 export function Page({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("flex flex-1 flex-col gap-5 sm:gap-6", className)}>{children}</div>;
+  return <div className={cn(FLOW, "flex-1", className)}>{children}</div>;
+}
+
+/** `Page`'s rhythm (L16) for a stack of sections that isn't the page itself: a tab's panel, a shared block. */
+export function Flow({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn(FLOW, "min-w-0", className)}>{children}</div>;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2471,7 +2494,7 @@ export function Tabs<T extends string>({ value, onChange, options, size = "md" }
 }) {
   const many = options.length > 3;
   return (
-    <UiTabs value={value} onValueChange={(v) => onChange(v as T)} className={size === "sm" ? "shrink-0" : "w-full sm:w-auto"}>
+    <UiTabs value={value} onValueChange={(v) => onChange(v as T)} className={size === "sm" ? "shrink-0" : "w-full sm:w-fit sm:max-w-full"}>
       <TabsList className={cn(size === "sm" ? "" : "w-full sm:min-w-[320px]")}>
         {options.map((o) => (
           <TabsTrigger key={o.value} value={o.value}
@@ -2595,7 +2618,7 @@ export function ToggleGrid<T extends string | number>({ options, selected, onTog
         const on = selected.includes(o.value);
         return (
           <ToggleGroupItem key={String(o.value)} value={String(o.value)} aria-label={o.ariaLabel}
-            className="h-auto min-h-11 min-w-0 max-w-full flex-col gap-0.5 overflow-hidden border border-border bg-muted px-2 py-1.5 text-15 font-semibold leading-tight text-muted-foreground active:scale-95">
+            className="h-auto! min-h-11 min-w-0 max-w-full flex-col gap-0.5 overflow-hidden border border-border bg-muted px-2 py-1.5 text-15 font-semibold leading-tight text-muted-foreground active:scale-95">
             <span className="max-w-full truncate">{o.label}</span>
             {o.sub && <span className={cn("max-w-full truncate text-11 font-medium", on ? "text-primary-foreground/80" : "text-subtle-foreground")}>{o.sub}</span>}
           </ToggleGroupItem>

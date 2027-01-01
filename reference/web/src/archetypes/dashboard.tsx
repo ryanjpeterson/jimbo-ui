@@ -18,7 +18,7 @@
  */
 
 import { useSearchParams } from "react-router-dom";
-import {
+import { Page,
   BarChart, Columns, EventRow, KeyValue, LayoutSwitch, List, LIVE, PageHeader, Section, Sheet, STATUS_DOT, StatGrid, StatTile, TONES, TrendChart, useListLayout, type Tone,
 } from "@/components/ui/kit";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,7 @@ export function DashboardPage() {
   const trouble = JOBS.filter((j) => j.status === "failed").length;
   const [layout, setLayout] = useListLayout("dashboard-jobs");
   return (
-    <div className="space-y-6">
+    <Page>
       <PageHeader eyebrow="Dashboard" title="All jobs" />
       <p className={cn("-mt-3 text-15 font-semibold", trouble ? "text-highlight-ink" : "text-primary-ink")}>
         {trouble ? `${trouble === 1 ? "One job needs" : `${trouble} jobs need`} a look.` : "Everything's fine."}
@@ -138,6 +138,6 @@ export function DashboardPage() {
           </div>
         </Sheet>
       )}
-    </div>
+    </Page>
   );
 }

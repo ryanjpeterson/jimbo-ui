@@ -17,7 +17,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { Route, Routes, useParams } from "react-router-dom";
-import {
+import { Page,
   Badge, EmptyState, EntityRow, EventRow, Hero, HeroCarousel, List, ListGroupLabel, PageHeader, Pager, PillTabs, RankedList,
   SearchField, Section, Sheet, StatGrid, StatTile, ViewSwitch, type RowStatus,
 } from "@/components/ui/kit";
@@ -89,7 +89,7 @@ function CatalogueHome({ at, pullUp }: At) {
   const next = ENTRIES.find((e) => e.status === GOING)!;
   const byPlace = countBy(ENTRIES, (e) => e.place);
   return (
-    <div className="space-y-8">
+    <Page>
       <HeroCarousel label="Your year" pattern="ripples" pullUp={pullUp} slides={[
         { id: "year", eyebrow: "Catalogue", title: "Your year so far", children: "A log of things you've done, who was there and where — with the numbers." },
         { id: "entries", eyebrow: "This year", title: `${ENTRIES.length} entries`, children: `With ${PEOPLE.length} people, in ${Object.keys(byPlace).length} places.` },
@@ -108,7 +108,7 @@ function CatalogueHome({ at, pullUp }: At) {
         <RankedList unit="visit" items={Object.entries(byPlace).sort((a, b) => b[1] - a[1]).slice(0, 3)
           .map(([id, count]) => ({ id, name: placeOf(id).label, sub: placeOf(id).area, count, href: at("/places") }))} />
       </Section>
-    </div>
+    </Page>
   );
 }
 
@@ -132,7 +132,7 @@ function Entries({ at }: At) {
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   return (
-    <div className="space-y-5">
+    <Page>
       <PageHeader eyebrow="Catalogue" title="Entries" count={rows.length}
         actions={<Button size="sm" variant="secondary" onClick={() => { setSelecting((s) => !s); setPicked(new Set()); }}>{selecting ? "Done" : "Select"}</Button>} />
       <SearchField value={q} onChange={setQ} placeholder="Search entries and places" />
@@ -165,7 +165,7 @@ function Entries({ at }: At) {
           </div>
         </div>
       )}
-    </div>
+    </Page>
   );
 }
 
@@ -175,7 +175,7 @@ function EntryPage({ at, pullUp }: At) {
   const place = placeOf(item.place);
   const [sheet, setSheet] = useState(false);
   return (
-    <div className="space-y-6">
+    <Page>
       <Hero pullUp={pullUp} eyebrow={`${monthOf(item.date)} · ${place.label}`} title={item.title} back={{ to: at("/entries"), label: "Entries" }}
         badge={<Badge tone={item.status.tone}>{item.status.label}</Badge>}
         actions={<><Button size="sm" onClick={() => setSheet(true)}>Edit…</Button><Button size="sm" variant="secondary">Share</Button></>}>
@@ -197,7 +197,7 @@ function EntryPage({ at, pullUp }: At) {
           </div>
         </Sheet>
       )}
-    </div>
+    </Page>
   );
 }
 
@@ -206,11 +206,11 @@ function People({ at }: At) {
   const counts = countBy(ENTRIES.flatMap((e) => e.people), (p) => p);
   const shown = PEOPLE.filter((p) => p.toLowerCase().includes(q.trim().toLowerCase()));
   return (
-    <div className="space-y-5">
+    <Page>
       <PageHeader eyebrow="Catalogue" title="People" count={shown.length} />
       <SearchField value={q} onChange={setQ} placeholder="Search people" />
       <List>{shown.map((p) => <EntityRow key={p} to={at("/entries")} name={p} sub={`${counts[p]} ${counts[p] === 1 ? "entry" : "entries"}`} round />)}</List>
-    </div>
+    </Page>
   );
 }
 
@@ -222,10 +222,10 @@ function PlaceSwitch({ at, view }: At & { view: "list" | "map" }) {
 function Places({ at }: At) {
   const counts = countBy(ENTRIES, (e) => e.place);
   return (
-    <div className="space-y-5">
+    <Page>
       <PageHeader eyebrow="Catalogue" title="Places" count={PLACES.length} actions={<PlaceSwitch at={at} view="list" />} />
       <List>{PLACES.map((p) => <EntityRow key={p.id} to={at("/map")} name={p.label} sub={p.area} meta={`${counts[p.id] ?? 0}`} />)}</List>
-    </div>
+    </Page>
   );
 }
 
