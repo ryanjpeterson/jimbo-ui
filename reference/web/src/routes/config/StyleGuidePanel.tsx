@@ -654,6 +654,21 @@ function OverlayBlocks() {
             <Menu label="Sort" align="end" trigger={(p) => <DropdownButton size="sm" label="Sort" {...p}>Newest</DropdownButton>}
               items={[{ label: "Newest first", onSelect: () => toast("Newest first") }, { label: "Oldest first", onSelect: () => toast("Oldest first") }, { label: "A to Z", onSelect: () => toast("A to Z") }]} />
           </div>
+          <div className="flex min-h-[64px] items-center gap-3 py-2 pl-4 pr-2">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-15 font-semibold">A page's spare options</p>
+              <p className="truncate text-sm text-muted-foreground">Two actions show, the rest go here in sections (K10)</p>
+            </div>
+            <Menu label="Page options" items={[
+              { heading: "Order" },
+              { label: "Newest first", current: true, onSelect: () => toast("Newest first") },
+              { label: "A to Z", onSelect: () => toast("A to Z") },
+              { heading: "This page" },
+              { label: "Rename…", onSelect: () => toast("Rename picked") },
+              "divider",
+              { label: "Delete…", danger: true, onSelect: () => void remove() },
+            ]} />
+          </div>
         </div>
       </Block>
       <Block section="overlays" title="Popover and Tooltip" note="Popover: a few controls by their button, open while you use them. Tooltip: a label for an icon button on hover or keyboard focus — never the only place something's said.">
