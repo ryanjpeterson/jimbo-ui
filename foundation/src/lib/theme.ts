@@ -1,7 +1,7 @@
 /**
  * Theme engine — two to four brand colours in, every colour token out.
  *
- *   accent      primary colour (buttons, active tabs, "done" states, the dot in the name)
+ *   accent      primary colour (buttons, "done" states, the dot in the name)
  *   background  page colour; surfaces, borders and text are derived from it,
  *               and a light background flips the text to dark
  *   highlight   secondary colour (dates, badges, alerts) — optional, inferred
@@ -44,7 +44,7 @@ export interface Theme {
   /** Optional: inferred from the other colours when left out (`deriveSupport`). */
   support?: string;
   /**
-   * Optional: the deep colour — buttons, the active tab, the dock and the hero
+   * Optional: the deep colour — buttons, the current step and the hero
    * band, always with white text (C12). Left out, it comes from the theme's
    * background when that's a real colour (a team's navy), else the accent
    * (`deepColour`). Its hue is kept; its lightness is set for the page.
@@ -59,7 +59,7 @@ export interface Theme {
    */
   hero?: HeroStyle;
   /**
-   * What the default button, the active tab and the dock are filled with
+   * What the default button and the current step are filled with
    * (C12): `deep` (the default) the deep colour with white text; `accent`
    * the bright accent with its best-reading text; `light` the deep colour on
    * light pages and the accent on mid and dark ones.
@@ -609,7 +609,7 @@ export function pageColour(theme: Pick<Theme, "accent" | "background" | "highlig
 }
 
 /**
- * The deep colour (C12): buttons, the active tab, the dock and the hero band,
+ * The deep colour (C12): buttons, the current step and the hero band,
  * with white text. Its hue (and saturation, at least 0.35) comes from the
  * theme's `deep`, else its background when that's a real colour (chroma ≥
  * 0.15 — a team's navy, now that the page itself is neutral), else the
@@ -759,7 +759,7 @@ function inkOf(c: RGB, on: RGB[], lightPage: boolean): RGB {
 }
 
 /**
- * The deep colour's tokens (C12): what buttons, the active tab and the dock
+ * The deep colour's tokens (C12): what buttons and the current step
  * are filled with (`fill`: the deep colour, or the accent where the theme's
  * `buttons` asks), its hover (away from its text), its text, muted text on it
  * (≥ 4.5:1), and a mark colour for eyebrows on it (the first brand colour that
@@ -2251,7 +2251,7 @@ export function toneOf(theme: Theme): PageTone {
 
 const ROLES = ["accent", "highlight", "support"] as const;
 /** The readability targets every template meets (scripts/contrast.mjs): the names of any it misses. */
-export const TEMPLATE_TARGETS = { text: 7, muted: 5.5, subtle: 4.5, hero: 1, border: 1.75, card: 1.19, accent: 3.5, highlight: 3.5, support: 4.5, button: 4.5, apart: 15, fills: 4.5, ink: 4.5, deep: 4.5, band: 1.5, bar: 4.5 } as const;
+export const TEMPLATE_TARGETS = { text: 7, muted: 5.5, subtle: 4.5, hero: 1, border: 1.75, card: 1.19, accent: 3.5, highlight: 3.5, support: 4.5, button: 4.5, apart: 15, fills: 4.5, ink: 4.5, deep: 4.5, band: 1.5, here: 4.5, bar: 4.5 } as const;
 export function templateScores(theme: Theme): Record<keyof typeof TEMPLATE_TARGETS, number> {
   const c = themeHex(theme);
   return {
@@ -2269,6 +2269,8 @@ export function templateScores(theme: Theme): Record<keyof typeof TEMPLATE_TARGE
     deep: Math.min(contrast(c["on-deep"]!, c.deep!), contrast(c["on-deep"]!, c["deep-hover"]!), contrast(c["on-deep-muted"]!, c.deep!), contrast(c["deep-mark"]!, c.deep!),
       contrast(WHITE, hexToRgb(c.night!)), contrast(c["on-night-muted"]!, c.night!), contrast(c["night-mark"]!, c.night!)),
     band: contrast(c.deep!, c.bg!),
+    // Text on the selected tab's neutral fill, which is the border colour (S7).
+    here: contrast(c.text!, c.border!),
     // The top bar (C13): white, links, the mark on both gradient stops, and white on the hover.
     bar: Math.min(...[c.bar!, c["bar-2"]!].flatMap((b) => [contrast(c["on-bar"]!, b), contrast(c["on-bar-muted"]!, b), contrast(c["bar-mark"]!, b)]), contrast(c["on-bar"]!, c["bar-hover"]!)),
     ink: Math.min(...ROLES.flatMap((r) => [c.surface!, c["surface-2"]!, c[`${r}-950`]!].map((b) => contrast(c[`${r}-ink`]!, b)))),

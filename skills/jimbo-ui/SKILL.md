@@ -92,8 +92,9 @@ The short form of the rulebook; the numbered rules are in
   `rgb()`, arbitrary colour values, inline `style` colours or Tailwind
   palette colours; never `text-white` on a fill. Coloured text uses the
   colour's ink (`text-primary-ink`, `text-highlight-ink`, `text-support-ink`,
-  C11); the plain colour is for fills, borders and dots. Buttons, the active
-  tab and the dock use the deep colour with white text (`bg-deep`, C12) and
+  C11); the plain colour is for fills, borders and dots. Buttons use
+  the deep colour with white text (`bg-deep`, C12), the current tab and dock
+  item a neutral fill (`bg-border`, S7), and
   heroes take the theme's hero style (blur, plain, card, band) and the top
   bar its fill (deep on light pages by default, or a deep gradient, C13) —
   all chosen on the Colours tab, never hard-coded; the bright accent is for small marks.
@@ -130,8 +131,8 @@ The short form of the rulebook; the numbered rules are in
   that a line).
 - **Flat and modern** (S1, S6, S8): coloured shapes are one solid colour
   (`bg-primary`, `Badge`, `.dot-*`) — no outline, no tint-plus-border, no
-  gloss, gradients or glows; a selected tab or toggle is the solid fill
-  with `border-transparent`. Surfaces are flat: one solid fill
+  gloss, gradients or glows; a picked toggle is the solid fill with
+  `border-transparent`, the current tab a solid neutral one. Surfaces are flat: one solid fill
   (`bg-background`, `bg-card`, `bg-muted`), a 1 px hairline `border`, **no
   shadows and no blur** on any component (no `shadow-*`, no
   `backdrop-blur-*`, no see-through `bg-card/90`). Overlays (menus,
@@ -173,6 +174,10 @@ The short form of the rulebook; the numbered rules are in
   for cards. **Anything that scrolls shows its scrollbar at all times**
   (themed in `globals.css`; `.scroll-area`, `.scroll-area-x`,
   `List maxHeight`) — never hide one. Jobs running now are `JobTile`s.
+- **Spacing and hierarchy** (L16–L18): `Page`, `Part` and `Flow` set the gaps
+  between sections, never margins; at least twice the space above a heading as
+  under it; one size per heading level, one bright button and one coloured
+  number per view; headers in one order (title, line, tabs).
 - Phone first at 375 px; floating solid tab dock (≤ 5 tabs); things pinned
   to the bottom sit above it; touch targets ≥ 44 px; no horizontal scroll
   strips; nothing hover-only.

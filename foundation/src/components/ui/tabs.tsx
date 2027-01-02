@@ -57,15 +57,21 @@ function TabsList({
 
 function TabsTrigger({
   className,
+  onPointerDown,
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
+      // Radix focuses a pressed tab from script, which browsers draw a focus ring for. Only the keyboard needs one.
+      onPointerDown={(e) => { e.currentTarget.dataset.pointer = ""; onPointerDown?.(e) }}
+      onKeyDown={(e) => { delete e.currentTarget.dataset.pointer; onKeyDown?.(e) }}
       className={cn(
         "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-muted-foreground transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 group-data-[variant=line]/tabs-list:data-[state=active]:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent",
-        "data-[state=active]:bg-deep data-[state=active]:text-deep-foreground group-data-[variant=line]/tabs-list:data-[state=active]:text-foreground",
+        "data-[state=active]:bg-border data-[state=active]:text-foreground group-data-[variant=line]/tabs-list:data-[state=active]:text-foreground",
+        "data-[pointer]:focus-visible:border-transparent data-[pointer]:focus-visible:ring-0 data-[pointer]:focus-visible:outline-none",
         "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100",
         className
       )}

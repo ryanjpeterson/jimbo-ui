@@ -23,7 +23,7 @@ import { JIMBO_APP, JIMBO_UI } from "@/lib/jimbo";
 import { useBrand } from "@/lib/useBrand";
 import { useUrlState } from "@/lib/useUrlState";
 import { HeaderTitle } from "@/components/HeaderTitle";
-import { Badge, LinkCard, PageHeader, PillTabs } from "@/components/ui/kit";
+import { Flow, Badge, LinkCard, PageHeader, PillTabs } from "@/components/ui/kit";
 import { BackdropPanel, ColoursPanel, GridColumnsPanel, LooksPanel, MotifPanel, ThemeSaveBar, TypePanel, useThemeDraft, type ThemeDraft } from "./config/ThemePanel";
 import { StyleGuidePanel } from "./config/StyleGuidePanel";
 import { JimboUpdates, useJimboUpdates } from "./config/UpdatesPanel";
@@ -46,9 +46,9 @@ function ConfigSection({ app }: { app?: { label?: string; content: ReactNode } }
   const [tab, setTab] = useUrlState<Tab>("tab", "theme", tabs.map((t) => t.value));
   // The full page column, like its header: grids add columns as it widens.
   return (
-    <div className="w-full space-y-6 pb-24">
-      <PageHeader eyebrow="Settings" title="jimbo-ui config" />
-      <PillTabs scroll value={tab} onChange={setTab} options={tabs} />
+    <Flow className="w-full pb-24">
+      <PageHeader eyebrow="Settings" title="jimbo-ui config"
+        tabs={<PillTabs scroll value={tab} onChange={setTab} options={tabs} />} />
       <div hidden={tab !== "theme"}><LooksPanel d={draft} /></div>
       <div hidden={tab !== "colours"}><ColoursPanel d={draft} /></div>
       <div hidden={tab !== "type"}><TypePanel d={draft} /></div>
@@ -58,7 +58,7 @@ function ConfigSection({ app }: { app?: { label?: string; content: ReactNode } }
       <div hidden={tab !== "about"}><AboutPanel /></div>
       {app && <div hidden={tab !== "app"}>{app.content}</div>}
       <ThemeSaveBar d={draft} />
-    </div>
+    </Flow>
   );
 }
 
@@ -80,7 +80,7 @@ function BrandPanel({ d }: { d: ThemeDraft }) {
   const brand = useBrand();
   const qc = useQueryClient();
   return (
-    <div className="space-y-8">
+    <Flow>
       <section className="space-y-3">
         <div className="px-0.5">
           <h2 className="h-section">Name</h2>
@@ -94,7 +94,7 @@ function BrandPanel({ d }: { d: ThemeDraft }) {
       <MotifPanel d={d} />
       <GridColumnsPanel d={d} />
       <FaviconUpload faviconUrl={brand.faviconUrl} onChange={() => qc.invalidateQueries({ queryKey: ["brand"] })} />
-    </div>
+    </Flow>
   );
 }
 

@@ -16,7 +16,7 @@
  */
 
 import { useState } from "react";
-import {
+import { Page,
   Badge, BarChart, Columns, KeyValue, LayoutSwitch, List, PageHeader, Section, STATUS_DOT, StatGrid, StatTile, Tabs, TONES, TrendChart, useListLayout, type Tone,
 } from "@/components/ui/kit";
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,7 @@ export function StatusPage() {
   const avg = Math.round(answered.reduce((n, s) => n + s.ms!, 0) / answered.length);
   const h = HISTORY[range];
   return (
-    <div className="space-y-6">
+    <Page>
       <PageHeader eyebrow="Status" title="All services" />
 
       <Section title="Connection" action={<Badge tone="accent" dot>Protected</Badge>} flush>
@@ -97,7 +97,7 @@ export function StatusPage() {
           </Section>
         </Columns>
       </Section>
-    </div>
+    </Page>
   );
 }
 

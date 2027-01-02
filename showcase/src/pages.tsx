@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
-import { PageHeader, Section, SwitchRow, Tabs } from "@/components/ui/kit";
+import { Page, PageHeader, Section, SwitchRow, Tabs } from "@/components/ui/kit";
 import { JimboUpdates } from "@/routes/config/UpdatesPanel";
 import type { Releases } from "@/lib/jimbo";
 import releasesJson from "@/releases.json";
@@ -38,7 +38,7 @@ export function SettingsPage() {
   const { pathname } = useLocation();
   const [notify, setNotify] = useState(true);
   return (
-    <div className="space-y-6">
+    <Page>
       <PageHeader eyebrow="Showcase" title="Settings" />
       <Section title="Notifications" flush>
         <SwitchRow label="Daily summary" hint="An app's own settings go here." checked={notify} onChange={setNotify} />
@@ -49,6 +49,6 @@ export function SettingsPage() {
         <JimboConfigLink canConfigure />
       </div>
       <p className="meta" hidden={pathname !== "/settings"}>The showcase has no sign-in, so like an app with no auth, the section is open to everyone.</p>
-    </div>
+    </Page>
   );
 }

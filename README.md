@@ -16,7 +16,7 @@ request to this repo (rules J1–J6; [guide section 14](skills/jimbo-ui/guide.md
 Until a PR is released, an app may keep a marked, tracked temporary version
 (`components.pending` in its `jimbo-ui.json`).
 
-How and why it works: `Plugins and standards/jimbo-ui.md` in the Obsidian vault (`/Volumes/jimbos-sloppydrive/obsidian/vaults/jimbo`).
+How and why it works: `Apps/jimbo-ui/jimbo-ui.md` in the Obsidian vault (`/Volumes/jimbos-sloppydrive/obsidian/vaults/jimbo`).
 
 It is also a **Claude Code plugin**: the `jimbo-ui` skill teaches Claude the
 rules and how to start, update and release.
